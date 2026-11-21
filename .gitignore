@@ -1,0 +1,14 @@
+# Environment files (Asla repo'ya yüklenmez - API anahtarı güvenliği)
+.env
+.env.*
+.env.local
+
+# Dependencies & Build
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Logs & OS
+*.log
+.DS_Store
