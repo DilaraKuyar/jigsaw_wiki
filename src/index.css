@@ -5,13 +5,13 @@
 @layer base {
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #F3EFDC;
-    color: #211D19;
+    background-color: #030804;
+    color: #eae2d3;
   }
 
-  .dark body {
-    background-color: #11100e;
-    color: #eae2d3;
+  .light body {
+    background-color: #F3EFDC;
+    color: #211D19;
   }
 
   h1, h2, h3, .font-cinzel {
@@ -23,19 +23,132 @@
   }
 }
 
+/* SAW I Banyo Elektrik Gidip Gelme Animasyonu — saw1_light_flickering.mov (4.96s) Ses Dalga Formuna Birebir Senkron:
+   - 0.00s - 0.25s (0% - 5%): Sabit ışık
+   - 0.27s - 1.65s (5.5% - 33.5%): Sesteki elektrik cızırtısı/ark darbeleriyle birebir eşleşen yan-kapan-yan-kapan-yan
+     (0.27s ilk darbe, 0.57s en yüksek 8218 pik darbesi, 0.75s ikinci darbe, 1.10s, 1.37s, 1.50s son darbe)
+   - 1.70s - 4.96s (34.5% - 100%): Sesteki sakinleşmeyle birlikte sabit yanan banyo ışığı */
+@keyframes sawBathroomFlicker {
+  0%, 5% {
+    filter: brightness(1) contrast(1.03);
+  }
+  /* 0.275s (5.5%): İlk elektrik arkı başlangıcı -> Işık aniden kesilir */
+  5.5%, 6.8% {
+    filter: brightness(0.14) contrast(1.3);
+  }
+  /* 0.375s (7.6%): Kısa parlama */
+  7.6%, 9.2% {
+    filter: brightness(0.95) contrast(1.06);
+  }
+  /* 0.50s (10.1%): Tekrar kesilme */
+  10.1%, 11% {
+    filter: brightness(0.22) contrast(1.25);
+  }
+  /* 0.575s (11.6%): Sesteki en güçlü elektrik patlaması (peak=8218) -> Tam karanlık + hemen ardından yüksek voltaj parlaması */
+  11.6% {
+    filter: brightness(0.08) contrast(1.4);
+  }
+  12.4%, 13.8% {
+    filter: brightness(1.18) contrast(1.08);
+  }
+  /* 0.750s (15.1%): İkinci yüksek pik (peak=5540) -> Kesilme */
+  15.1%, 16.5% {
+    filter: brightness(0.15) contrast(1.28);
+  }
+  /* 0.875s - 1.05s (17.6% - 21%): Titreyerek yanma */
+  17.6%, 21% {
+    filter: brightness(0.92) contrast(1.05);
+  }
+  /* 1.100s (22.2%): Üçüncü cızırtı darbesi */
+  22.2%, 23.8% {
+    filter: brightness(0.2) contrast(1.25);
+  }
+  24.8%, 26.5% {
+    filter: brightness(1.05) contrast(1.04);
+  }
+  /* 1.375s (27.7%): Dördüncü elektrik darbesi */
+  27.7%, 29% {
+    filter: brightness(0.12) contrast(1.32);
+  }
+  /* 1.500s (30.2%): Son kıvılcım darbesi */
+  30.2% {
+    filter: brightness(1.12) contrast(1.06);
+  }
+  31.2%, 32.5% {
+    filter: brightness(0.28) contrast(1.2);
+  }
+  /* 1.65s - 4.96s (34% - 100%): Cızırtı biter, ışık sabitlenir */
+  34%, 100% {
+    filter: brightness(1) contrast(1.03);
+  }
+}
+
+@keyframes sawLampGlowFlicker {
+  0%, 5% {
+    opacity: 0.78;
+  }
+  5.5%, 6.8% {
+    opacity: 0.03;
+  }
+  7.6%, 9.2% {
+    opacity: 0.72;
+  }
+  10.1%, 11% {
+    opacity: 0.08;
+  }
+  11.6% {
+    opacity: 0;
+  }
+  12.4%, 13.8% {
+    opacity: 0.95;
+  }
+  15.1%, 16.5% {
+    opacity: 0.04;
+  }
+  17.6%, 21% {
+    opacity: 0.68;
+  }
+  22.2%, 23.8% {
+    opacity: 0.06;
+  }
+  24.8%, 26.5% {
+    opacity: 0.82;
+  }
+  27.7%, 29% {
+    opacity: 0.02;
+  }
+  30.2% {
+    opacity: 0.9;
+  }
+  31.2%, 32.5% {
+    opacity: 0.12;
+  }
+  34%, 100% {
+    opacity: 0.78;
+  }
+}
+
+.animate-saw-flicker {
+  animation: sawBathroomFlicker 4.96s linear infinite;
+}
+
+.animate-saw-lamp-glow {
+  animation: sawLampGlowFlicker 4.96s linear infinite;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
+  background: #030804;
+}
+.light ::-webkit-scrollbar-track {
   background: #F3EFDC;
 }
-.dark ::-webkit-scrollbar-track {
-  background: #0d0c0a;
-}
 ::-webkit-scrollbar-thumb {
-  background: #B5B398;
+  background: #1f2b1e;
   border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {

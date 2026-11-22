@@ -4,12 +4,6 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import { useTheme } from '../context/ThemeContext';
 
-/**
- * blood_lightmode1.png (2032x774) içinde yan yana 3 farklı kan lekesi (splatter) yer alıyor:
- * - variant 1 (Sol leke — sıçrayan ve aşağı süzülen damlalar): backgroundPosition "0% 50%"
- * - variant 2 (Orta leke — yoğun yuvarlak pıhtı lekesi): backgroundPosition "50% 50%"
- * - variant 3 (Sağ leke — çapraz serpinti damlacıklar): backgroundPosition "100% 50%"
- */
 function BloodStainSprite({ variant = 1, className = '', style = {} }) {
   const bgPos = variant === 1 ? '0% 50%' : variant === 2 ? '50% 50%' : '100% 50%';
   return (
@@ -28,37 +22,31 @@ function BloodStainSprite({ variant = 1, className = '', style = {} }) {
 
 function getStainPlacementsForPath(pathname) {
   const presets = [
-    // Preset 0: Home (/)
     [
       { variant: 1, className: 'top-24 left-3 sm:left-6 w-24 h-24 sm:w-32 sm:h-32 opacity-55 -rotate-6' },
       { variant: 3, className: 'hidden md:block top-[38%] right-6 w-28 h-28 lg:w-36 lg:h-36 opacity-50 rotate-12' },
       { variant: 2, className: 'hidden sm:block bottom-14 left-[12%] w-20 h-20 sm:w-24 sm:h-24 opacity-40 rotate-45' },
     ],
-    // Preset 1: SAW I
     [
       { variant: 2, className: 'top-24 right-4 sm:right-10 w-24 h-24 sm:w-32 sm:h-32 opacity-55 rotate-6' },
       { variant: 1, className: 'hidden md:block top-[48%] left-4 w-28 h-28 lg:w-36 lg:h-36 opacity-50 -rotate-12' },
       { variant: 3, className: 'hidden sm:block bottom-16 right-[14%] w-24 h-24 sm:w-28 sm:h-28 opacity-45 -rotate-6' },
     ],
-    // Preset 2: SAW II
     [
       { variant: 3, className: 'top-28 left-4 sm:left-10 w-24 h-24 sm:w-32 sm:h-32 opacity-55 -rotate-12' },
       { variant: 2, className: 'hidden md:block bottom-20 right-8 w-24 h-24 lg:w-32 lg:h-32 opacity-45 rotate-12' },
       { variant: 1, className: 'hidden lg:block top-[32%] right-4 w-24 h-24 opacity-45 rotate-3' },
     ],
-    // Preset 3: SAW III
     [
       { variant: 1, className: 'top-24 right-5 sm:right-12 w-24 h-24 sm:w-32 sm:h-32 opacity-55 rotate-3' },
       { variant: 3, className: 'hidden md:block bottom-24 left-6 w-28 h-28 lg:w-36 lg:h-36 opacity-50 -rotate-12' },
       { variant: 2, className: 'hidden lg:block top-[55%] right-[8%] w-20 h-20 opacity-40 rotate-18' },
     ],
-    // Preset 4: SAW IV
     [
       { variant: 2, className: 'top-24 left-4 sm:left-8 w-24 h-24 sm:w-28 sm:h-28 opacity-55 -rotate-6' },
       { variant: 1, className: 'hidden md:block bottom-16 right-6 w-28 h-28 lg:w-36 lg:h-36 opacity-50 rotate-6' },
       { variant: 3, className: 'hidden sm:block top-[42%] left-[6%] w-24 h-24 opacity-45 rotate-12' },
     ],
-    // Preset 5: Characters & Gallery & Other Films
     [
       { variant: 3, className: 'top-24 right-4 sm:right-8 w-24 h-24 sm:w-32 sm:h-32 opacity-55 rotate-6' },
       { variant: 1, className: 'hidden md:block bottom-20 left-5 w-28 h-28 lg:w-32 lg:h-32 opacity-50 -rotate-6' },
@@ -79,6 +67,7 @@ export default function Layout() {
   const { theme } = useTheme();
   const location = useLocation();
   const isLight = theme === 'light';
+  const isSaw1 = location.pathname === '/movies/saw-i';
 
   const stainPlacements = getStainPlacementsForPath(location.pathname);
 
@@ -87,7 +76,7 @@ export default function Layout() {
       className={`min-h-screen flex flex-col relative transition-colors duration-300 ${
         isLight
           ? 'bg-[#F3EFDC] text-[#211D19] selection:bg-[#782E28] selection:text-[#FAF6E8]'
-          : 'bg-[#11100e] text-[#eae2d3] selection:bg-[#782E28] selection:text-[#FAF6E8]'
+          : 'bg-[#030804] text-[#eae2d3] selection:bg-[#782E28] selection:text-[#FAF6E8]'
       }`}
     >
       {/* BACKGROUND-ONLY FULL PAGE HAZE & BLOOD STAINS LAYER */}
@@ -134,13 +123,15 @@ export default function Layout() {
           ))}
         </div>
       ) : (
+        /* KOYU MOD ARKA PLANI: saw1.png'nin alt ve üst devamı olan derin banyo siyah-yeşili (#030804 -> #0c160c) */
         <div
-          className="fixed inset-0 pointer-events-none opacity-25 z-0"
+          className="fixed inset-0 pointer-events-none z-0"
           aria-hidden="true"
           style={{
             backgroundImage: `
-              radial-gradient(circle at 15% 20%, rgba(120, 46, 40, 0.25) 0%, transparent 40%),
-              radial-gradient(circle at 85% 75%, rgba(95, 75, 50, 0.18) 0%, transparent 45%)
+              radial-gradient(60% 50% at 78% 25%, rgba(36, 54, 32, 0.35) 0%, transparent 100%),
+              radial-gradient(55% 50% at 20% 80%, rgba(18, 32, 18, 0.45) 0%, transparent 100%),
+              linear-gradient(180deg, #020502 0%, #060e06 45%, #0a140a 75%, #030703 100%)
             `,
           }}
         />
@@ -149,8 +140,12 @@ export default function Layout() {
       {/* Persistent Top Navigation */}
       <Navbar />
 
-      {/* Main Content Area */}
-      <main className="relative z-10 flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-8">
+      {/* Main Content Area (SAW I sayfasında tam genişlikli hero için esnek yapı) */}
+      <main
+        className={`relative z-10 flex-1 w-full ${
+          isSaw1 ? '' : 'max-w-[1440px] mx-auto px-4 sm:px-6 py-8'
+        }`}
+      >
         <Outlet />
       </main>
 

@@ -69,7 +69,7 @@ export default function Navbar() {
       className={`sticky top-0 z-50 w-full backdrop-blur-md border-b-2 transition-colors duration-300 ${
         isLight
           ? 'bg-[#FAF6E8]/95 border-[#782E28] shadow-[0_4px_20px_rgba(33,29,25,0.07)]'
-          : 'bg-[#141210]/95 border-[#782E28] shadow-[0_6px_30px_rgba(0,0,0,0.85)]'
+          : 'bg-[#030703]/95 border-[#782E28] shadow-[0_6px_30px_rgba(0,0,0,0.9)]'
       }`}
     >
       {/* Top thin dried-blood crimson (#782E28) bar */}

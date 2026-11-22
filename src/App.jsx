@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useNavigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider } from './context/LanguageContext';
 import Layout from './components/Layout';
@@ -12,15 +12,22 @@ import GalleryPage from './pages/GalleryPage';
 
 export default function App() {
   // Kullanıcı siteyi ilk açtığında intro_saw.mp4 film başlığı gibi oynar.
-  // Video bittiğinde veya sağ alttaki "Atla / Skip Intro" butonuna basıldığında
-  // ortaya doğru zoom yaparak Ana Sayfa açılır.
+  // Video bittiğinde veya sağ alttaki "Atla / Skip" butonuna basıldığında
+  // ortaya doğru zoom yaparak her zaman Ana Sayfa (Home -> "/") açılır.
+  // SAW I banyo sahnesi ise yalnızca menüden veya kartlardan "SAW I"e tıklanınca açılır.
   const [showIntro, setShowIntro] = useState(true);
+  const navigate = useNavigate();
+
+  const handleIntroFinish = () => {
+    navigate('/', { replace: true });
+    setShowIntro(false);
+  };
 
   return (
     <LanguageProvider>
       <ThemeProvider>
         {showIntro && (
-          <IntroVideoOverlay onFinish={() => setShowIntro(false)} />
+          <IntroVideoOverlay onFinish={handleIntroFinish} />
         )}
         <Routes>
           <Route path="/" element={<Layout />}>

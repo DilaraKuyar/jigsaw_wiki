@@ -1,18 +1,17 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const ThemeContext = createContext({
-  theme: 'light',
+  theme: 'dark',
   toggleTheme: () => {},
   setTheme: () => {},
 });
 
 /**
  * Sitede Açık Mod (light) ve Koyu Mod (dark) desteği.
- * Kullanıcı isteği: Şimdilik varsayılan (default) olarak Açık Mod ('light') ile gelir.
- * Koyu modun nihai renkleri sonradan geleceği için altyapı hazır tutulmuştur.
+ * Kullanıcı isteği: Şimdilik varsayılan (default) olarak Koyu Mod ('dark') ile gelir.
  */
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState('dark');
 
   useEffect(() => {
     const root = document.documentElement;

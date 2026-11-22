@@ -25,7 +25,7 @@ export default function Footer() {
       className={`relative z-10 mt-16 border-t-2 border-[#782E28] transition-colors duration-300 ${
         isLight
           ? 'bg-[#FAF6E8]/95 text-[#211D19] shadow-[0_-4px_20px_rgba(33,29,25,0.05)]'
-          : 'bg-[#12100e]/95 text-[#eae2d3] shadow-[0_-6px_25px_rgba(0,0,0,0.8)]'
+          : 'bg-[#030703]/95 text-[#eae2d3] shadow-[0_-6px_25px_rgba(0,0,0,0.85)]'
       }`}
     >
       {/* Üst İnce Kan Kırmızısı Vurgu Çizgisi */}
