@@ -1,17 +1,14 @@
 import React from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
+import Footer from './Footer';
 import { useTheme } from '../context/ThemeContext';
-import { useLanguage } from '../context/LanguageContext';
 
 /**
  * blood_lightmode1.png (2032x774) içinde yan yana 3 farklı kan lekesi (splatter) yer alıyor:
  * - variant 1 (Sol leke — sıçrayan ve aşağı süzülen damlalar): backgroundPosition "0% 50%"
  * - variant 2 (Orta leke — yoğun yuvarlak pıhtı lekesi): backgroundPosition "50% 50%"
  * - variant 3 (Sağ leke — çapraz serpinti damlacıklar): backgroundPosition "100% 50%"
- *
- * backgroundSize: "300% 100%" kullanılarak tek PNG'den 3 leke ayrı ayrı kırpılıp
- * sayfaların farklı noktalarına küçültülerek yerleştirilir.
  */
 function BloodStainSprite({ variant = 1, className = '', style = {} }) {
   const bgPos = variant === 1 ? '0% 50%' : variant === 2 ? '50% 50%' : '100% 50%';
@@ -29,12 +26,7 @@ function BloodStainSprite({ variant = 1, className = '', style = {} }) {
   );
 }
 
-/**
- * Bulunulan sayfaya (Ana Sayfa, 10 farklı film sayfası, Kurbanlar, Galeri) göre
- * 3 kan lekesinin yerlerini, açılarını ve boyutlarını farklı noktalara dağıtan düzen:
- */
 function getStainPlacementsForPath(pathname) {
-  // Film sayfalarında her film için farklı koordinat/varyant kombinasyonu
   const presets = [
     // Preset 0: Home (/)
     [
@@ -66,7 +58,7 @@ function getStainPlacementsForPath(pathname) {
       { variant: 1, className: 'hidden md:block bottom-16 right-6 w-28 h-28 lg:w-36 lg:h-36 opacity-50 rotate-6' },
       { variant: 3, className: 'hidden sm:block top-[42%] left-[6%] w-24 h-24 opacity-45 rotate-12' },
     ],
-    // Preset 5: Characters & Gallery & Diğer Filmler
+    // Preset 5: Characters & Gallery & Other Films
     [
       { variant: 3, className: 'top-24 right-4 sm:right-8 w-24 h-24 sm:w-32 sm:h-32 opacity-55 rotate-6' },
       { variant: 1, className: 'hidden md:block bottom-20 left-5 w-28 h-28 lg:w-32 lg:h-32 opacity-50 -rotate-6' },
@@ -76,7 +68,6 @@ function getStainPlacementsForPath(pathname) {
 
   if (pathname === '/') return presets[0];
 
-  // Pathname'den deterministik bir indeks üret (her sayfa kendine özgü leke dağılımına sahip olsun)
   let hash = 0;
   for (let i = 0; i < pathname.length; i++) {
     hash = (hash * 31 + pathname.charCodeAt(i)) % presets.length;
@@ -86,7 +77,6 @@ function getStainPlacementsForPath(pathname) {
 
 export default function Layout() {
   const { theme } = useTheme();
-  const { t } = useLanguage();
   const location = useLocation();
   const isLight = theme === 'light';
 
@@ -100,11 +90,9 @@ export default function Layout() {
           : 'bg-[#11100e] text-[#eae2d3] selection:bg-[#782E28] selection:text-[#FAF6E8]'
       }`}
     >
-      {/* YALNIZCA ARKA PLANA UYGULANAN TAM SAYFA PUS VE KAN LEKESİ KATMANI (Tailwind fixed inset-0 pointer-events-none z-0) */}
+      {/* BACKGROUND-ONLY FULL PAGE HAZE & BLOOD STAINS LAYER */}
       {isLight ? (
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
-          {/* 1. Kirli krem (#F3EFDC) üstünde soluk zeytin (#B5B398) ve bej/kum (#DDC9AE) tonlarında,
-                 sayfanın tamamına yayılan ve yer yer yoğunlaşan pus (haze/mist) katmanı */}
           <div
             className="absolute inset-0 bg-[#F3EFDC]"
             style={{
@@ -119,13 +107,11 @@ export default function Layout() {
             }}
           />
 
-          {/* 2. Yer yer yoğunlaşan ikinci yumuşak pus bulutları (Tailwind blur-3xl katmanları) */}
           <div className="absolute -top-20 -left-20 w-[420px] h-[420px] rounded-full bg-[#B5B398]/35 blur-3xl" />
           <div className="absolute top-[28%] right-[-80px] w-[460px] h-[460px] rounded-full bg-[#DDC9AE]/45 blur-3xl" />
           <div className="absolute bottom-[-100px] left-[22%] w-[500px] h-[380px] rounded-full bg-[#B5B398]/30 blur-3xl" />
           <div className="absolute bottom-[10%] right-[12%] w-[360px] h-[360px] rounded-full bg-[#DDC9AE]/40 blur-3xl" />
 
-          {/* 3. Çok hafif kağıt dokusu (grain) — Sadece arka planda, metinleri ve portreleri etkilemez */}
           <div
             className="absolute inset-0 opacity-[0.035]"
             style={{
@@ -133,14 +119,12 @@ export default function Layout() {
             }}
           />
 
-          {/* 4. Kenarlardaki ince izler için transparent_blood.png (düşük opaklıkla) */}
           <img
             src="/transparent_blood.png"
             alt=""
             className="hidden md:block absolute inset-0 w-full h-full object-cover object-center opacity-55 select-none"
           />
 
-          {/* 5. blood_lightmode1.png içindeki 3 lekenin ayrı ayrı küçültülerek sayfaların farklı noktalarına dağıtılması */}
           {stainPlacements.map((stain, index) => (
             <BloodStainSprite
               key={`${location.pathname}-stain-${index}`}
@@ -165,30 +149,13 @@ export default function Layout() {
       {/* Persistent Top Navigation */}
       <Navbar />
 
-      {/* Main Content Area (z-10 keeps text, buttons, and portraits sharp) */}
+      {/* Main Content Area */}
       <main className="relative z-10 flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-8">
         <Outlet />
       </main>
 
-      {/* Footer */}
-      <footer
-        className={`relative z-10 border-t py-6 px-4 sm:px-6 text-center text-xs font-mono-saw transition-colors ${
-          isLight
-            ? 'border-[#B5B398]/70 bg-[#FAF6E8]/85 text-[#211D19]/80'
-            : 'border-[#2e2720] bg-[#0c0b09]/90 text-[#8c7e6a]'
-        }`}
-      >
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span>🪚</span>
-            <span className="font-bold tracking-widest uppercase text-[#782E28] dark:text-[#c8bba6]">
-              SAW UNIVERSE ARCHIVE
-            </span>
-            <span>— &ldquo;Live or Die. Make Your Choice.&rdquo;</span>
-          </div>
-          <div>{t('footerRight')}</div>
-        </div>
-      </footer>
+      {/* Dedicated Footer Component */}
+      <Footer />
     </div>
   );
 }
