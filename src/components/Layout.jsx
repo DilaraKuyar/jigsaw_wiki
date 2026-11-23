@@ -67,7 +67,8 @@ export default function Layout() {
   const { theme } = useTheme();
   const location = useLocation();
   const isLight = theme === 'light';
-  const isSaw1 = location.pathname === '/movies/saw-i';
+  // Film sayfalarının hepsinde tam genişlikli hero sahnesi var (SAW I banyo, diğerleri TMDB film karesi)
+  const hasFullBleedHero = location.pathname.startsWith('/movies/');
 
   const stainPlacements = getStainPlacementsForPath(location.pathname);
 
@@ -143,7 +144,7 @@ export default function Layout() {
       {/* Main Content Area (SAW I sayfasında tam genişlikli hero için esnek yapı) */}
       <main
         className={`relative z-10 flex-1 w-full ${
-          isSaw1 ? '' : 'max-w-[1440px] mx-auto px-4 sm:px-6 py-8'
+          hasFullBleedHero ? '' : 'max-w-[1440px] mx-auto px-4 sm:px-6 py-8'
         }`}
       >
         <Outlet />

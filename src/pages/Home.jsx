@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { fetchAllSawMovies, getTmdbImageUrl, SAW_MOVIES } from '../services/tmdb';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import CaseBoard from '../components/CaseBoard';
 import { Search, Star, Calendar, Clock, ArrowRight, AlertTriangle } from 'lucide-react';
 
 export default function Home() {
@@ -63,138 +64,8 @@ export default function Home() {
 
   return (
     <div className="space-y-10">
-      {/* HERO SECTION */}
-      <section
-        className={`relative rounded-lg overflow-hidden border-2 transition-colors ${
-          isLight
-            ? 'bg-[#FAF6E8] border-[#782E28] shadow-[0_8px_30px_rgba(33,29,25,0.08)]'
-            : 'bg-gradient-to-br from-[#1b1713] via-[#14120f] to-[#260b0b] border-[#782E28] shadow-[0_12px_40px_rgba(0,0,0,0.85)]'
-        }`}
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12">
-          
-          {/* Left Intro Column */}
-          <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6">
-            <div className="space-y-4">
-              <div
-                className={`inline-flex items-center gap-2 px-3 py-1 rounded border font-mono-saw text-xs tracking-widest uppercase font-bold ${
-                  isLight
-                    ? 'bg-[#F3EFDC] border-[#782E28] text-[#782E28]'
-                    : 'bg-[#782E28]/30 border-[#782E28] text-[#e6d5b8]'
-                }`}
-              >
-                <span>🪚</span>
-                <span>{t('archiveBadge')}</span>
-              </div>
-
-              <h1
-                className={`font-cinzel text-3xl sm:text-5xl font-black tracking-wider leading-tight ${
-                  isLight ? 'text-[#211D19]' : 'text-[#f2eadc]'
-                }`}
-              >
-                &ldquo;I WANT TO PLAY A{' '}
-                <span className="text-[#782E28] underline decoration-[#782E28] underline-offset-8">
-                  GAME
-                </span>
-                .&rdquo;
-              </h1>
-
-              <p
-                className={`text-sm sm:text-base leading-relaxed max-w-2xl ${
-                  isLight ? 'text-[#211D19]/85' : 'text-[#c8bba6]'
-                }`}
-              >
-                {t('heroDesc1')}
-                <strong className="text-[#782E28]">SAW I &ndash; SAW VII</strong>,{' '}
-                <strong className="text-[#782E28]">JIGSAW</strong>,{' '}
-                <strong className="text-[#782E28]">SAW X</strong>
-                {t('heroDescAnd')}
-                <strong className="text-[#782E28]">SPIRAL</strong>
-                {t('heroDesc2')}
-              </p>
-            </div>
-
-            {/* Quick Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                to="/movies/saw-i"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-[#782E28] hover:bg-[#211D19] text-[#FAF6E8] border border-[#211D19] font-cinzel font-bold text-xs sm:text-sm tracking-wider uppercase shadow-sm transition-all"
-              >
-                <span>{t('openSaw1')}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/characters"
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded border font-mono-saw text-xs font-bold tracking-wider uppercase transition-all ${
-                  isLight
-                    ? 'bg-[#F3EFDC] hover:bg-[#782E28] text-[#211D19] hover:text-[#FAF6E8] border-[#B5B398] hover:border-[#782E28]'
-                    : 'bg-[#1d1915] hover:bg-[#2a241e] text-[#dfd3c0] border-[#4a4035]'
-                }`}
-              >
-                <span>{t('victimsAndCast')}</span>
-              </Link>
-              <Link
-                to="/gallery"
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded border font-mono-saw text-xs font-bold tracking-wider uppercase transition-all ${
-                  isLight
-                    ? 'bg-[#F3EFDC] hover:bg-[#782E28] text-[#211D19] hover:text-[#FAF6E8] border-[#B5B398] hover:border-[#782E28]'
-                    : 'bg-[#1d1915] hover:bg-[#2a241e] text-[#dfd3c0] border-[#5c1616]'
-                }`}
-              >
-                <span>{t('evidenceGallery')}</span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Right Franchise Card */}
-          <div
-            className={`lg:col-span-5 p-6 sm:p-8 border-t-2 lg:border-t-0 lg:border-l-2 border-[#782E28] flex flex-col justify-between relative overflow-hidden ${
-              isLight
-                ? 'bg-[#F3EFDC] text-[#211D19]'
-                : 'bg-gradient-to-b from-[#e3d5be] via-[#cbb89a] to-[#9e8a6c] text-[#171411]'
-            }`}
-          >
-            <div className="relative z-10 space-y-2">
-              <div className="flex items-center justify-between border-b border-[#B5B398] pb-2">
-                <span className="font-mono-saw text-[11px] font-bold tracking-[0.2em] uppercase text-[#782E28]">
-                  C&apos;EST UN PIÈGE // SAW ARCHIVE
-                </span>
-                <span className="font-mono-saw text-xs font-bold bg-[#782E28] text-[#FAF6E8] px-2 py-0.5 rounded">
-                  {t('filmsCountBadge')}
-                </span>
-              </div>
-
-              <h2 className="font-cinzel text-2xl font-black tracking-wider text-[#211D19] pt-1">
-                {t('chronologicalFiles')}
-              </h2>
-              <p className="font-mono-saw text-xs text-[#211D19]/80 leading-relaxed">
-                {t('chronologicalDesc')}
-              </p>
-            </div>
-
-            {/* 10 Films Mini Links */}
-            <div className="relative z-10 grid grid-cols-2 gap-1.5 my-4">
-              {SAW_MOVIES.map((m) => (
-                <Link
-                  key={m.slug}
-                  to={`/movies/${m.slug}`}
-                  className="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#FAF6E8] hover:bg-[#782E28] text-[#211D19] hover:text-[#FAF6E8] transition-colors text-xs font-cinzel font-bold tracking-wider border border-[#B5B398] hover:border-[#782E28]"
-                >
-                  <span>{m.navLabel}</span>
-                  <span className="font-mono-saw text-[10px] opacity-75">
-                    #{m.order}
-                  </span>
-                </Link>
-              ))}
-            </div>
-
-            <div className="relative z-10 text-right font-mono-saw text-[11px] font-bold text-[#782E28] uppercase tracking-widest">
-              MAKE YOUR CHOICE.
-            </div>
-          </div>
-
-        </div>
-      </section>
+      {/* DEDEKTİF PANOSU: John Kramer merkezde, karakterler kırmızı iplerle bağlı */}
+      <CaseBoard />
 
       {/* SEARCH & FILTER BAR */}
       <section

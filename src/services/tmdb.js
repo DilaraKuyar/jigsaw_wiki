@@ -191,6 +191,46 @@ export async function fetchAllSawMovies(language = 'en-US') {
   return results;
 }
 
+/** Aksan/büyük-küçük harf farkını yok sayan isim normalleştirme (örn. "Synnøve" → "synnove") */
+export function normalizeName(name = '') {
+  return name
+    .toLowerCase()
+    .replace(/ø/g, 'o')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z ]/g, '')
+    .trim();
+}
+
+/**
+ * Tüm Saw filmlerinin oyuncu kadrolarını çeker ve oyuncu adına göre indeksler.
+ * Dönen Map: normalleştirilmiş oyuncu adı → { id, name, character, profile_path }
+ * Ana sayfadaki dedektif panosu fotoğrafları ve /characters/:id bağlantıları için kullanılır.
+ */
+export async function fetchSawCastIndex(language = 'en-US') {
+  const movies = await fetchAllSawMovies(language);
+  if (movies.every((m) => !m.apiData)) {
+    throw new Error(movies[0]?.error || 'TMDB API Error');
+  }
+  const index = new Map();
+  for (const m of movies) {
+    for (const person of m.apiData?.credits?.cast || []) {
+      const key = normalizeName(person.name);
+      const existing = index.get(key);
+      // Fotoğrafı olan kaydı tercih et
+      if (!existing || (!existing.profile_path && person.profile_path)) {
+        index.set(key, {
+          id: person.id,
+          name: person.name,
+          character: person.character,
+          profile_path: person.profile_path,
+        });
+      }
+    }
+  }
+  return index;
+}
+
 /**
  * Fetches person/character details from TMDB API (/characters/:id)
  */

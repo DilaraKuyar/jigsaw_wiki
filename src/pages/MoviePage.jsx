@@ -7,6 +7,8 @@ import {
   SAW_MOVIES,
 } from '../services/tmdb';
 import { useTheme } from '../context/ThemeContext';
+import FilmHero from '../components/FilmHero';
+import { FILM_HEROES } from '../data/filmHeroes';
 import { useLanguage } from '../context/LanguageContext';
 import {
   Calendar,
@@ -28,6 +30,10 @@ export default function MoviePage() {
   const { lang, t, tmdbLang } = useLanguage();
   const isLight = theme === 'light';
   const isSaw1 = slug === 'saw-i';
+  // SAW I dışındaki filmlerin hero sahnesi (data/filmHeroes.js)
+  const hero = FILM_HEROES[slug];
+  // Tam genişlikli, filmle bağlantılı özel hero sahnesi olan sayfalar
+  const hasHero = isSaw1 || Boolean(hero);
 
   const caseFileRef = useRef(null);
   const flickerAudioRef = useRef(null);
@@ -154,7 +160,7 @@ export default function MoviePage() {
   const posters = (movieData?.images?.posters || []).slice(0, 10);
 
   return (
-    <div className={isSaw1 ? 'w-full' : 'space-y-8'}>
+    <div className={hasHero ? 'w-full' : 'space-y-8'}>
       {/* =====================================================================
           SAW I (2004) ÖZEL BANYO SAHNESİ HERO BÖLÜMÜ
           - Arka planda saw1.png yer alır.
@@ -275,17 +281,31 @@ export default function MoviePage() {
       )}
 
       {/* =====================================================================
+          DİĞER FİLMLER (SAW II – SPIRAL) — konuyla bağlantılı TMDB karesiyle hero
+         ===================================================================== */}
+      {hero && !isSaw1 && (
+        <FilmHero
+          title={movieConfig.title}
+          hero={hero}
+          movieData={movieData}
+          lang={lang}
+          t={t}
+          onOpenCaseFile={scrollToCaseFile}
+        />
+      )}
+
+      {/* =====================================================================
           VAKA DOSYASI / DETAYLAR, OYUNCULAR VE SAHNELER BÖLÜMÜ
          ===================================================================== */}
       <div
         ref={caseFileRef}
         className={
-          isSaw1
+          hasHero
             ? 'w-full bg-gradient-to-b from-[#050b06] via-[#081209] to-[#030804] py-12 px-4 sm:px-6'
             : ''
         }
       >
-        <div className={isSaw1 ? 'max-w-[1440px] mx-auto space-y-8' : 'space-y-8'}>
+        <div className={hasHero ? 'max-w-[1440px] mx-auto space-y-8' : 'space-y-8'}>
           {/* TOP HEADER & PREV/NEXT FILM NAVIGATION */}
           <div
             className={`flex flex-wrap items-center justify-between gap-4 border-b pb-4 ${
