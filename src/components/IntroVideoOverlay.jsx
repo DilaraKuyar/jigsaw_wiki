@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useLanguage } from '../context/LanguageContext';
 import { Volume2, VolumeX, SkipForward } from 'lucide-react';
 
 /**
@@ -9,7 +8,6 @@ import { Volume2, VolumeX, SkipForward } from 'lucide-react';
  * - Bu ekran açıkken sağdaki aşağı inme barı (scrollbar) tamamen kaldırılır.
  */
 export default function IntroVideoOverlay({ onFinish }) {
-  const { lang } = useLanguage();
   const videoRef = useRef(null);
   const [isZoomingOut, setIsZoomingOut] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -111,17 +109,17 @@ export default function IntroVideoOverlay({ onFinish }) {
         {isMuted ? (
           <>
             <VolumeX className="w-3 h-3 text-[#DDC9AE]" />
-            <span>{lang === 'tr' ? 'Sesi Aç' : 'Sound Off'}</span>
+            <span>Sound Off</span>
           </>
         ) : (
           <>
             <Volume2 className="w-3 h-3 text-[#FAF6E8]" />
-            <span>{lang === 'tr' ? 'Ses Açık' : 'Sound On'}</span>
+            <span>Sound On</span>
           </>
         )}
       </button>
 
-      {/* Sağ Alt: Küçültülmüş ATLA / SKIP Butonu */}
+      {/* Sağ Alt: Küçültülmüş SKIP Butonu */}
       <button
         type="button"
         onClick={triggerZoomTransition}
@@ -129,7 +127,7 @@ export default function IntroVideoOverlay({ onFinish }) {
           isZoomingOut ? 'opacity-0 pointer-events-none' : 'opacity-95 hover:opacity-100'
         }`}
       >
-        <span>{lang === 'tr' ? 'Atla' : 'Skip'}</span>
+        <span>Skip</span>
         <SkipForward className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
       </button>
     </div>

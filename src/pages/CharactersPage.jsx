@@ -3,15 +3,16 @@ import { Link } from 'react-router-dom';
 import { fetchAllSawMovies, getTmdbImageUrl } from '../services/tmdb';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Search } from 'lucide-react';
+import { Search, AlertTriangle } from 'lucide-react';
 
 export default function CharactersPage() {
   const { theme } = useTheme();
-  const { t } = useLanguage();
+  const { t, tmdbLang } = useLanguage();
   const isLight = theme === 'light';
 
   const [characters, setCharacters] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [visibleCount, setVisibleCount] = useState(24);
 
@@ -24,42 +25,56 @@ export default function CharactersPage() {
 
     async function loadAllCharacters() {
       setLoading(true);
-      const movies = await fetchAllSawMovies();
-      if (!isMounted) return;
+      setError(null);
+      try {
+        const movies = await fetchAllSawMovies(tmdbLang);
+        if (!isMounted) return;
 
-      const map = new Map();
-      for (const m of movies) {
-        const cast = m.apiData?.credits?.cast || [];
-        for (const person of cast) {
-          if (!map.has(person.id)) {
-            map.set(person.id, {
-              id: person.id,
-              name: person.name,
-              character: person.character,
-              profile_path: person.profile_path,
-              movies: [m.title],
-            });
-          } else {
-            const existing = map.get(person.id);
-            if (!existing.movies.includes(m.title)) {
-              existing.movies.push(m.title);
+        if (movies.every((m) => !m.apiData)) {
+          throw new Error(movies[0]?.error || t('errorLoad'));
+        }
+
+        const map = new Map();
+        for (const m of movies) {
+          const cast = m.apiData?.credits?.cast || [];
+          for (const person of cast) {
+            if (!map.has(person.id)) {
+              map.set(person.id, {
+                id: person.id,
+                name: person.name,
+                character: person.character,
+                profile_path: person.profile_path,
+                movies: [m.title],
+              });
+            } else {
+              const existing = map.get(person.id);
+              if (!existing.movies.includes(m.title)) {
+                existing.movies.push(m.title);
+              }
             }
           }
         }
-      }
 
-      const sorted = Array.from(map.values()).sort(
-        (a, b) => b.movies.length - a.movies.length
-      );
-      setCharacters(sorted);
-      setLoading(false);
+        const sorted = Array.from(map.values()).sort(
+          (a, b) => b.movies.length - a.movies.length
+        );
+        setCharacters(sorted);
+      } catch (err) {
+        if (isMounted) {
+          setError(err.message || t('errorLoad'));
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
     }
 
     loadAllCharacters();
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [tmdbLang, t]);
 
   const filtered = characters.filter(
     (c) =>
@@ -102,6 +117,13 @@ export default function CharactersPage() {
           />
         </div>
       </div>
+
+      {error && (
+        <div className="p-4 rounded bg-[#782E28] border border-[#211D19] text-[#FAF6E8] flex items-center gap-3 text-sm">
+          <AlertTriangle className="w-5 h-5 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
       {loading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">

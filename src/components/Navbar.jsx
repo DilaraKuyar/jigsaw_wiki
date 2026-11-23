@@ -14,7 +14,7 @@ import { Sun, Moon } from 'lucide-react';
 export default function Navbar() {
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
-  const { lang, setLang, t } = useLanguage();
+  const { t } = useLanguage();
   const isLight = theme === 'light';
 
   const [apiLogoUrl, setApiLogoUrl] = useState(null);
@@ -244,44 +244,6 @@ export default function Navbar() {
                 </>
               )}
             </button>
-
-            {/* ENG / TR Language Selector (Default: ENG) */}
-            <div
-              className={`inline-flex items-center rounded border p-0.5 font-mono-saw text-xs font-bold ${
-                isLight
-                  ? 'border-[#B5B398] bg-[#F3EFDC]'
-                  : 'border-[#463c32] bg-[#1c1915]'
-              }`}
-              role="group"
-              aria-label="Language Selector"
-            >
-              <button
-                type="button"
-                onClick={() => setLang('en')}
-                className={`px-2 py-1 rounded transition-colors cursor-pointer ${
-                  lang === 'en'
-                    ? 'bg-[#782E28] text-[#FAF6E8]'
-                    : isLight
-                      ? 'text-[#211D19] hover:text-[#782E28]'
-                      : 'text-[#DDC9AE] hover:text-[#FAF6E8]'
-                }`}
-              >
-                ENG
-              </button>
-              <button
-                type="button"
-                onClick={() => setLang('tr')}
-                className={`px-2 py-1 rounded transition-colors cursor-pointer ${
-                  lang === 'tr'
-                    ? 'bg-[#782E28] text-[#FAF6E8]'
-                    : isLight
-                      ? 'text-[#211D19] hover:text-[#782E28]'
-                      : 'text-[#DDC9AE] hover:text-[#FAF6E8]'
-                }`}
-              >
-                TR
-              </button>
-            </div>
           </div>
 
           {/* RIGHT SECTION: 10 FILM SELECTOR (2 ROWS x 5 COLUMNS) */}

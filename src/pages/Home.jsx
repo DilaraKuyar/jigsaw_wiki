@@ -65,7 +65,7 @@ export default function Home() {
   return (
     <div className="space-y-10">
       {/* DEDEKTİF PANOSU: John Kramer merkezde, karakterler kırmızı iplerle bağlı */}
-      <CaseBoard />
+      <CaseBoard movies={movies} loading={loading} error={error} />
 
       {/* SEARCH & FILTER BAR */}
       <section

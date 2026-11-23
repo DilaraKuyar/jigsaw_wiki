@@ -13,7 +13,7 @@ import { ArrowUp, Film, Users, Image as ImageIcon, Home } from 'lucide-react';
  */
 export default function Footer() {
   const { theme } = useTheme();
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
   const isLight = theme === 'light';
 
   const scrollToTop = () => {
@@ -89,9 +89,7 @@ export default function Footer() {
                 isLight ? 'text-[#211D19]/80' : 'text-[#c8bba6]'
               }`}
             >
-              {lang === 'tr'
-                ? 'John Kramer’ın (Jigsaw) sınavlarını, 10 filmlik kronolojiyi, kurbanları ve sahne arşivini inceleyen interaktif Saw ansiklopedisi.'
-                : 'An interactive encyclopedia dedicated to the SAW universe, exploring John Kramer’s tests, the 10-film chronology, victims, and visual archives.'}
+              An interactive encyclopedia dedicated to the SAW universe, exploring John Kramer’s tests, the 10-film chronology, victims, and visual archives.
             </p>
 
             <div
@@ -111,7 +109,7 @@ export default function Footer() {
           {/* 2. SÜTUN (3 birim): Hızlı Menü / Ana Bölümler */}
           <div className="md:col-span-3 space-y-3">
             <h3 className="font-cinzel text-sm font-black tracking-wider uppercase text-[#782E28]">
-              {lang === 'tr' ? 'Arşiv Bölümleri' : 'Archive Sections'}
+              Archive Sections
             </h3>
             <ul className="space-y-2 text-xs font-mono-saw font-bold">
               <li>
@@ -131,7 +129,7 @@ export default function Footer() {
                   className="inline-flex items-center gap-2 hover:text-[#782E28] transition-colors"
                 >
                   <Film className="w-3.5 h-3.5 text-[#782E28]" />
-                  <span>{lang === 'tr' ? 'SAW I (2004) — Başlangıç' : 'SAW I (2004) — The Beginning'}</span>
+                  <span>SAW I (2004) — The Beginning</span>
                 </Link>
               </li>
               <li>
@@ -141,7 +139,7 @@ export default function Footer() {
                   className="inline-flex items-center gap-2 hover:text-[#782E28] transition-colors"
                 >
                   <Users className="w-3.5 h-3.5 text-[#782E28]" />
-                  <span>{lang === 'tr' ? '? Kurbanlar & Karakterler' : '? Victims & Characters'}</span>
+                  <span>? Victims & Characters</span>
                 </Link>
               </li>
               <li>
@@ -151,7 +149,7 @@ export default function Footer() {
                   className="inline-flex items-center gap-2 hover:text-[#782E28] transition-colors"
                 >
                   <ImageIcon className="w-3.5 h-3.5 text-[#782E28]" />
-                  <span>{lang === 'tr' ? '♦ Görsel & Sahne Galerisi' : '♦ Visual & Scene Gallery'}</span>
+                  <span>♦ Visual & Scene Gallery</span>
                 </Link>
               </li>
             </ul>
@@ -161,7 +159,7 @@ export default function Footer() {
           <div className="md:col-span-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-cinzel text-sm font-black tracking-wider uppercase text-[#782E28]">
-                {lang === 'tr' ? '10 Film Kronolojisi (I – X)' : '10-Film Chronology (I – X)'}
+                10-Film Chronology (I – X)
               </h3>
               <span className="font-mono-saw text-[10px] text-[#782E28] font-bold uppercase">
                 2004 – 2023
@@ -190,9 +188,7 @@ export default function Footer() {
                 isLight ? 'text-[#211D19]/70' : 'text-[#8c7e6a]'
               }`}
             >
-              {lang === 'tr'
-                ? 'Her film sayfası o filme özel resmi logoyu, oyuncu kadrosunu ve film karelerini içerir.'
-                : 'Each chapter page features its dedicated official logo, cast roster, and film stills.'}
+              Each chapter page features its dedicated official logo, cast roster, and film stills.
             </p>
           </div>
         </div>
@@ -217,7 +213,7 @@ export default function Footer() {
                 : 'bg-[#1a1714] text-[#eae2d3] border-[#3a3128] hover:bg-[#782E28] hover:text-[#FAF6E8]'
             }`}
           >
-            <span>{lang === 'tr' ? 'Yukarı Çık' : 'Back to Top'}</span>
+            <span>Back to Top</span>
             <ArrowUp className="w-3.5 h-3.5" />
           </button>
         </div>

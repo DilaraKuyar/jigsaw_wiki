@@ -17,10 +17,10 @@ export const FILM_HEROES = {
     year: 2005,
     runtime: 93,
     alt: 'Billy the puppet on a TV screen',
-    desc: {
-      en: ['Eight strangers wake up in a locked house slowly filling with nerve gas.', 'They have two hours to find the antidote — and Detective Matthews is watching on the monitors.'],
-      tr: ['Sekiz kişi, sinir gazıyla dolan kilitli bir evde uyanır.', 'Panzehiri bulmak için iki saatleri var — ve Dedektif Matthews her şeyi ekrandan izliyor.'],
-    },
+    desc: [
+      'Eight strangers wake up in a locked house slowly filling with nerve gas.',
+      'They have two hours to find the antidote — and Detective Matthews is watching on the monitors.',
+    ],
   },
   'saw-iii': {
     backdropPath: '/oVBeL7nutaboumcnIPIvJSEWN39.jpg',
@@ -29,22 +29,24 @@ export const FILM_HEROES = {
     year: 2006,
     runtime: 108,
     alt: 'Troy chained through his own skin',
-    desc: {
-      en: ["A man wakes up with chains hooked through his flesh — Jigsaw's games are getting crueler.", "John Kramer is dying, and Dr. Lynn Denlon must keep him alive with a shotgun collar locked around her neck."],
-      tr: ["Bir adam etine geçirilmiş zincirlerle uyanır — Jigsaw'un oyunları giderek acımasızlaşıyor.", "John Kramer ölüyor; Dr. Lynn Denlon boynuna kilitli av tüfeği tasmasıyla onu hayatta tutmak zorunda."],
-    },
+    desc: [
+      "A man wakes up with chains hooked through his flesh — Jigsaw's games are getting crueler.",
+      'John Kramer is dying, and Dr. Lynn Denlon must keep him alive with a shotgun collar locked around her neck.',
+    ],
   },
   'saw-iv': {
+    localImage: '/saw4.png',
+    fullBleed: true,
+    fluorescent: true,
     backdropPath: '/iSbsNXFvfniYvZ0cfoCBlfINRSE.jpg',
-    focus: '50% center',
-    glow: 'radial-gradient(40% 35% at 60% 5%, rgba(210, 235, 255, 0.14) 0%, transparent 75%)',
+    focus: '70% center',
     year: 2007,
     runtime: 93,
-    alt: "John Kramer's autopsy",
-    desc: {
-      en: ["Jigsaw is dead — but a wax-covered cassette is found in his stomach during the autopsy.", 'SWAT commander Rigg has 90 minutes to save his colleagues. The game goes on.'],
-      tr: ['Jigsaw öldü — ama otopside midesinden balmumuna sarılı bir kaset çıkar.', 'SWAT komutanı Rigg\'in meslektaşlarını kurtarmak için 90 dakikası var. Oyun devam ediyor.'],
-    },
+    alt: "John Kramer's autopsy room and cassette tape",
+    desc: [
+      'Jigsaw is dead — but a wax-covered cassette is found in his stomach during the autopsy.',
+      'SWAT commander Rigg has 90 minutes to save his colleagues. The game goes on.',
+    ],
   },
   'saw-v': {
     backdropPath: '/vpgEmq4VMJTFKMGOl6Kkqwt9KYr.jpg',
@@ -53,10 +55,10 @@ export const FILM_HEROES = {
     year: 2008,
     runtime: 92,
     alt: 'A trap hanging in a green-lit tunnel',
-    desc: {
-      en: ["Deep in the tunnels beneath the city, the game goes on without Jigsaw.", "FBI agent Strahm suspects Detective Hoffman is his heir — while five strangers must work together or die one by one."],
-      tr: ["Şehrin altındaki tünellerde oyun, Jigsaw olmadan da devam ediyor.", "FBI ajanı Strahm, Dedektif Hoffman'ın onun varisi olduğundan şüphelenir — bu sırada beş yabancı ya birlikte çalışacak ya da teker teker ölecek."],
-    },
+    desc: [
+      'Deep in the tunnels beneath the city, the game goes on without Jigsaw.',
+      'FBI agent Strahm suspects Detective Hoffman is his heir — while five strangers must work together or die one by one.',
+    ],
   },
   'saw-vi': {
     backdropPath: '/mXtmBzeLvOqwnnLe11CCnBwqwV5.jpg',
@@ -65,10 +67,10 @@ export const FILM_HEROES = {
     year: 2009,
     runtime: 90,
     alt: 'The shotgun carousel trap',
-    desc: {
-      en: ['Insurance executive William Easton denied John\'s treatment with a formula.', 'Now he must decide who on his team lives and who dies — on the shotgun carousel.'],
-      tr: ['Sigorta yöneticisi William Easton, bir formülle John\'un tedavisini reddetti.', 'Şimdi ekibinden kimin yaşayıp kimin öleceğine o karar verecek — pompalı tüfek atlıkarıncasında.'],
-    },
+    desc: [
+      "Insurance executive William Easton denied John's treatment with a formula.",
+      'Now he must decide who on his team lives and who dies — on the shotgun carousel.',
+    ],
   },
   'saw-vii': {
     backdropPath: '/3eOXIpQ1zcunG8aX8RSjLRQA9g9.jpg',
@@ -77,10 +79,10 @@ export const FILM_HEROES = {
     year: 2010,
     runtime: 90,
     alt: 'The car trap in the garage',
-    desc: {
-      en: ["Glued to the seat of his own car, a man must watch the engine tear his friends apart.", "Meanwhile Bobby Dagen, famous for a trap he never survived, faces the real game."],
-      tr: ["Kendi arabasının koltuğuna yapıştırılmış bir adam, motorun arkadaşlarını parçalamasını izlemek zorunda.", "Bu sırada hiç yaşamadığı bir tuzaktan kurtulmuş gibi yaparak ünlenen Bobby Dagen gerçek oyunla yüzleşir."],
-    },
+    desc: [
+      'Glued to the seat of his own car, a man must watch the engine tear his friends apart.',
+      'Meanwhile Bobby Dagen, famous for a trap he never survived, faces the real game.',
+    ],
   },
   jigsaw: {
     backdropPath: '/sbwDWST4QshgWWbxuIC2yGOzno3.jpg',
@@ -89,10 +91,10 @@ export const FILM_HEROES = {
     year: 2017,
     runtime: 92,
     alt: 'Five people chained with buckets on their heads',
-    desc: {
-      en: ['Ten years after John Kramer\'s death, bodies start turning up again.', 'Five strangers wake up chained in a barn with buckets over their heads. Is Jigsaw back?'],
-      tr: ['John Kramer\'ın ölümünden on yıl sonra cesetler yeniden ortaya çıkmaya başlar.', 'Beş yabancı, başlarında kovalarla bir ahırda zincirli uyanır. Jigsaw geri mi döndü?'],
-    },
+    desc: [
+      "Ten years after John Kramer's death, bodies start turning up again.",
+      'Five strangers wake up chained in a barn with buckets over their heads. Is Jigsaw back?',
+    ],
   },
   'saw-x': {
     backdropPath: '/hzRugS73YNOFGnSqN9aUbQnLhHj.jpg',
@@ -101,10 +103,10 @@ export const FILM_HEROES = {
     year: 2023,
     runtime: 118,
     alt: 'The eye vacuum trap',
-    desc: {
-      en: ['Dying of cancer, John Kramer travels to Mexico for a miracle cure — and learns it was a scam.', 'Now the con artists will play his game.'],
-      tr: ['Kanserden ölmek üzere olan John Kramer mucize tedavi için Meksika\'ya gider — ve bunun bir dolandırıcılık olduğunu öğrenir.', 'Şimdi dolandırıcılar onun oyununu oynayacak.'],
-    },
+    desc: [
+      'Dying of cancer, John Kramer travels to Mexico for a miracle cure — and learns it was a scam.',
+      'Now the con artists will play his game.',
+    ],
   },
   spiral: {
     backdropPath: '/e17rqNSjdlpIYW4p31UXdC3ZyNu.jpg',
@@ -113,9 +115,9 @@ export const FILM_HEROES = {
     year: 2021,
     runtime: 93,
     alt: 'A dark alley marked with a spiral',
-    desc: {
-      en: ['A copycat killer hunts corrupt cops with Jigsaw-style traps.', 'Detective Zeke Banks follows the spiral marks deeper into his own precinct.'],
-      tr: ['Taklitçi bir katil, yozlaşmış polisleri Jigsaw tarzı tuzaklarla avlıyor.', 'Dedektif Zeke Banks, sarmal işaretlerin izini kendi karakolunun içine kadar sürüyor.'],
-    },
+    desc: [
+      'A copycat killer hunts corrupt cops with Jigsaw-style traps.',
+      'Detective Zeke Banks follows the spiral marks deeper into his own precinct.',
+    ],
   },
 };

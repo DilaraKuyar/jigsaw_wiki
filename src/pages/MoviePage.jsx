@@ -27,7 +27,7 @@ export default function MoviePage() {
   const { slug } = useParams();
   const movieConfig = getMovieConfigBySlug(slug);
   const { theme } = useTheme();
-  const { lang, t, tmdbLang } = useLanguage();
+  const { t, tmdbLang } = useLanguage();
   const isLight = theme === 'light';
   const isSaw1 = slug === 'saw-i';
   // SAW I dışındaki filmlerin hero sahnesi (data/filmHeroes.js)
@@ -239,19 +239,9 @@ export default function MoviePage() {
                 </div>
 
                 <p className="font-serif text-base sm:text-xl text-[#e2ddd0]/95 leading-relaxed max-w-lg drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
-                  {lang === 'tr' ? (
-                    <>
-                      Adam ve Dr. Lawrence Gordon terk edilmiş bir banyoda zincirlenmiş halde uyanırlar.
-                      <br />
-                      İki kaset onlara talimatlarını verir.
-                    </>
-                  ) : (
-                    <>
-                      Adam and Dr. Lawrence Gordon wake up chained in an abandoned bathroom.
-                      <br />
-                      Two cassette tapes hold their instructions.
-                    </>
-                  )}
+                  Adam and Dr. Lawrence Gordon wake up chained in an abandoned bathroom.
+                  <br />
+                  Two cassette tapes hold their instructions.
                 </p>
 
                 <div className="pt-3">
@@ -260,7 +250,7 @@ export default function MoviePage() {
                     onClick={scrollToCaseFile}
                     className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-lg bg-[#7A1C18] hover:bg-[#92221d] text-[#F5EFE6] font-serif text-base sm:text-lg font-medium tracking-wide shadow-[0_6px_25px_rgba(0,0,0,0.8)] transition-all duration-200 cursor-pointer"
                   >
-                    <span>{lang === 'tr' ? 'Vaka dosyasını aç' : 'Open case file'}</span>
+                    <span>Open case file</span>
                     <ArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
                   </button>
                 </div>
@@ -288,7 +278,6 @@ export default function MoviePage() {
           title={movieConfig.title}
           hero={hero}
           movieData={movieData}
-          lang={lang}
           t={t}
           onOpenCaseFile={scrollToCaseFile}
         />

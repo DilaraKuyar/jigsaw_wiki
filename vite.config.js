@@ -14,7 +14,7 @@ function tmdbApiProxyPlugin() {
     name: 'tmdb-secure-proxy',
     configResolved(config) {
       const env = loadEnv(config.mode, process.cwd(), '');
-      token = (env.TMDB_READ_TOKEN || '').trim();
+      token = (env.TMDB_READ_TOKEN || env.VITE_TMDB_READ_TOKEN || '').trim();
     },
     configureServer(server) {
       // 1) TMDB Görsel Proxy (/api/tmdb-image/original/xxx.png)

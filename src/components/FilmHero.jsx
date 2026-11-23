@@ -11,10 +11,17 @@ import { getTmdbImageUrl } from '../services/tmdb';
  *  - hero:   data/filmHeroes.js içindeki film kaydı
  *  - movieData: TMDB film detayı (vizyon yılı / süre için; yoksa hero'daki değerler)
  */
-export default function FilmHero({ title, hero, movieData, lang, t, onOpenCaseFile }) {
+export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) {
+  // TMDB API yanıtından canlı yıl, süre ve sahne görseli eşleşmesini al; API yüklenirken hero yapılandırmasını yedek olarak kullan
   const year = movieData?.release_date?.slice(0, 4) || hero.year;
   const runtime = movieData?.runtime || hero.runtime;
-  const desc = hero.desc[lang] || hero.desc.en;
+  const desc = Array.isArray(hero.desc) ? hero.desc : hero.desc.en;
+
+  const apiBackdrops = movieData?.images?.backdrops || [];
+  const matchedApiBackdrop = apiBackdrops.find((b) => b.file_path === hero.backdropPath);
+  const resolvedBackdropPath =
+    matchedApiBackdrop?.file_path || hero.backdropPath || movieData?.backdrop_path;
+  const imgSrc = hero.localImage || getTmdbImageUrl(resolvedBackdropPath, 'original');
 
   return (
     <section className="relative w-full overflow-hidden bg-[#020502] border-b border-[#162716]">
@@ -28,11 +35,44 @@ export default function FilmHero({ title, hero, movieData, lang, t, onOpenCaseFi
       <div className="relative w-full min-h-[540px] sm:min-h-[640px] lg:min-h-[740px] flex items-center">
         <div className="absolute inset-0 z-0 overflow-hidden bg-[#020502]">
           <img
-            src={getTmdbImageUrl(hero.backdropPath, 'original')}
+            src={imgSrc}
             alt={`${title} — ${hero.alt}`}
-            className="absolute inset-y-0 right-0 h-full w-full sm:w-[68%] object-cover select-none"
-            style={{ objectPosition: hero.focus }}
+            className={
+              hero.fullBleed
+                ? `w-full h-full object-cover object-[70%_center] sm:object-center select-none ${hero.fluorescent ? 'animate-saw4-fluorescent' : ''
+                }`
+                : 'absolute inset-y-0 right-0 h-full w-full sm:w-[68%] object-cover select-none'
+            }
+            style={hero.fullBleed ? undefined : { objectPosition: hero.focus }}
           />
+
+          {/* SAW IV Morg Tavanındaki Yatay Floresan Tüpü & Otopsi Masası Soğuk Yansıma Katmanı */}
+          {hero.fluorescent && (
+            <>
+              {/* 1) Tavanda asılı floresan tüpünün tam üzerindeki (x: ~73%, y: ~12.8%, hafif eğimli) soğuk beyaz/buz-mavisi doğrusal tüp çekirdeği */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none animate-saw4-tube-glow mix-blend-screen"
+                style={{
+                  background: `
+                    radial-gradient(11% 3.2% at 73% 12.8%, rgba(240, 252, 255, 0.95) 0%, rgba(180, 235, 255, 0.55) 45%, rgba(110, 195, 230, 0.18) 75%, transparent 100%),
+                    radial-gradient(28% 24% at 73% 14%, rgba(165, 225, 250, 0.32) 0%, rgba(110, 180, 210, 0.12) 50%, transparent 82%)
+                  `,
+                }}
+              />
+              {/* 2) Floresandan doğrudan altındaki çelik otopsi masasına, kasete ve ıslak zemine vuran soğuk morg ışığı konisi */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none animate-saw4-tube-glow mix-blend-screen"
+                style={{
+                  background: `
+                    radial-gradient(24% 12% at 71% 50%, rgba(185, 235, 255, 0.25) 0%, rgba(120, 185, 215, 0.08) 55%, transparent 85%),
+                    radial-gradient(32% 48% at 72% 46%, rgba(150, 215, 240, 0.16) 0%, rgba(80, 145, 175, 0.06) 55%, transparent 85%)
+                  `,
+                }}
+              />
+            </>
+          )}
 
           {/* Tüplü TV tarama çizgileri (yalnızca TV ekranı içeren karelerde) */}
           {hero.scanlines && (
@@ -46,8 +86,8 @@ export default function FilmHero({ title, hero, movieData, lang, t, onOpenCaseFi
             />
           )}
 
-          {/* Sahnedeki ışık kaynağının titreyen halesi (SAW I lambasıyla aynı animasyon) */}
-          {hero.glow && (
+            {/* Sahnedeki ışık kaynağının titreyen halesi */ }
+          {hero.glow && !hero.fluorescent && (
             <div
               aria-hidden="true"
               className="absolute inset-0 pointer-events-none animate-saw-lamp-glow mix-blend-screen"
@@ -55,16 +95,19 @@ export default function FilmHero({ title, hero, movieData, lang, t, onOpenCaseFi
             />
           )}
 
-          {/* Sinematik renk birliği: hafif yeşil-siyah ton (tüm filmler SAW I paletine yaklaşır) */}
-          <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-[#0c1a0c]/25 mix-blend-multiply" />
+          {/* Sinematik renk birliği: hafif yeşil-siyah ton (kendi özel görseli olmayan TMDB kareleri için) */}
+          {!hero.fullBleed && (
+            <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-[#0c1a0c]/25 mix-blend-multiply" />
+          )}
 
           {/* Sol taraf siyaha geçiş + kenar kararması */}
           <div
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none"
             style={{
-              background:
-                'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.94) 26%, rgba(4, 10, 5, 0.55) 40%, transparent 58%), radial-gradient(120% 90% at 65% 50%, transparent 55%, rgba(1, 3, 1, 0.75) 100%)',
+              background: hero.fullBleed
+                ? 'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.88) 28%, rgba(4, 10, 5, 0.25) 52%, transparent 74%)'
+                : 'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.94) 26%, rgba(4, 10, 5, 0.55) 40%, transparent 58%), radial-gradient(120% 90% at 65% 50%, transparent 55%, rgba(1, 3, 1, 0.75) 100%)',
             }}
           />
         </div>
@@ -98,7 +141,7 @@ export default function FilmHero({ title, hero, movieData, lang, t, onOpenCaseFi
                 onClick={onOpenCaseFile}
                 className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-lg bg-[#7A1C18] hover:bg-[#92221d] text-[#F5EFE6] font-serif text-base sm:text-lg font-medium tracking-wide shadow-[0_6px_25px_rgba(0,0,0,0.8)] transition-all duration-200 cursor-pointer"
               >
-                <span>{lang === 'tr' ? 'Vaka dosyasını aç' : 'Open case file'}</span>
+                <span>Open case file</span>
                 <ArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
               </button>
             </div>

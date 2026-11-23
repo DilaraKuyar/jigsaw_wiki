@@ -132,14 +132,46 @@ export function getMovieConfigBySlug(slug) {
 }
 
 /**
- * Fetches JSON from the secure server proxy (/api/tmdb/...)
+ * Fetches JSON from the secure server proxy (/api/tmdb/...),
+ * with automatic fallback to direct TMDB API on static hosts (Render/Railway) if VITE_TMDB_READ_TOKEN is provided.
  */
 async function fetchFromProxy(endpoint) {
-  const response = await fetch(`/api/tmdb/${endpoint}`);
-  if (!response.ok) {
+  try {
+    const response = await fetch(`/api/tmdb/${endpoint}`);
+    const contentType = response.headers.get('content-type') || '';
+    if (response.ok && contentType.includes('application/json')) {
+      return response.json();
+    }
+    // If proxy endpoint is not available (e.g., 404 or index.html returned on static deploy), try client token fallback
+    const clientToken = (import.meta.env.VITE_TMDB_READ_TOKEN || '').trim();
+    if (clientToken) {
+      const directRes = await fetch(`https://api.themoviedb.org/3/${endpoint}`, {
+        headers: {
+          Authorization: `Bearer ${clientToken}`,
+          Accept: 'application/json',
+        },
+      });
+      if (!directRes.ok) {
+        throw new Error(`TMDB API Error (${directRes.status})`);
+      }
+      return directRes.json();
+    }
     throw new Error(`TMDB API Error (${response.status})`);
+  } catch (err) {
+    const clientToken = (import.meta.env.VITE_TMDB_READ_TOKEN || '').trim();
+    if (clientToken) {
+      const directRes = await fetch(`https://api.themoviedb.org/3/${endpoint}`, {
+        headers: {
+          Authorization: `Bearer ${clientToken}`,
+          Accept: 'application/json',
+        },
+      });
+      if (directRes.ok) {
+        return directRes.json();
+      }
+    }
+    throw err;
   }
-  return response.json();
 }
 
 /**
@@ -203,15 +235,11 @@ export function normalizeName(name = '') {
 }
 
 /**
- * Tüm Saw filmlerinin oyuncu kadrolarını çeker ve oyuncu adına göre indeksler.
+ * Tüm Saw filmlerinin oyuncu kadrolarını oyuncu adına göre indeksler.
  * Dönen Map: normalleştirilmiş oyuncu adı → { id, name, character, profile_path }
  * Ana sayfadaki dedektif panosu fotoğrafları ve /characters/:id bağlantıları için kullanılır.
  */
-export async function fetchSawCastIndex(language = 'en-US') {
-  const movies = await fetchAllSawMovies(language);
-  if (movies.every((m) => !m.apiData)) {
-    throw new Error(movies[0]?.error || 'TMDB API Error');
-  }
+export function buildSawCastIndex(movies = []) {
   const index = new Map();
   for (const m of movies) {
     for (const person of m.apiData?.credits?.cast || []) {

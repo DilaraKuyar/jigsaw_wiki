@@ -5,12 +5,12 @@ import { X } from 'lucide-react';
 import { getTmdbImageUrl } from '../services/tmdb';
 
 const TYPE_LABELS = {
-  apprentice: { en: 'Apprenticeship', tr: 'Çıraklık' },
-  family: { en: 'Personal tie', tr: 'Kişisel bağ' },
-  ally: { en: 'Alliance', tr: 'İttifak' },
-  test: { en: 'Game / test', tr: 'Oyun / sınav' },
-  kill: { en: 'Blood on the string', tr: 'İpte kan var' },
-  law: { en: 'Investigation', tr: 'Soruşturma' },
+  apprentice: 'Apprenticeship',
+  family: 'Personal tie',
+  ally: 'Alliance',
+  test: 'Game / test',
+  kill: 'Blood on the string',
+  law: 'Investigation',
 };
 
 function Mugshot({ character, person, onClose }) {
@@ -38,7 +38,7 @@ function Mugshot({ character, person, onClose }) {
 /**
  * Bir ipe tıklanınca açılan "dosya notu": iki karakter arasındaki ilişkiyi anlatır.
  */
-export default function ConnectionNote({ connection, from, to, people, lang, onClose }) {
+export default function ConnectionNote({ connection, from, to, people, onClose }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -52,7 +52,7 @@ export default function ConnectionNote({ connection, from, to, people, lang, onC
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={connection.label[lang] || connection.label.en}
+      aria-label={connection.label}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -69,13 +69,13 @@ export default function ConnectionNote({ connection, from, to, people, lang, onC
           type="button"
           onClick={onClose}
           className="absolute right-3 top-3 cursor-pointer rounded p-1 text-[#5b5148] hover:bg-[#a4161a] hover:text-[#f4efe4]"
-          aria-label={lang === 'tr' ? 'Kapat' : 'Close'}
+          aria-label="Close"
         >
           <X className="h-5 w-5" />
         </button>
 
         <p className="font-mono-saw text-[11px] font-bold uppercase tracking-[0.25em] text-[#a4161a]">
-          {lang === 'tr' ? 'Bağlantı Notu' : 'Connection Note'} · {TYPE_LABELS[connection.type]?.[lang] || TYPE_LABELS[connection.type]?.en}
+          Connection Note · {TYPE_LABELS[connection.type]}
         </p>
 
         <div className="mt-5 flex items-center justify-between gap-2">
@@ -87,18 +87,18 @@ export default function ConnectionNote({ connection, from, to, people, lang, onC
               <circle cx="117" cy="10" r="4" fill="#d00000" />
             </svg>
             <h3 className="text-center font-cinzel text-base font-black uppercase tracking-wider text-[#a4161a] sm:text-lg">
-              {connection.label[lang] || connection.label.en}
+              {connection.label}
             </h3>
           </div>
           <Mugshot character={to} person={people[to.key]} onClose={onClose} />
         </div>
 
         <p className="mt-5 font-mono-saw text-sm leading-7">
-          {connection.desc[lang] || connection.desc.en}
+          {connection.desc}
         </p>
 
         <p className="mt-4 text-right font-mono-saw text-[11px] italic text-[#5b5148]">
-          {lang === 'tr' ? 'Fotoğrafa tıkla → karakter dosyası' : 'Click a photo → character file'}
+          Click a photo → character file
         </p>
       </div>
     </div>,

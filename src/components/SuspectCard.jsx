@@ -18,7 +18,7 @@ const GRAIN =
  * Panoya raptiyeyle tutturulmuş gerçek fotoğraf baskısı + daktilo etiketi.
  * Tıklanınca oyuncunun /characters/:id detay sayfasını açar (TMDB kişi id'si).
  */
-export default function SuspectCard({ character, person, loading, lang, index, dimmed, highlighted, onHover }) {
+export default function SuspectCard({ character, person, loading, index, dimmed, highlighted, onHover }) {
   const w = character.center ? CENTER_W : CARD_W;
   const h = character.center ? CENTER_H : CARD_H;
   const hash = hashOf(character.key);
@@ -26,7 +26,7 @@ export default function SuspectCard({ character, person, loading, lang, index, d
   const tapeLeft = hash % 2 === 0;
   const photo = person?.profile_path ? getTmdbImageUrl(person.profile_path, 'w342') : null;
   const to = person ? `/characters/${person.id}` : '/characters';
-  const note = character.note?.[lang] || character.note?.en;
+  const note = character.note;
 
   return (
     <Link
@@ -108,7 +108,7 @@ export default function SuspectCard({ character, person, loading, lang, index, d
             {character.name}
           </span>
           <span className="block font-['Special_Elite',monospace] text-[clamp(6px,0.58cqw,10px)] leading-tight text-[#5b5148]">
-            {character.role[lang] || character.role.en} · {character.films}
+            {character.role} · {character.films}
           </span>
         </div>
 

@@ -3,14 +3,16 @@ import { Link } from 'react-router-dom';
 import { fetchAllSawMovies, getTmdbImageUrl, SAW_MOVIES } from '../services/tmdb';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { AlertTriangle } from 'lucide-react';
 
 export default function GalleryPage() {
   const { theme } = useTheme();
-  const { t } = useLanguage();
+  const { t, tmdbLang } = useLanguage();
   const isLight = theme === 'light';
 
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [selectedSlug, setSelectedSlug] = useState('ALL');
 
   useEffect(() => {
@@ -21,17 +23,29 @@ export default function GalleryPage() {
     let isMounted = true;
     async function loadGallery() {
       setLoading(true);
-      const data = await fetchAllSawMovies();
-      if (isMounted) {
+      setError(null);
+      try {
+        const data = await fetchAllSawMovies(tmdbLang);
+        if (!isMounted) return;
+        if (data.every((m) => !m.apiData)) {
+          throw new Error(data[0]?.error || t('errorLoad'));
+        }
         setMovies(data);
-        setLoading(false);
+      } catch (err) {
+        if (isMounted) {
+          setError(err.message || t('errorLoad'));
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     }
     loadGallery();
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [tmdbLang, t]);
 
   const displayedMovies =
     selectedSlug === 'ALL'
@@ -75,6 +89,13 @@ export default function GalleryPage() {
           ))}
         </select>
       </div>
+
+      {error && (
+        <div className="p-4 rounded bg-[#782E28] border border-[#211D19] text-[#FAF6E8] flex items-center gap-3 text-sm">
+          <AlertTriangle className="w-5 h-5 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
       {/* Film Scene Stills */}
       {loading ? (
