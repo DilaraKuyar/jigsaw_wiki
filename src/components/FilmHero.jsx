@@ -22,25 +22,43 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) 
   const resolvedBackdropPath =
     matchedApiBackdrop?.file_path || hero.backdropPath || movieData?.backdrop_path;
   const imgSrc = hero.localImage || getTmdbImageUrl(resolvedBackdropPath, 'original');
+  const isWarmRust = Boolean(hero.pendantLamp);
 
   return (
-    <section className="relative w-full overflow-hidden bg-[#020502] border-b border-[#162716]">
+    <section
+      className={`relative w-full overflow-hidden border-b ${
+        isWarmRust ? 'bg-[#1a0500] border-[#4d1404]' : 'bg-[#020502] border-[#162716]'
+      }`}
+    >
       {/* Navbar ile görsel arasında yumuşak geçiş */}
       <div
         aria-hidden="true"
         className="absolute top-0 inset-x-0 h-20 z-20 pointer-events-none"
-        style={{ background: 'linear-gradient(to bottom, #020502 0%, rgba(2, 5, 2, 0.45) 55%, transparent 100%)' }}
+        style={{
+          background: isWarmRust
+            ? 'linear-gradient(to bottom, #160400 0%, rgba(55, 13, 1, 0.45) 55%, transparent 100%)'
+            : 'linear-gradient(to bottom, #020502 0%, rgba(2, 5, 2, 0.45) 55%, transparent 100%)',
+        }}
       />
 
       <div className="relative w-full min-h-[540px] sm:min-h-[640px] lg:min-h-[740px] flex items-center">
-        <div className="absolute inset-0 z-0 overflow-hidden bg-[#020502]">
+        <div
+          className={`absolute inset-0 z-0 overflow-hidden ${
+            isWarmRust ? 'bg-[#1a0500]' : 'bg-[#020502]'
+          }`}
+        >
           <img
             src={imgSrc}
             alt={`${title} — ${hero.alt}`}
             className={
               hero.fullBleed
-                ? `w-full h-full object-cover object-[70%_center] sm:object-center select-none ${hero.fluorescent ? 'animate-saw4-fluorescent' : ''
-                }`
+                ? `w-full h-full object-cover object-[70%_center] sm:object-center select-none ${
+                    hero.fluorescent
+                      ? 'animate-saw4-fluorescent'
+                      : hero.pendantLamp
+                        ? 'animate-saw6-pendant'
+                        : ''
+                  }`
                 : 'absolute inset-y-0 right-0 h-full w-full sm:w-[68%] object-cover select-none'
             }
             style={hero.fullBleed ? undefined : { objectPosition: hero.focus }}
@@ -74,6 +92,34 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) 
             </>
           )}
 
+          {/* SAW VI Atlıkarınca (Shotgun Carousel) Üzerindeki Sıcak Kehribar/Bakır Sarkıt Lamba & Işık Konisi Katmanı */}
+          {hero.pendantLamp && (
+            <>
+              {/* 1) Sarkıt lambanın içindeki sıcak akkor ampul çekirdeği (x: ~78.8%, y: ~13.8%) */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none animate-saw6-cone-glow mix-blend-screen"
+                style={{
+                  background: `
+                    radial-gradient(6% 4.5% at 78.8% 13.8%, rgba(255, 240, 195, 0.95) 0%, rgba(255, 175, 75, 0.6) 45%, rgba(215, 105, 30, 0.2) 78%, transparent 100%),
+                    radial-gradient(22% 24% at 78.5% 18%, rgba(255, 160, 65, 0.34) 0%, rgba(195, 95, 30, 0.12) 55%, transparent 85%)
+                  `,
+                }}
+              />
+              {/* 2) Lambadan aşağıdaki paslı kırmızı atlıkarıncaya ve beton zemine inen sıcak kehribar ışık konisi */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none animate-saw6-cone-glow mix-blend-screen"
+                style={{
+                  background: `
+                    radial-gradient(26% 18% at 75.5% 65%, rgba(255, 175, 85, 0.28) 0%, rgba(205, 105, 35, 0.1) 55%, transparent 85%),
+                    radial-gradient(22% 14% at 77% 84%, rgba(255, 185, 95, 0.22) 0%, rgba(185, 90, 25, 0.08) 55%, transparent 85%)
+                  `,
+                }}
+              />
+            </>
+          )}
+
           {/* Tüplü TV tarama çizgileri (yalnızca TV ekranı içeren karelerde) */}
           {hero.scanlines && (
             <div
@@ -86,8 +132,8 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) 
             />
           )}
 
-            {/* Sahnedeki ışık kaynağının titreyen halesi */ }
-          {hero.glow && !hero.fluorescent && (
+          {/* Sahnedeki ışık kaynağının titreyen halesi */}
+          {hero.glow && !hero.fluorescent && !hero.pendantLamp && (
             <div
               aria-hidden="true"
               className="absolute inset-0 pointer-events-none animate-saw-lamp-glow mix-blend-screen"
@@ -105,9 +151,11 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) 
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none"
             style={{
-              background: hero.fullBleed
-                ? 'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.88) 28%, rgba(4, 10, 5, 0.25) 52%, transparent 74%)'
-                : 'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.94) 26%, rgba(4, 10, 5, 0.55) 40%, transparent 58%), radial-gradient(120% 90% at 65% 50%, transparent 55%, rgba(1, 3, 1, 0.75) 100%)',
+              background: isWarmRust
+                ? 'linear-gradient(90deg, #160400 0%, rgba(40, 9, 1, 0.9) 28%, rgba(55, 13, 1, 0.28) 52%, transparent 74%)'
+                : hero.fullBleed
+                  ? 'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.88) 28%, rgba(4, 10, 5, 0.25) 52%, transparent 74%)'
+                  : 'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.94) 26%, rgba(4, 10, 5, 0.55) 40%, transparent 58%), radial-gradient(120% 90% at 65% 50%, transparent 55%, rgba(1, 3, 1, 0.75) 100%)',
             }}
           />
         </div>
@@ -153,7 +201,11 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) 
       <div
         aria-hidden="true"
         className="h-20 w-full pointer-events-none -mt-20 relative z-20"
-        style={{ background: 'linear-gradient(to bottom, transparent 0%, rgba(5, 11, 6, 0.75) 55%, #050b06 100%)' }}
+        style={{
+          background: isWarmRust
+            ? 'linear-gradient(to bottom, transparent 0%, rgba(55, 13, 1, 0.78) 55%, #370d01 100%)'
+            : 'linear-gradient(to bottom, transparent 0%, rgba(5, 11, 6, 0.75) 55%, #050b06 100%)',
+        }}
       />
     </section>
   );

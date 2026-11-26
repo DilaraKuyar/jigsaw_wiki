@@ -23,15 +23,16 @@ export const FILM_HEROES = {
     ],
   },
   'saw-iii': {
+    localImage: '/saw3.png',
+    fullBleed: true,
     backdropPath: '/oVBeL7nutaboumcnIPIvJSEWN39.jpg',
     focus: '70% center',
-    glow: 'radial-gradient(35% 50% at 70% 35%, rgba(255, 180, 90, 0.14) 0%, transparent 75%)',
     year: 2006,
     runtime: 108,
-    alt: 'Troy chained through his own skin',
+    alt: 'The Angel Trap suspended in a green-lit stone archway',
     desc: [
-      "A man wakes up with chains hooked through his flesh — Jigsaw's games are getting crueler.",
-      'John Kramer is dying, and Dr. Lynn Denlon must keep him alive with a shotgun collar locked around her neck.',
+      "Detective Kerry wakes up suspended in a stone archway with a mechanical harness hooked into her ribs — Jigsaw's games are getting crueler.",
+      'Meanwhile John Kramer is dying, and Dr. Lynn Denlon must keep him alive with a shotgun collar locked around her neck.',
     ],
   },
   'saw-iv': {
@@ -61,12 +62,14 @@ export const FILM_HEROES = {
     ],
   },
   'saw-vi': {
+    localImage: '/saw6.png',
+    fullBleed: true,
+    pendantLamp: true,
     backdropPath: '/mXtmBzeLvOqwnnLe11CCnBwqwV5.jpg',
-    focus: '55% center',
-    glow: 'radial-gradient(40% 50% at 60% 30%, rgba(255, 170, 90, 0.14) 0%, transparent 75%)',
+    focus: '70% center',
     year: 2009,
     runtime: 90,
-    alt: 'The shotgun carousel trap',
+    alt: 'The shotgun carousel trap under an industrial pendant lamp',
     desc: [
       "Insurance executive William Easton denied John's treatment with a formula.",
       'Now he must decide who on his team lives and who dies — on the shotgun carousel.',

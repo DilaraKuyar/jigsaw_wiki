@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { getTmdbImageUrl } from '../services/tmdb';
+import { getTmdbImageUrl, isActorBlackAndWhite } from '../services/tmdb';
 import { BOARD_WIDTH, BOARD_HEIGHT, CARD_W, CARD_H, CENTER_W, CENTER_H } from '../data/caseBoard';
 
 /** Anahtardan sabit (her render'da aynı) sayı üretir — eğim ve bant konumu için */
@@ -24,7 +24,8 @@ export default function SuspectCard({ character, person, loading, index, dimmed,
   const hash = hashOf(character.key);
   const tilt = character.center ? -1.2 : ((hash % 13) - 6) / 2;
   const tapeLeft = hash % 2 === 0;
-  const photo = person?.profile_path ? getTmdbImageUrl(person.profile_path, 'w342') : null;
+  const photo = person?.profile_path ? getTmdbImageUrl(person.profile_path, 'original') : null;
+  const forceBw = Boolean(person?.blackAndWhite || isActorBlackAndWhite(character.actor));
   const to = person ? `/characters/${person.id}` : '/characters';
   const note = character.note;
 
@@ -60,7 +61,11 @@ export default function SuspectCard({ character, person, loading, index, dimmed,
                 src={photo}
                 alt={`${character.name} (${character.actor})`}
                 loading="lazy"
-                className="h-full w-full object-cover object-[50%_18%] grayscale-[60%] sepia-[18%] contrast-[1.15] brightness-[0.93] transition-[filter] duration-500 group-hover:grayscale-0 group-hover:sepia-0"
+                className={`h-full w-full object-cover object-[50%_18%] transition-[filter] duration-500 ${
+                  forceBw
+                    ? 'grayscale contrast-[1.18] brightness-[0.94] group-hover:grayscale group-hover:contrast-[1.22]'
+                    : 'grayscale-[60%] sepia-[18%] contrast-[1.15] brightness-[0.93] group-hover:grayscale-0 group-hover:sepia-0'
+                }`}
               />
             ) : (
               <div className="flex h-full items-center justify-center font-['Special_Elite',monospace] text-[clamp(10px,1cqw,16px)] text-[#6d655a]">

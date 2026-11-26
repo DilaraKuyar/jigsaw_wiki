@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
-import { getTmdbImageUrl } from '../services/tmdb';
+import { getTmdbImageUrl, isActorBlackAndWhite } from '../services/tmdb';
 
 const TYPE_LABELS = {
   apprentice: 'Apprenticeship',
@@ -14,7 +14,8 @@ const TYPE_LABELS = {
 };
 
 function Mugshot({ character, person, onClose }) {
-  const photo = person?.profile_path ? getTmdbImageUrl(person.profile_path, 'w185') : null;
+  const photo = person?.profile_path ? getTmdbImageUrl(person.profile_path, 'w300') : null;
+  const forceBw = Boolean(person?.blackAndWhite || isActorBlackAndWhite(character.actor));
   return (
     <Link
       to={person ? `/characters/${person.id}` : '/characters'}
@@ -23,7 +24,11 @@ function Mugshot({ character, person, onClose }) {
     >
       <div className="aspect-square w-full overflow-hidden border-4 border-[#f4efe4] bg-[#2a2622] shadow-md transition-transform group-hover:-rotate-2 group-hover:scale-105">
         {photo ? (
-          <img src={photo} alt={character.name} className="h-full w-full object-cover object-top" />
+          <img
+            src={photo}
+            alt={character.name}
+            className={`h-full w-full object-cover object-top ${forceBw ? 'grayscale contrast-110' : ''}`}
+          />
         ) : (
           <div className="flex h-full items-center justify-center font-cinzel text-3xl text-[#5b5148]">?</div>
         )}

@@ -235,8 +235,43 @@ export function normalizeName(name = '') {
 }
 
 /**
+ * Oyuncu adına göre TMDB API'nin `/person/{id}/images` (`profiles`) listesinden
+ * tercih edilen portre görseli ve siyah-beyaz filtre yapılandırması.
+ */
+export const PREFERRED_ACTOR_PROFILES = {
+  'costas mandylor': {
+    preferredFilePath: '/4Rsklp03kh9LhyOIlKllP4bEPRX.jpg',
+    blackAndWhite: true,
+  },
+};
+
+export function getActorProfileConfig(actorName = '') {
+  return PREFERRED_ACTOR_PROFILES[normalizeName(actorName)] || null;
+}
+
+/**
+ * TMDB API yanıtından (`person.images.profiles` veya `person.profile_path`)
+ * oyuncunun tercih edilen portre yolunu çözer.
+ */
+export function resolveActorProfilePath(person, actorName = '') {
+  const name = actorName || person?.name || '';
+  const pref = getActorProfileConfig(name);
+  if (pref?.preferredFilePath) {
+    const apiProfiles = person?.images?.profiles || [];
+    const matched = apiProfiles.find((img) => img.file_path === pref.preferredFilePath);
+    if (matched) return matched.file_path;
+    return pref.preferredFilePath;
+  }
+  return person?.profile_path || null;
+}
+
+export function isActorBlackAndWhite(actorName = '') {
+  return Boolean(getActorProfileConfig(actorName)?.blackAndWhite);
+}
+
+/**
  * Tüm Saw filmlerinin oyuncu kadrolarını oyuncu adına göre indeksler.
- * Dönen Map: normalleştirilmiş oyuncu adı → { id, name, character, profile_path }
+ * Dönen Map: normalleştirilmiş oyuncu adı → { id, name, character, profile_path, blackAndWhite }
  * Ana sayfadaki dedektif panosu fotoğrafları ve /characters/:id bağlantıları için kullanılır.
  */
 export function buildSawCastIndex(movies = []) {
@@ -245,13 +280,16 @@ export function buildSawCastIndex(movies = []) {
     for (const person of m.apiData?.credits?.cast || []) {
       const key = normalizeName(person.name);
       const existing = index.get(key);
+      const resolvedPath = resolveActorProfilePath(person, person.name);
+      const bw = isActorBlackAndWhite(person.name);
       // Fotoğrafı olan kaydı tercih et
-      if (!existing || (!existing.profile_path && person.profile_path)) {
+      if (!existing || (!existing.profile_path && resolvedPath)) {
         index.set(key, {
           id: person.id,
           name: person.name,
           character: person.character,
-          profile_path: person.profile_path,
+          profile_path: resolvedPath,
+          blackAndWhite: bw,
         });
       }
     }

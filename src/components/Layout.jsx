@@ -69,6 +69,7 @@ export default function Layout() {
   const isLight = theme === 'light';
   // Film sayfalarının hepsinde tam genişlikli hero sahnesi var (SAW I banyo, diğerleri TMDB film karesi)
   const hasFullBleedHero = location.pathname.startsWith('/movies/');
+  const isSaw6 = location.pathname === '/movies/saw-vi';
 
   const stainPlacements = getStainPlacementsForPath(location.pathname);
 
@@ -77,7 +78,9 @@ export default function Layout() {
       className={`min-h-screen flex flex-col relative transition-colors duration-300 ${
         isLight
           ? 'bg-[#F3EFDC] text-[#211D19] selection:bg-[#782E28] selection:text-[#FAF6E8]'
-          : 'bg-[#030804] text-[#eae2d3] selection:bg-[#782E28] selection:text-[#FAF6E8]'
+          : isSaw6
+            ? 'bg-[#370d01] text-[#eae2d3] selection:bg-[#782E28] selection:text-[#FAF6E8]'
+            : 'bg-[#030804] text-[#eae2d3] selection:bg-[#782E28] selection:text-[#FAF6E8]'
       }`}
     >
       {/* BACKGROUND-ONLY FULL PAGE HAZE & BLOOD STAINS LAYER */}
@@ -124,16 +127,22 @@ export default function Layout() {
           ))}
         </div>
       ) : (
-        /* KOYU MOD ARKA PLANI: saw1.png'nin alt ve üst devamı olan derin banyo siyah-yeşili (#030804 -> #0c160c) */
+        /* KOYU MOD ARKA PLANI: SAW VI'da paslı kızıl-kahve (#370d01), diğerlerinde banyo siyah-yeşili */
         <div
           className="fixed inset-0 pointer-events-none z-0"
           aria-hidden="true"
           style={{
-            backgroundImage: `
-              radial-gradient(60% 50% at 78% 25%, rgba(36, 54, 32, 0.35) 0%, transparent 100%),
-              radial-gradient(55% 50% at 20% 80%, rgba(18, 32, 18, 0.45) 0%, transparent 100%),
-              linear-gradient(180deg, #020502 0%, #060e06 45%, #0a140a 75%, #030703 100%)
-            `,
+            backgroundImage: isSaw6
+              ? `
+                radial-gradient(60% 50% at 78% 25%, rgba(88, 24, 4, 0.45) 0%, transparent 100%),
+                radial-gradient(55% 50% at 20% 80%, rgba(55, 13, 1, 0.55) 0%, transparent 100%),
+                linear-gradient(180deg, #1b0500 0%, #370d01 45%, #2b0901 75%, #160400 100%)
+              `
+              : `
+                radial-gradient(60% 50% at 78% 25%, rgba(36, 54, 32, 0.35) 0%, transparent 100%),
+                radial-gradient(55% 50% at 20% 80%, rgba(18, 32, 18, 0.45) 0%, transparent 100%),
+                linear-gradient(180deg, #020502 0%, #060e06 45%, #0a140a 75%, #030703 100%)
+              `,
           }}
         />
       )}
@@ -143,9 +152,8 @@ export default function Layout() {
 
       {/* Main Content Area (SAW I sayfasında tam genişlikli hero için esnek yapı) */}
       <main
-        className={`relative z-10 flex-1 w-full ${
-          hasFullBleedHero ? '' : 'max-w-[1440px] mx-auto px-4 sm:px-6 py-8'
-        }`}
+        className={`relative z-10 flex-1 w-full ${hasFullBleedHero ? '' : 'max-w-[1440px] mx-auto px-4 sm:px-6 py-8'
+          }`}
       >
         <Outlet />
       </main>

@@ -1,6 +1,11 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
-import { buildSawCastIndex, normalizeName } from '../services/tmdb';
+import {
+  buildSawCastIndex,
+  fetchPersonDetail,
+  normalizeName,
+  resolveActorProfilePath,
+} from '../services/tmdb';
 import { useTheme } from '../context/ThemeContext';
 import SuspectCard from './SuspectCard';
 import ConnectionNote from './ConnectionNote';
@@ -77,19 +82,43 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
   const [hoverKey, setHoverKey] = useState(null);
   const [hoverConn, setHoverConn] = useState(null);
   const [activeConn, setActiveConn] = useState(null);
+  const [apiResolvedProfiles, setApiResolvedProfiles] = useState({});
 
-  // Home.jsx'ten props olarak gelen movies verisinden oyuncu fotoğraflarını ve ID'lerini indeksle (ekstra API isteği atılmaz)
+  // Home.jsx'ten props olarak gelen movies verisinden oyuncu fotoğraflarını ve ID'lerini indeksle
   const castIndex = useMemo(() => buildSawCastIndex(movies), [movies]);
+
+  // Hoffman (Costas Mandylor) için TMDB person/{id}?append_to_response=images API'sinden alternatif portreyi canlı doğrula
+  const hoffmanId = castIndex?.get(normalizeName('Costas Mandylor'))?.id;
+  useEffect(() => {
+    if (!hoffmanId) return;
+    let isMounted = true;
+    fetchPersonDetail(hoffmanId)
+      .then((personData) => {
+        if (!isMounted || !personData) return;
+        const matchedPath = resolveActorProfilePath(personData, 'Costas Mandylor');
+        if (matchedPath) {
+          setApiResolvedProfiles((prev) => ({ ...prev, hoffman: matchedPath }));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, [hoffmanId]);
 
   const people = useMemo(() => {
     const out = {};
     if (!castIndex) return out;
     for (const c of BOARD_CHARACTERS) {
       const p = castIndex.get(normalizeName(c.actor));
-      if (p) out[c.key] = p;
+      if (p) {
+        out[c.key] = apiResolvedProfiles[c.key]
+          ? { ...p, profile_path: apiResolvedProfiles[c.key] }
+          : p;
+      }
     }
     return out;
-  }, [castIndex]);
+  }, [castIndex, apiResolvedProfiles]);
 
   const strings = useMemo(
     () => BOARD_CONNECTIONS.map((conn, i) => ({ ...conn, id: i, ...stringGeometry(conn) })),

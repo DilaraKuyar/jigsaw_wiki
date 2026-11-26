@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchAllSawMovies, getTmdbImageUrl } from '../services/tmdb';
+import {
+  fetchAllSawMovies,
+  getTmdbImageUrl,
+  resolveActorProfilePath,
+  isActorBlackAndWhite,
+} from '../services/tmdb';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { Search, AlertTriangle } from 'lucide-react';
@@ -43,7 +48,8 @@ export default function CharactersPage() {
                 id: person.id,
                 name: person.name,
                 character: person.character,
-                profile_path: person.profile_path,
+                profile_path: resolveActorProfilePath(person, person.name),
+                blackAndWhite: isActorBlackAndWhite(person.name),
                 movies: [m.title],
               });
             } else {
@@ -159,7 +165,9 @@ export default function CharactersPage() {
                       src={getTmdbImageUrl(person.profile_path, 'w300')}
                       alt={person.name}
                       loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${
+                        person.blackAndWhite ? 'grayscale contrast-115' : ''
+                      }`}
                     />
                   ) : (
                     <div
