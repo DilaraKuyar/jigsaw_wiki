@@ -5,10 +5,12 @@ import {
   getTmdbImageUrl,
   resolveActorProfilePath,
   isActorBlackAndWhite,
+  normalizeName,
 } from '../services/tmdb';
+import { CHARACTER_DOSSIERS, MAIN_DOSSIER_LINKS } from '../data/characterDossiers';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Search, AlertTriangle } from 'lucide-react';
+import { Search, AlertTriangle, FileText, ArrowRight } from 'lucide-react';
 
 export default function CharactersPage() {
   const { theme } = useTheme();
@@ -89,16 +91,13 @@ export default function CharactersPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div
         className={`flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4 ${
           isLight ? 'border-[#B5B398]' : 'border-[#383028]'
         }`}
       >
         <div>
-          <span className="font-mono-saw text-xs text-[#782E28] uppercase tracking-widest font-bold">
-            {t('charactersArchiveBadge')}
-          </span>
           <h1
             className={`font-cinzel text-2xl sm:text-4xl font-black tracking-wider ${
               isLight ? 'text-[#211D19]' : 'text-[#f2eadc]'
@@ -124,6 +123,100 @@ export default function CharactersPage() {
         </div>
       </div>
 
+      {/* FEATURED MAJOR CHARACTER DOSSIERS */}
+      {!searchTerm && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2
+              className={`font-cinzel text-sm sm:text-base font-bold uppercase tracking-widest flex items-center gap-2 ${
+                isLight ? 'text-[#782E28]' : 'text-[#e5c39b]'
+              }`}
+            >
+              <FileText className="w-4 h-4 text-[#782E28]" />
+              <span>PRIMARY SUBJECT DOSSIERS (5)</span>
+            </h2>
+            <span
+              className={`font-mono-saw text-[11px] ${
+                isLight ? 'text-[#5a4e40]' : 'text-[#8c7e6a]'
+              }`}
+            >
+              Complete Archive &amp; Case Files
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {MAIN_DOSSIER_LINKS.map((item) => {
+              const dossier = CHARACTER_DOSSIERS[item.actorKey];
+              const matchedActor = characters.find(
+                (c) => normalizeName(c.name) === item.actorKey
+              );
+              const targetId = matchedActor?.id || item.tmdbId || item.slug;
+              const profilePath =
+                matchedActor?.profile_path || dossier?.defaultProfilePath;
+
+              return (
+                <Link
+                  key={item.slug}
+                  to={`/characters/${targetId}`}
+                  className={`group relative rounded-xl overflow-hidden border-2 p-4 flex flex-col justify-between gap-4 transition-all duration-300 hover:-translate-y-1 ${
+                    isLight
+                      ? 'bg-gradient-to-br from-[#FAF6E8] to-[#EFE7D1] border-[#782E28]/80 hover:border-[#782E28] shadow-[0_6px_20px_rgba(120,46,40,0.12)]'
+                      : 'bg-gradient-to-br from-[#191512] to-[#110e0c] border-[#782E28]/70 hover:border-[#782E28] shadow-[0_10px_28px_rgba(0,0,0,0.65)]'
+                  }`}
+                >
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-16 h-20 rounded-lg overflow-hidden border border-[#782E28] shrink-0 bg-[#0d0b09]">
+                      {profilePath && (
+                        <img
+                          src={getTmdbImageUrl(profilePath, 'w300')}
+                          alt={dossier.name}
+                          className="w-full h-full object-cover object-top grayscale contrast-115 group-hover:grayscale-0 transition-all duration-300"
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0 space-y-1">
+                      <h3
+                        className={`font-cinzel font-black text-sm sm:text-base truncate ${
+                          isLight ? 'text-[#211D19]' : 'text-[#f5efe6]'
+                        }`}
+                      >
+                        {dossier.name}
+                      </h3>
+                      <p
+                        className={`font-mono-saw text-[11px] font-bold truncate ${
+                          isLight ? 'text-[#782E28]' : 'text-[#d49a89]'
+                        }`}
+                      >
+                        {item.tag} &middot; {dossier.actorName}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p
+                    className={`font-serif italic text-xs line-clamp-2 ${
+                      isLight ? 'text-[#423a32]' : 'text-[#bfb29f]'
+                    }`}
+                  >
+                    &ldquo;{dossier.quote}&rdquo;
+                  </p>
+
+                  <div
+                    className={`pt-2 border-t flex items-center justify-between font-mono-saw text-[11px] font-bold uppercase tracking-wider ${
+                      isLight
+                        ? 'border-[#B5B398] text-[#782E28]'
+                        : 'border-[#2d251e] text-[#e5c39b]'
+                    }`}
+                  >
+                    <span>Open Full Dossier</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {error && (
         <div className="p-4 rounded bg-[#782E28] border border-[#211D19] text-[#FAF6E8] flex items-center gap-3 text-sm">
           <AlertTriangle className="w-5 h-5 shrink-0" />
@@ -145,71 +238,83 @@ export default function CharactersPage() {
       ) : (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {filtered.slice(0, visibleCount).map((person) => (
-              <Link
-                key={person.id}
-                to={`/characters/${person.id}`}
-                className={`group rounded-lg overflow-hidden border transition-all flex flex-col justify-between shadow-sm ${
-                  isLight
-                    ? 'bg-[#FAF6E8] border-[#B5B398] hover:border-[#782E28] hover:shadow-[0_6px_18px_rgba(120,46,40,0.18)]'
-                    : 'bg-[#181512] border-[#383028] hover:border-[#782E28]'
-                }`}
-              >
-                <div
-                  className={`relative aspect-[2/3] overflow-hidden ${
-                    isLight ? 'bg-[#DDC9AE]/40' : 'bg-[#110f0d]'
+            {filtered.slice(0, visibleCount).map((person) => {
+              const hasDossier = Boolean(CHARACTER_DOSSIERS[normalizeName(person.name)]);
+              return (
+                <Link
+                  key={person.id}
+                  to={`/characters/${person.id}`}
+                  className={`group rounded-lg overflow-hidden border transition-all flex flex-col justify-between shadow-sm ${
+                    hasDossier
+                      ? isLight
+                        ? 'bg-[#FAF6E8] border-[#782E28] ring-1 ring-[#782E28]/30 hover:shadow-[0_6px_18px_rgba(120,46,40,0.22)]'
+                        : 'bg-[#181512] border-[#782E28]/80 hover:border-[#782E28]'
+                      : isLight
+                        ? 'bg-[#FAF6E8] border-[#B5B398] hover:border-[#782E28] hover:shadow-[0_6px_18px_rgba(120,46,40,0.18)]'
+                        : 'bg-[#181512] border-[#383028] hover:border-[#782E28]'
                   }`}
                 >
-                  {person.profile_path ? (
-                    <img
-                      src={getTmdbImageUrl(person.profile_path, 'w300')}
-                      alt={person.name}
-                      loading="lazy"
-                      className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${
-                        person.blackAndWhite ? 'grayscale contrast-115' : ''
-                      }`}
-                    />
-                  ) : (
+                  <div
+                    className={`relative aspect-[2/3] overflow-hidden ${
+                      isLight ? 'bg-[#DDC9AE]/40' : 'bg-[#110f0d]'
+                    }`}
+                  >
+                    {person.profile_path ? (
+                      <img
+                        src={getTmdbImageUrl(person.profile_path, 'w300')}
+                        alt={person.name}
+                        loading="lazy"
+                        className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${
+                          person.blackAndWhite || hasDossier ? 'grayscale contrast-115' : ''
+                        }`}
+                      />
+                    ) : (
+                      <div
+                        className={`w-full h-full flex items-center justify-center text-xs font-mono-saw ${
+                          isLight ? 'text-[#211D19]/60' : 'text-[#6e6253]'
+                        }`}
+                      >
+                        {t('noPortrait')}
+                      </div>
+                    )}
+                    {hasDossier && (
+                      <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#211D19]/90 border border-[#782E28] text-[#FAF6E8] font-mono-saw text-[9px] font-bold uppercase tracking-wider shadow">
+                        DOSSIER
+                      </div>
+                    )}
+                    <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-[#782E28] text-[#FAF6E8] font-mono-saw text-[10px] font-bold shadow">
+                      {person.movies.length} {t('filmCount')}
+                    </div>
+                  </div>
+
+                  <div className="p-3 space-y-1">
                     <div
-                      className={`w-full h-full flex items-center justify-center text-xs font-mono-saw ${
-                        isLight ? 'text-[#211D19]/60' : 'text-[#6e6253]'
+                      className={`font-cinzel font-bold text-xs truncate ${
+                        isLight
+                          ? 'text-[#211D19] group-hover:text-[#782E28]'
+                          : 'text-[#f2eadc] group-hover:text-[#ef4444]'
                       }`}
                     >
-                      {t('noPortrait')}
+                      {person.name}
                     </div>
-                  )}
-                  <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-[#782E28] text-[#FAF6E8] font-mono-saw text-[10px] font-bold shadow">
-                    {person.movies.length} {t('filmCount')}
+                    <div
+                      className={`font-mono-saw text-[11px] truncate font-bold ${
+                        isLight ? 'text-[#782E28]' : 'text-[#b5a793]'
+                      }`}
+                    >
+                      {person.character || t('characterDefault')}
+                    </div>
+                    <div
+                      className={`font-mono-saw text-[10px] truncate ${
+                        isLight ? 'text-[#211D19]/70' : 'text-[#756857]'
+                      }`}
+                    >
+                      {person.movies.join(', ')}
+                    </div>
                   </div>
-                </div>
-
-                <div className="p-3 space-y-1">
-                  <div
-                    className={`font-cinzel font-bold text-xs truncate ${
-                      isLight
-                        ? 'text-[#211D19] group-hover:text-[#782E28]'
-                        : 'text-[#f2eadc] group-hover:text-[#ef4444]'
-                    }`}
-                  >
-                    {person.name}
-                  </div>
-                  <div
-                    className={`font-mono-saw text-[11px] truncate font-bold ${
-                      isLight ? 'text-[#782E28]' : 'text-[#b5a793]'
-                    }`}
-                  >
-                    {person.character || t('characterDefault')}
-                  </div>
-                  <div
-                    className={`font-mono-saw text-[10px] truncate ${
-                      isLight ? 'text-[#211D19]/70' : 'text-[#756857]'
-                    }`}
-                  >
-                    {person.movies.join(', ')}
-                  </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
 
           {visibleCount < filtered.length && (

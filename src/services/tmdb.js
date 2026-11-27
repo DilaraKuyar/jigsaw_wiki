@@ -240,8 +240,12 @@ export function normalizeName(name = '') {
  */
 export const PREFERRED_ACTOR_PROFILES = {
   'costas mandylor': {
-    preferredFilePath: '/4Rsklp03kh9LhyOIlKllP4bEPRX.jpg',
+    preferredFilePath: '/yPkQdbhCj2EJM0cjDtkuJTlFp86.jpg',
     blackAndWhite: true,
+  },
+  'shawnee smith': {
+    preferredFilePath: '/o3Hq4Wjsn3vZaZE9jDPOlIt56X3.jpg',
+    blackAndWhite: false,
   },
 };
 

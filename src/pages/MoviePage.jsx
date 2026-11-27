@@ -71,6 +71,9 @@ export default function MoviePage() {
   useEffect(() => {
     if (!movieConfig) return;
     document.title = `${movieConfig.title} — SAW WIKI`;
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
     loadMovie();
   }, [movieConfig, loadMovie]);
 
@@ -345,9 +348,6 @@ export default function MoviePage() {
               }`}
           >
             <div className="flex items-center gap-3">
-              <span className="px-3 py-1 rounded bg-[#782E28] text-[#FAF6E8] font-mono-saw text-xs font-bold tracking-widest uppercase">
-                {t('fileBadge')} #{String(movieConfig.order).padStart(2, '0')}
-              </span>
               <h2
                 className={`font-cinzel text-2xl sm:text-4xl font-black tracking-wider ${isLight ? 'text-[#211D19]' : 'text-[#f2eadc]'
                   }`}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
@@ -67,9 +67,14 @@ export default function Layout() {
   const { theme } = useTheme();
   const location = useLocation();
   const isLight = theme === 'light';
-  // Film sayfalarının hepsinde tam genişlikli hero sahnesi var (SAW I banyo, diğerleri TMDB film karesi)
   const hasFullBleedHero = location.pathname.startsWith('/movies/');
   const isSaw6 = location.pathname === '/movies/saw-vi';
+
+  useEffect(() => {
+    if (!location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }, [location.pathname, location.hash]);
 
   const stainPlacements = getStainPlacementsForPath(location.pathname);
 
@@ -150,10 +155,11 @@ export default function Layout() {
       {/* Persistent Top Navigation */}
       <Navbar />
 
-      {/* Main Content Area (SAW I sayfasında tam genişlikli hero için esnek yapı) */}
+      {/* Main Content Area */}
       <main
-        className={`relative z-10 flex-1 w-full ${hasFullBleedHero ? '' : 'max-w-[1440px] mx-auto px-4 sm:px-6 py-8'
-          }`}
+        className={`relative z-10 flex-1 w-full ${
+          hasFullBleedHero ? '' : 'max-w-[1440px] mx-auto px-4 sm:px-6 py-8'
+        }`}
       >
         <Outlet />
       </main>

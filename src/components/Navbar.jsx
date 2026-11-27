@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   SAW_MOVIES,
@@ -9,7 +9,7 @@ import {
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import TrimmedLogo from './TrimmedLogo';
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon, ChevronDown, Film } from 'lucide-react';
 
 export default function Navbar() {
   const location = useLocation();
@@ -18,10 +18,26 @@ export default function Navbar() {
   const isLight = theme === 'light';
 
   const [apiLogoUrl, setApiLogoUrl] = useState(null);
+  const [filmsOpen, setFilmsOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
   const pathParts = location.pathname.split('/').filter(Boolean);
   const currentMovieSlug = pathParts[0] === 'movies' && pathParts[1] ? pathParts[1] : null;
   const activeMovieConfig = currentMovieSlug ? getMovieConfigBySlug(currentMovieSlug) : null;
+
+  useEffect(() => {
+    setFilmsOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setFilmsOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -66,33 +82,28 @@ export default function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full backdrop-blur-md border-b-2 transition-colors duration-300 ${
+      className={`sticky top-0 z-50 w-full backdrop-blur-md border-b transition-colors duration-300 ${
         isLight
-          ? 'bg-[#FAF6E8]/95 border-[#782E28] shadow-[0_4px_20px_rgba(33,29,25,0.07)]'
-          : 'bg-[#030703]/95 border-[#782E28] shadow-[0_6px_30px_rgba(0,0,0,0.9)]'
+          ? 'bg-[#F1EBDD]/95 border-[#211D19]/20'
+          : 'bg-[#030703]/95 border-[#782A25]'
       }`}
     >
-      {/* Top thin dried-blood crimson (#782E28) bar */}
-      <div className="h-1 w-full bg-[#782E28]" />
+      <div className="h-1 w-full bg-[#782A25]" />
 
-      {/* Zero left padding on desktop (lg:pl-0), a few pixels on mobile (px-3) so text isn't clipped */}
-      <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-4 lg:pl-0 lg:pr-6 py-2.5">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-4">
-          
-          {/* LEFT SECTION: LOGO + HOME + (?) + RED DIAMOND (?) + THEME + ENG/TR SELECTOR */}
-          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-5 w-full lg:w-auto">
-            
-            {/* TOP-LEFT LOGO */}
+      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5">
+        <div className="flex items-center justify-between gap-4">
+          {/* LEFT SECTION: LOGO + MAIN NAVIGATION */}
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <Link
               to="/"
               title={t('homeTitle')}
               aria-label="SAW Home"
-              className="inline-flex items-center justify-start pl-1.5 lg:pl-0 lg:ml-0 pr-2 py-0.5 select-none focus:outline-none transition-opacity duration-150 hover:opacity-90 shrink-0"
+              className="inline-flex items-center pr-2 py-0.5 select-none focus:outline-none transition-opacity duration-150 hover:opacity-90 shrink-0"
             >
               {!activeMovieConfig ? (
                 <svg
                   viewBox="0 0 112 34"
-                  className="h-10 sm:h-12 lg:h-14 w-auto block overflow-visible"
+                  className="h-9 sm:h-11 w-auto block overflow-visible"
                   role="img"
                   aria-label="SAW"
                 >
@@ -120,7 +131,7 @@ export default function Navbar() {
                     y1="30"
                     x2="110"
                     y2="30"
-                    stroke={isLight ? '#782E28' : '#FAF6E8'}
+                    stroke={isLight ? '#782A25' : '#FAF6E8'}
                     strokeWidth="1.2"
                     strokeOpacity="0.55"
                   />
@@ -129,7 +140,7 @@ export default function Navbar() {
                     y1="1"
                     x2="35"
                     y2="34"
-                    stroke={isLight ? '#782E28' : '#FAF6E8'}
+                    stroke={isLight ? '#782A25' : '#FAF6E8'}
                     strokeWidth="1.2"
                     strokeOpacity="0.45"
                   />
@@ -150,14 +161,14 @@ export default function Navbar() {
                   </text>
                 </svg>
               ) : activeMovieConfig.slug === 'spiral' ? (
-                <div className="h-10 sm:h-12 lg:h-14 w-28" aria-hidden="true">
+                <div className="h-9 sm:h-11 w-24" aria-hidden="true">
                   <span className="sr-only">{t('spiralEmpty')}</span>
                 </div>
               ) : (
                 <TrimmedLogo
                   src={apiLogoUrl || activeMovieConfig.logoUrl}
                   alt={`${activeMovieConfig.title} Logo`}
-                  className={`h-11 sm:h-13 lg:h-16 max-w-[210px] sm:max-w-[250px] lg:max-w-[290px] w-auto ${
+                  className={`h-10 sm:h-12 max-w-[200px] sm:max-w-[240px] w-auto ${
                     isLight
                       ? 'drop-shadow-[0_1px_2px_rgba(33,29,25,0.18)]'
                       : 'drop-shadow-[0_1px_5px_rgba(250,246,232,0.28)]'
@@ -166,111 +177,136 @@ export default function Navbar() {
               )}
             </Link>
 
-            {/* "Home" / "Ana Sayfa" Link */}
             <Link
               to="/"
-              className={`font-cinzel text-base sm:text-lg font-bold tracking-wider px-2 py-1 transition-all duration-200 border-b-2 ${
+              className={`font-cinzel text-sm sm:text-base font-bold tracking-wider py-1 transition-colors border-b-2 ${
                 isHome
                   ? isLight
-                    ? 'text-[#782E28] border-[#782E28]'
-                    : 'text-[#FAF6E8] border-[#782E28]'
+                    ? 'text-[#782A25] border-[#782A25]'
+                    : 'text-[#FAF6E8] border-[#782A25]'
                   : isLight
-                    ? 'text-[#211D19] border-transparent hover:text-[#782E28] hover:border-[#782E28]'
-                    : 'text-[#DDC9AE] border-transparent hover:text-[#FAF6E8] hover:border-[#782E28]'
+                    ? 'text-[#211D19] border-transparent hover:text-[#782A25]'
+                    : 'text-[#DDC9AE] border-transparent hover:text-[#FAF6E8]'
               }`}
             >
               {t('home')}
             </Link>
 
-            {/* Rounded Box [ ? ] -> Victims & Characters Archive */}
             <Link
               to="/characters"
               title={t('victimsTitle')}
-              className={`group flex items-center justify-center gap-1.5 px-4 h-10 rounded-full border-2 font-mono-saw text-sm font-bold tracking-wider transition-all duration-200 ${
+              className={`font-cinzel text-sm sm:text-base font-bold tracking-wider py-1 transition-colors border-b-2 ${
                 isCharacters
-                  ? 'bg-[#782E28] border-[#782E28] text-[#FAF6E8]'
+                  ? isLight
+                    ? 'text-[#782A25] border-[#782A25]'
+                    : 'text-[#FAF6E8] border-[#782A25]'
                   : isLight
-                    ? 'bg-[#F3EFDC] border-[#B5B398] text-[#211D19] hover:border-[#782E28] hover:text-[#782E28]'
-                    : 'bg-[#1c1915] border-[#463c32] text-[#FAF6E8] hover:border-[#782E28]'
+                    ? 'text-[#211D19] border-transparent hover:text-[#782A25]'
+                    : 'text-[#DDC9AE] border-transparent hover:text-[#FAF6E8]'
               }`}
             >
-              <span className={isCharacters ? 'text-[#FAF6E8] font-black text-base' : 'text-[#782E28] font-black text-base'}>
-                ?
-              </span>
-              <span className="hidden sm:inline text-xs uppercase tracking-widest">
-                {t('victims')}
-              </span>
+              Characters
             </Link>
 
-            {/* Red Diamond [ ♦ ? ] -> Visual Gallery */}
             <Link
               to="/gallery"
               title={t('galleryTitle')}
-              className="group relative flex items-center justify-center w-11 h-11 mx-1 focus:outline-none"
+              className={`font-cinzel text-sm sm:text-base font-bold tracking-wider py-1 transition-colors border-b-2 ${
+                isGallery
+                  ? isLight
+                    ? 'text-[#782A25] border-[#782A25]'
+                    : 'text-[#FAF6E8] border-[#782A25]'
+                  : isLight
+                    ? 'text-[#211D19] border-transparent hover:text-[#782A25]'
+                    : 'text-[#DDC9AE] border-transparent hover:text-[#FAF6E8]'
+              }`}
             >
-              <div
-                className={`w-9 h-9 rotate-45 border-2 transition-all duration-300 flex items-center justify-center ${
-                  isGallery
-                    ? 'bg-[#782E28] border-[#211D19] scale-110 shadow-sm'
-                    : 'bg-[#782E28] border-[#782E28] group-hover:border-[#211D19] group-hover:scale-105'
+              Gallery
+            </Link>
+          </div>
+
+          {/* RIGHT SECTION: SINGLE "FILMS" DROPDOWN + THEME TOGGLE */}
+          <div className="flex items-center gap-3">
+            {/* Films Dropdown Menu */}
+            <div ref={dropdownRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setFilmsOpen((prev) => !prev)}
+                aria-expanded={filmsOpen}
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 border font-cinzel text-xs sm:text-sm font-bold tracking-wider uppercase transition-colors cursor-pointer ${
+                  activeMovieConfig
+                    ? 'bg-[#782A25] text-[#F1EBDD] border-[#782A25]'
+                    : isLight
+                      ? 'bg-transparent text-[#211D19] border-[#211D19]/30 hover:border-[#782A25] hover:text-[#782A25]'
+                      : 'bg-[#15120f] text-[#eae2d3] border-[#463c32] hover:border-[#782A25]'
                 }`}
               >
-                <span className="-rotate-45 font-mono-saw font-black text-sm text-[#FAF6E8]">
-                  ?
-                </span>
-              </div>
-            </Link>
+                <Film className="w-3.5 h-3.5" />
+                <span>{activeMovieConfig ? activeMovieConfig.navLabel : 'Films'}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    filmsOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {filmsOpen && (
+                <div
+                  className={`absolute right-0 mt-2 w-56 border shadow-xl py-1.5 z-50 ${
+                    isLight
+                      ? 'bg-[#F1EBDD] border-[#211D19]/30 text-[#211D19]'
+                      : 'bg-[#120f0d] border-[#383028] text-[#eae2d3]'
+                  }`}
+                >
+                  {SAW_MOVIES.map((movie) => {
+                    const isActive = currentMovieSlug === movie.slug;
+                    return (
+                      <Link
+                        key={movie.slug}
+                        to={`/movies/${movie.slug}`}
+                        className={`flex items-center justify-between px-4 py-2 text-xs font-cinzel font-bold tracking-wider transition-colors ${
+                          isActive
+                            ? 'bg-[#782A25] text-[#F1EBDD]'
+                            : isLight
+                              ? 'hover:bg-[#211D19]/5 text-[#211D19]'
+                              : 'hover:bg-[#1f1a15] text-[#d6c7b2]'
+                        }`}
+                      >
+                        <span>{movie.navLabel}</span>
+                        <span className="font-mono-saw text-[10px] opacity-65">
+                          {movie.fullTitle.match(/\(\d{4}\)/)?.[0] || ''}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             {/* Light / Dark Mode Toggle */}
             <button
               type="button"
               onClick={toggleTheme}
               title={isLight ? t('switchToDark') : t('switchToLight')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded border font-mono-saw text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 border font-mono-saw text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 isLight
-                  ? 'bg-[#F3EFDC] border-[#B5B398] text-[#211D19] hover:border-[#782E28] hover:text-[#782E28]'
-                  : 'bg-[#1c1915] border-[#463c32] text-[#FAF6E8] hover:border-[#782E28]'
+                  ? 'bg-transparent border-[#211D19]/30 text-[#211D19] hover:border-[#782A25] hover:text-[#782A25]'
+                  : 'bg-[#15120f] border-[#463c32] text-[#FAF6E8] hover:border-[#782A25]'
               }`}
             >
               {isLight ? (
                 <>
-                  <Sun className="w-3.5 h-3.5 text-[#782E28]" />
-                  <span>{t('lightMode')}</span>
+                  <Sun className="w-3.5 h-3.5 text-[#782A25]" />
+                  <span className="hidden sm:inline">{t('lightMode')}</span>
                 </>
               ) : (
                 <>
                   <Moon className="w-3.5 h-3.5 text-[#DDC9AE]" />
-                  <span>{t('darkMode')}</span>
+                  <span className="hidden sm:inline">{t('darkMode')}</span>
                 </>
               )}
             </button>
           </div>
-
-          {/* RIGHT SECTION: 10 FILM SELECTOR (2 ROWS x 5 COLUMNS) */}
-          <nav
-            aria-label="Saw Films Navigation"
-            className="grid grid-cols-5 gap-1.5 sm:gap-2 w-full lg:w-auto max-w-[620px]"
-          >
-            {SAW_MOVIES.map((movie) => {
-              const isActive = currentMovieSlug === movie.slug;
-              return (
-                <Link
-                  key={movie.slug}
-                  to={`/movies/${movie.slug}`}
-                  className={`relative flex items-center justify-center px-2.5 sm:px-3.5 py-1.5 rounded text-center font-cinzel text-[11px] sm:text-xs font-bold tracking-wider uppercase transition-all duration-200 border ${
-                    isActive
-                      ? 'bg-[#782E28] text-[#FAF6E8] border-[#211D19] shadow-sm scale-[1.04] z-10'
-                      : isLight
-                        ? 'bg-[#F3EFDC] text-[#211D19] border-[#B5B398] hover:bg-[#782E28] hover:text-[#FAF6E8] hover:border-[#782E28] hover:scale-[1.03]'
-                        : 'bg-[#1c1915] text-[#c8bba6] border-[#463c32] hover:bg-[#782E28] hover:text-[#FAF6E8] hover:border-[#DDC9AE]'
-                  }`}
-                >
-                  {movie.navLabel}
-                </Link>
-              );
-            })}
-          </nav>
-
         </div>
       </div>
     </header>

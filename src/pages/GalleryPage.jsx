@@ -60,9 +60,6 @@ export default function GalleryPage() {
         }`}
       >
         <div>
-          <span className="font-mono-saw text-xs text-[#782E28] uppercase tracking-widest font-bold">
-            {t('galleryBadge')}
-          </span>
           <h1
             className={`font-cinzel text-2xl sm:text-4xl font-black tracking-wider ${
               isLight ? 'text-[#211D19]' : 'text-[#f2eadc]'

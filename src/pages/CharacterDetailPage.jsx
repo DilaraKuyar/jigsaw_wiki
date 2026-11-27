@@ -1,77 +1,59 @@
-import React, { Fragment, useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   fetchPersonDetail,
+  fetchMovieFullData,
   getTmdbImageUrl,
   SAW_MOVIES,
   normalizeName,
   resolveActorProfilePath,
-  isActorBlackAndWhite,
 } from '../services/tmdb';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
-import { CHARACTER_DOSSIERS, CaseLink } from '../data/characterDossiers';
-import { ArrowLeft, Calendar, MapPin, Film, Search, RotateCcw } from 'lucide-react';
+import {
+  MAIN_DOSSIER_LINKS,
+  resolveCharacterDossier,
+  renderRichText,
+} from '../data/characterDossiers';
+import { Calendar, MapPin, Film } from 'lucide-react';
 
 /**
- * Korku filmi montajındaki ("şak-şak" jump-cut) sert metalik/fotoğraf flaşı darbe sesi
+ * Character + Section illustration mapping (matched strictly by `${dossier.id}::${section.heading}`).
+ * Uses transparent PNGs in public/images/dossiers/ with `dark:invert` so line hatching and shadows
+ * work seamlessly in both Light (#F1EBDD) and Dark (#171513) themes.
  */
-function playFocusThud(audioCtxRef) {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!audioCtxRef.current) {
-      audioCtxRef.current = new AudioCtx();
-    }
-    const ctx = audioCtxRef.current;
-    if (ctx.state === 'suspended') {
-      ctx.resume();
-    }
-    const now = ctx.currentTime;
-
-    // 1) Sert alt darbe (sub-bass slam)
-    const osc = ctx.createOscillator();
-    const oscGain = ctx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(190, now);
-    osc.frequency.exponentialRampToValueAtTime(28, now + 0.085);
-
-    oscGain.gain.setValueAtTime(0.65, now);
-    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
-
-    osc.connect(oscGain);
-    oscGain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.1);
-
-    // 2) Keskin "ŞAK!" kırbaç/deklanşör transient darbesi (high-impact noise snap)
-    const bufferSize = Math.floor(ctx.sampleRate * 0.055);
-    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2.6);
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = noiseBuffer;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(1350, now);
-    filter.Q.setValueAtTime(1.1, now);
-
-    const noiseGain = ctx.createGain();
-    noiseGain.gain.setValueAtTime(0.75, now);
-    noiseGain.gain.exponentialRampToValueAtTime(0.005, now + 0.055);
-
-    noise.connect(filter);
-    filter.connect(noiseGain);
-    noiseGain.connect(ctx.destination);
-    noise.start(now);
-    noise.stop(now + 0.055);
-  } catch {
-    // Ses engellenirse sessiz devam et
-  }
-}
+const SECTION_ILLUSTRATIONS = {
+  'john-kramer::Before Jigsaw': {
+    file: 'gideon-plant.png',
+    alt: 'Architectural illustration of the Gideon Meatpacking Plant',
+    caption: 'Gideon Meatpacking Plant — Kramer’s first project',
+    placement: 'between-paragraphs',
+  },
+  'amanda-young::Background': {
+    file: 'amanda-transcript.png',
+    alt: 'Engraved microcassette and police interrogation transcript',
+    caption: 'Interrogation tape & arrest record — Eric Matthews case',
+    placement: 'beside-second-paragraph',
+  },
+  'lawrence-gordon::The Penlight': {
+    file: 'gordon-penlight.png',
+    alt: 'Vintage medical penlight found at Jigsaw crime scene',
+    caption: 'Evidence item — Gordon’s penlight found at the crime scene',
+    placement: 'under-heading',
+  },
+  'mark-hoffman::The Pendulum: A Copycat Murder': {
+    file: 'hoffman-case-file.png',
+    alt: 'Redacted police case file for the Seth Baxter murder',
+    caption: 'Seth Baxter case',
+    placement: 'under-heading',
+  },
+  'jill-tuck::The Black Box': {
+    file: 'jill-black-box.png',
+    alt: 'Antique black box, key and sealed envelope left by John Kramer',
+    caption: 'John Kramer’s bequest — the black box, key and envelopes',
+    placement: 'left-large',
+  },
+};
 
 export default function CharacterDetailPage() {
   const { id } = useParams();
@@ -82,6 +64,29 @@ export default function CharacterDetailPage() {
   const [person, setPerson] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [actorIdMap, setActorIdMap] = useState({});
+
+  const initialDossier = resolveCharacterDossier(id, '');
+
+  useEffect(() => {
+    let isMounted = true;
+    fetchMovieFullData(663, tmdbLang)
+      .then((data) => {
+        if (!isMounted) return;
+        const map = {};
+        for (const c of data?.credits?.cast || []) {
+          const norm = normalizeName(c.name);
+          if (norm === 'costas mandylor' || norm === 'betsy russell') {
+            map[norm] = c.id;
+          }
+        }
+        setActorIdMap(map);
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, [tmdbLang]);
 
   useEffect(() => {
     let isMounted = true;
@@ -89,17 +94,45 @@ export default function CharacterDetailPage() {
       setLoading(true);
       setError(null);
       try {
-        const data = await fetchPersonDetail(id, tmdbLang);
-        if (isMounted) {
-          setPerson(data);
-          const norm = normalizeName(data.name);
-          const dossier = CHARACTER_DOSSIERS[norm];
-          document.title = dossier
-            ? `${dossier.name} (${dossier.role}) — SAW WIKI`
-            : `${data.name} — SAW WIKI`;
+        let targetPersonId = id;
+        const isNumericId = /^\d+$/.test(String(id));
+
+        if (!isNumericId && initialDossier) {
+          if (initialDossier.tmdbId) {
+            targetPersonId = initialDossier.tmdbId;
+          } else {
+            const actorKey = normalizeName(initialDossier.actorName || '');
+            if (actorIdMap[actorKey]) {
+              targetPersonId = actorIdMap[actorKey];
+            } else {
+              const saw4 = await fetchMovieFullData(663, tmdbLang);
+              const found = (saw4?.credits?.cast || []).find(
+                (c) => normalizeName(c.name) === actorKey
+              );
+              if (found?.id) {
+                targetPersonId = found.id;
+                if (isMounted) {
+                  setActorIdMap((prev) => ({ ...prev, [actorKey]: found.id }));
+                }
+              }
+            }
+          }
+        }
+
+        if (/^\d+$/.test(String(targetPersonId))) {
+          const data = await fetchPersonDetail(targetPersonId, tmdbLang);
+          if (isMounted) {
+            setPerson(data);
+            const matchedDossier = resolveCharacterDossier(targetPersonId, data.name);
+            document.title = matchedDossier
+              ? `${matchedDossier.titleDisplay} — SAW WIKI`
+              : `${data.name} — SAW WIKI`;
+          }
+        } else if (initialDossier && isMounted) {
+          document.title = `${initialDossier.titleDisplay} — SAW WIKI`;
         }
       } catch (err) {
-        if (isMounted) {
+        if (isMounted && !initialDossier) {
           setError(err.message || t('errorLoad'));
         }
       } finally {
@@ -109,356 +142,411 @@ export default function CharacterDetailPage() {
       }
     }
     loadPerson();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     return () => {
       isMounted = false;
     };
-  }, [id, tmdbLang]);
+  }, [id, tmdbLang, actorIdMap]);
+
+  const dossier = resolveCharacterDossier(id, person?.name || '') || initialDossier;
 
   const sawIds = new Set(SAW_MOVIES.map((m) => m.tmdbId));
   const sawAppearances = (person?.movie_credits?.cast || []).filter((c) =>
     sawIds.has(c.id)
   );
 
-  const actorKey =
-    String(id) === '2144' || String(person?.id) === '2144'
-      ? 'tobin bell'
-      : String(id) === '2146' || String(person?.id) === '2146'
-        ? 'shawnee smith'
-        : normalizeName(person?.name || '');
-  const dossier = CHARACTER_DOSSIERS[actorKey] || null;
+  const resolvedProfilePath =
+    resolveActorProfilePath(person, person?.name || dossier?.actorName || '') ||
+    dossier?.defaultProfilePath ||
+    null;
 
-  const highlightClass = isLight
-    ? 'rounded-sm bg-amber-200/80 px-1 font-bold text-[#211D19] underline decoration-amber-800 underline-offset-4'
-    : 'bg-transparent font-bold text-amber-200 underline decoration-[#782E28] decoration-2 underline-offset-4';
-
-  const dossierRef = useRef(null);
-  const audioCtxRef = useRef(null);
-  const timersRef = useRef([]);
-  const [isInspecting, setIsInspecting] = useState(false);
-  const [activeCue, setActiveCue] = useState(null);
-  const [joltTick, setJoltTick] = useState(0);
-
-  const clearTourTimers = useCallback(() => {
-    timersRef.current.forEach((tId) => clearTimeout(tId));
-    timersRef.current = [];
-  }, []);
-
-  useEffect(() => {
-    return () => clearTourTimers();
-  }, [clearTourTimers]);
-
-  const stopInspection = useCallback(() => {
-    clearTourTimers();
-    setActiveCue(null);
-    setIsInspecting(false);
-  }, [clearTourTimers]);
-
-  const startDossierInspection = useCallback(() => {
-    if (!dossier) return;
-    clearTourTimers();
-    setIsInspecting(true);
-
-    // Korku filmlerindeki gibi düzensiz, gergin, aniden "ŞAK! — ŞAK!" diye kalın yazılmış (cue) yerlere atlayan kurgu zamanlaması
-    const HORROR_CUT_TIMES = [0, 760, 1500, 2260, 3000, 3750];
-    const cues = dossier.cues || [];
-
-    cues.forEach((cue, idx) => {
-      const cutTime = HORROR_CUT_TIMES[idx] ?? idx * 750;
-      const tId = setTimeout(() => {
-        setActiveCue(cue);
-        setJoltTick((n) => n + 1);
-        playFocusThud(audioCtxRef);
-
-        if (dossierRef.current) {
-          const el = dossierRef.current.querySelector(`[data-cue="${cue}"]`);
-          if (el) {
-            el.scrollIntoView({ behavior: 'auto', block: 'nearest' });
-          }
-        }
-      }, cutTime);
-      timersRef.current.push(tId);
-    });
-
-    const endId = setTimeout(() => {
-      setActiveCue(null);
-      setIsInspecting(false);
-    }, cues.length * 760 + 250);
-    timersRef.current.push(endId);
-  }, [clearTourTimers, dossier]);
-
-  // John Kramer veya Amanda Young dosya sayfası açıldığında kalın yazılı yerlere "şak-şak" odaklanma otomatik bir kez başlasın
-  useEffect(() => {
-    if (!loading && person && dossier) {
-      const startId = setTimeout(() => {
-        startDossierInspection();
-      }, 650);
-      return () => {
-        clearTimeout(startId);
-        clearTourTimers();
-      };
-    }
-  }, [loading, person, dossier, startDossierInspection, clearTourTimers]);
+  const firstSection = dossier?.sections?.[0] || null;
+  const remainingSections = dossier?.sections?.slice(1) || [];
+  const firstIllustration =
+    dossier && firstSection
+      ? SECTION_ILLUSTRATIONS[`${dossier.id}::${firstSection.heading}`] || null
+      : null;
 
   return (
-    <div className="space-y-6">
-      <Link
-        to="/characters"
-        className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded border font-mono-saw text-xs font-bold uppercase transition-all ${isLight
-          ? 'bg-[#FAF6E8] hover:bg-[#782E28] text-[#211D19] hover:text-[#FAF6E8] border-[#B5B398] hover:border-[#782E28]'
-          : 'bg-[#1b1814] hover:bg-[#782E28] text-[#d6c7b2] hover:text-[#FAF6E8] border-[#463c32]'
-          }`}
-      >
-        <ArrowLeft className="w-3.5 h-3.5" />
-        <span>{t('backToCharacters')}</span>
-      </Link>
+    <div className="max-w-[1220px] mx-auto space-y-8 pb-20 text-[#211D19] dark:text-[#EFE7D8]">
+      {/* =====================================================================
+          TOP EDITORIAL BAR: Plain text "← Back to characters" on left,
+          Plain text character links on right with #782A25 / dark:#D68F83 underline on active
+         ===================================================================== */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#211D19]/20 dark:border-[#EFE7D8]/20 pb-3.5">
+        <Link
+          to="/characters"
+          className="inline-flex items-center gap-2 font-source-serif text-base text-[#211D19] dark:text-[#EFE7D8] hover:text-[#782A25] dark:hover:text-[#D68F83] transition-colors"
+        >
+          <span aria-hidden="true">&larr;</span>
+          <span>Back to characters</span>
+        </Link>
 
-      {error && (
-        <div className="p-4 rounded bg-[#782E28] border border-[#211D19] text-[#FAF6E8] text-sm">
+        <nav
+          aria-label="Primary characters"
+          className="flex flex-wrap items-center gap-5 sm:gap-7"
+        >
+          {MAIN_DOSSIER_LINKS.map((item) => {
+            const isCurrent = dossier?.id === item.slug;
+            const targetId = item.tmdbId || actorIdMap[item.actorKey] || item.slug;
+            return (
+              <Link
+                key={item.slug}
+                to={`/characters/${targetId}`}
+                className={`font-source-serif text-base py-1 transition-colors border-b-2 -mb-[15px] ${
+                  isCurrent
+                    ? 'text-[#782A25] dark:text-[#D68F83] font-semibold border-[#782A25] dark:border-[#D68F83]'
+                    : 'text-[#211D19] dark:text-[#EFE7D8] border-transparent hover:text-[#782A25] dark:hover:text-[#D68F83]'
+                }`}
+              >
+                {item.name}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      {error && !dossier && (
+        <div className="p-4 bg-[#782A25] text-[#F1EBDD] text-sm">
           {error}
         </div>
       )}
 
-      {loading ? (
-        <div
-          className={`h-80 rounded-lg border animate-pulse ${isLight ? 'bg-[#FAF6E8] border-[#B5B398]' : 'bg-[#1a1714] border-[#332c24]'
-            }`}
-        />
-      ) : person ? (
-        <div
-          key={`dossier-jolt-${joltTick}`}
-          ref={dossierRef}
-          className={`relative grid grid-cols-1 md:grid-cols-12 gap-8 p-6 sm:p-8 rounded-xl border-2 ${
-            activeCue ? 'animate-horror-jolt' : ''
-          } ${
-            isLight
-              ? 'bg-[#FAF6E8] border-[#782E28] shadow-[0_8px_30px_rgba(33,29,25,0.08)]'
-              : 'bg-[#161310] border-[#782E28]'
-          }`}
-        >
-          <div className="md:col-span-4 lg:col-span-3 space-y-5">
-            {resolveActorProfilePath(person, person.name) ? (
-              <img
-                src={getTmdbImageUrl(resolveActorProfilePath(person, person.name), 'original')}
-                alt={dossier ? `${dossier.name} (${person.name})` : person.name}
-                className={`w-full rounded-lg border-2 border-[#782E28] shadow-md object-cover ${
-                  dossier || isActorBlackAndWhite(person.name) ? 'grayscale contrast-115' : ''
-                }`}
-              />
-            ) : (
-              <div
-                className={`aspect-[2/3] rounded-lg flex items-center justify-center font-mono-saw text-xs ${
-                  isLight ? 'bg-[#DDC9AE]/40 text-[#211D19]/60' : 'bg-[#221d18] text-[#8c7e6a]'
-                }`}
-              >
-                {t('noImage')}
+      {loading && !dossier ? (
+        <div className="h-96 animate-pulse bg-[#e6decb] dark:bg-[#221f1c]" />
+      ) : dossier ? (
+        /* =====================================================================
+           REFERENCE EDITORIAL DOSSIER DESIGN
+           - Title in Libre Baskerville 700 (Normal Title Case, text-5xl lg:text-6xl font-bold tracking-tight)
+           - Body text in Source Serif 4 400 (w-full text-[18px] leading-[1.6], no opacity)
+           - Character + Section specific PNG illustrations with dark:invert
+           ===================================================================== */
+        <div className="space-y-12">
+          {/* TOP ASYMMETRIC BLOCK */}
+          <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] lg:grid-cols-[320px_1fr] gap-8 lg:gap-12 items-start">
+            {/* LEFT COLUMN: Sharp-cornered dark B&W portrait + 3-row identity summary */}
+            <aside className="space-y-5">
+              <div className="relative w-full aspect-[4/5] rounded-none overflow-hidden bg-[#0a0908] shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
+                {resolvedProfilePath ? (
+                  <img
+                    src={getTmdbImageUrl(resolvedProfilePath, 'original')}
+                    alt={`${dossier.name} (${person?.name || dossier.actorName})`}
+                    className="w-full h-full object-cover object-top grayscale contrast-125 brightness-95"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center font-mono-saw text-xs text-[#8c7e6a]">
+                    {t('noImage')}
+                  </div>
+                )}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 shadow-[inset_0_0_50px_rgba(0,0,0,0.75)]"
+                />
               </div>
-            )}
 
-            {dossier && (
-              <dl
-                className={`divide-y border-y font-mono-saw text-xs ${
-                  isLight
-                    ? 'border-[#B5B398] divide-[#B5B398]/70'
-                    : 'border-[#383028] divide-[#383028]'
-                }`}
-              >
-                {dossier.identity.map(([label, value]) => (
-                  <div key={label} className="grid grid-cols-[6.5rem_1fr] gap-2 py-2.5">
-                    <dt className={isLight ? 'text-[#782E28] font-bold' : 'text-[#a89b87]'}>
+              {/* 3-line Identity Summary directly on the paper background */}
+              <dl className="space-y-2.5 font-source-serif text-[15px] leading-snug pt-1">
+                {dossier.identity.slice(0, 3).map(([label, value]) => (
+                  <div key={label} className="grid grid-cols-[7.25rem_1fr] gap-2">
+                    <dt className="font-bold text-[#782A25] dark:text-[#D68F83]">
                       {label}
                     </dt>
-                    <dd className={isLight ? 'text-[#211D19] font-bold' : 'text-[#f2eadc]'}>
-                      {value}
+                    <dd className="text-[#211D19] dark:text-[#EFE7D8]">
+                      {renderRichText(value, isLight)}
                     </dd>
                   </div>
                 ))}
               </dl>
+            </aside>
+
+            {/* RIGHT COLUMN: Title Case Name, Burgundy Italic Subtitle, Quote & First Section */}
+            <div className="space-y-7">
+              <header className="space-y-2">
+                <h1 className="font-baskerville text-5xl lg:text-6xl font-bold tracking-tight text-[#211D19] dark:text-[#EFE7D8]">
+                  {dossier.titleDisplay}
+                </h1>
+
+                {dossier.subtitleDisplay && (
+                  <p className="font-baskerville italic text-2xl sm:text-3xl text-[#782A25] dark:text-[#D68F83]">
+                    {dossier.subtitleDisplay}
+                  </p>
+                )}
+
+                {dossier.quote && (
+                  <blockquote className="mt-4 border-l-2 border-[#782A25] dark:border-[#D68F83] pl-3.5 py-0.5 font-source-serif italic text-[18px] leading-[1.6] text-[#211D19] dark:text-[#EFE7D8]">
+                    &ldquo;{dossier.quote}&rdquo;
+                  </blockquote>
+                )}
+              </header>
+
+              {/* First Section (e.g. Before Jigsaw / Background / Before the Game) */}
+              {firstSection && (
+                <section id={`section-${firstSection.id}`} className="space-y-4 pt-1">
+                  <h2 className="font-baskerville text-2xl sm:text-3xl font-bold tracking-tight text-[#211D19] dark:text-[#EFE7D8]">
+                    {firstSection.heading}
+                  </h2>
+
+                  {/* Case A: John Kramer -> Before Jigsaw (gideon-plant.png between paragraphs 1 and 2) */}
+                  {firstIllustration?.placement === 'between-paragraphs' ? (
+                    <div className="space-y-4 font-source-serif text-[18px] leading-[1.6] text-[#211D19] dark:text-[#EFE7D8]">
+                      {firstSection.paragraphs?.[0] && (
+                        <p className="w-full">
+                          {renderRichText(firstSection.paragraphs[0], isLight)}
+                        </p>
+                      )}
+
+                      <figure className="my-6">
+                        <img
+                          src={`${import.meta.env.BASE_URL}images/dossiers/${firstIllustration.file}`}
+                          alt={firstIllustration.alt}
+                          className="block h-auto w-full max-w-[760px] dark:invert"
+                        />
+                        <figcaption className="mt-2 text-sm italic text-stone-700 dark:text-stone-300">
+                          {firstIllustration.caption}
+                        </figcaption>
+                      </figure>
+
+                      {firstSection.paragraphs?.slice(1).map((p, idx) => (
+                        <p key={idx} className="w-full">
+                          {renderRichText(p, isLight)}
+                        </p>
+                      ))}
+                    </div>
+                  ) : firstIllustration?.placement === 'beside-second-paragraph' ? (
+                    /* Case B: Amanda Young -> Background (amanda-transcript.png beside the 2nd paragraph as a small transcript record) */
+                    <div className="space-y-5 font-source-serif text-[18px] leading-[1.6] text-[#211D19] dark:text-[#EFE7D8]">
+                      {firstSection.paragraphs?.[0] && (
+                        <p className="w-full">
+                          {renderRichText(firstSection.paragraphs[0], isLight)}
+                        </p>
+                      )}
+
+                      <div className="flex flex-col sm:flex-row items-start gap-6 w-full">
+                        <div className="flex-1 space-y-4">
+                          {firstSection.paragraphs?.slice(1).map((p, idx) => (
+                            <p key={idx}>{renderRichText(p, isLight)}</p>
+                          ))}
+                        </div>
+
+                        <figure className="w-48 sm:w-52 shrink-0">
+                          <img
+                            src={`${import.meta.env.BASE_URL}images/dossiers/${firstIllustration.file}`}
+                            alt={firstIllustration.alt}
+                            className="block h-auto w-full dark:invert"
+                          />
+                          <figcaption className="mt-1.5 text-xs italic leading-snug text-stone-700 dark:text-stone-300">
+                            {firstIllustration.caption}
+                          </figcaption>
+                        </figure>
+                      </div>
+                    </div>
+                  ) : (
+                    /* Default First Section */
+                    <div className="space-y-4 font-source-serif w-full text-[18px] leading-[1.6] text-[#211D19] dark:text-[#EFE7D8]">
+                      {firstSection.paragraphs?.map((p, idx) => (
+                        <p key={idx}>{renderRichText(p, isLight)}</p>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+            </div>
+          </div>
+
+          {/* SUBSEQUENT SECTIONS */}
+          <div className="space-y-0">
+            {remainingSections.map((section) => {
+              const secIllust =
+                SECTION_ILLUSTRATIONS[`${dossier.id}::${section.heading}`] || null;
+              const isLeftLarge = secIllust?.placement === 'left-large';
+
+              return (
+                <section
+                  key={section.id}
+                  id={`section-${section.id}`}
+                  className={`border-t border-[#211D19]/30 dark:border-[#EFE7D8]/20 py-8 sm:py-10 grid grid-cols-1 ${
+                    isLeftLarge
+                      ? 'md:grid-cols-[380px_1fr] lg:grid-cols-[440px_1fr]'
+                      : 'md:grid-cols-[340px_1fr] lg:grid-cols-[380px_1fr]'
+                  } gap-6 lg:gap-10 items-start`}
+                >
+                  {/* Left Side: Heading + Optional Sublabel + Optional Under-Heading / Left-Large Illustration */}
+                  <div className="space-y-3 pr-2">
+                    <h2 className="font-baskerville text-2xl sm:text-[28px] font-bold tracking-tight leading-snug text-[#211D19] dark:text-[#EFE7D8]">
+                      {section.heading}
+                    </h2>
+                    {section.sublabel && (
+                      <p className="font-source-serif text-xs font-bold uppercase tracking-[0.28em] text-[#782A25] dark:text-[#D68F83]">
+                        {section.sublabel}
+                      </p>
+                    )}
+
+                    {/* Gordon (The Penlight), Hoffman (The Pendulum), or Jill (The Black Box) illustration under heading on left */}
+                    {(secIllust?.placement === 'under-heading' ||
+                      secIllust?.placement === 'left-large') && (
+                      <figure className="pt-3">
+                        <img
+                          src={`${import.meta.env.BASE_URL}images/dossiers/${secIllust.file}`}
+                          alt={secIllust.alt}
+                          className={`block h-auto w-full dark:invert ${
+                            secIllust.placement === 'left-large'
+                              ? 'max-w-[420px]'
+                              : 'max-w-[320px]'
+                          }`}
+                        />
+                        <figcaption className="mt-2 font-source-serif text-sm italic text-stone-700 dark:text-stone-300">
+                          {secIllust.caption}
+                        </figcaption>
+                      </figure>
+                    )}
+                  </div>
+
+                  {/* Right Side: Vertical Divider + Narrative Text (w-full text-[18px] leading-[1.6]) */}
+                  <div className="md:border-l md:border-[#211D19]/30 dark:md:border-[#EFE7D8]/20 md:pl-8 lg:pl-10 space-y-4 font-source-serif text-[18px] leading-[1.6] text-[#211D19] dark:text-[#EFE7D8]">
+                    {section.paragraphs?.map((p, pIdx) => (
+                      <p key={pIdx} className="w-full">
+                        {renderRichText(p, isLight)}
+                      </p>
+                    ))}
+
+                    {section.bullets?.length > 0 && (
+                      <ul className="space-y-2.5 border-l-2 border-[#782A25] dark:border-[#D68F83] pl-4 py-1 w-full">
+                        {section.bullets.map((item, bIdx) => (
+                          <li key={bIdx} className="flex items-start gap-2.5">
+                            <span
+                              aria-hidden="true"
+                              className="mt-3 w-1.5 h-1.5 bg-[#782A25] dark:bg-[#D68F83] shrink-0"
+                            />
+                            <span>{renderRichText(item, isLight)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {section.afterParagraphs?.map((p, aIdx) => (
+                      <p key={aIdx} className="w-full">
+                        {renderRichText(p, isLight)}
+                      </p>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+
+            {/* TRIVIA SECTION */}
+            {dossier.trivia?.length > 0 && (
+              <section
+                id="section-trivia"
+                className="border-t border-[#211D19]/30 dark:border-[#EFE7D8]/20 py-8 sm:py-10 grid grid-cols-1 md:grid-cols-[340px_1fr] lg:grid-cols-[380px_1fr] gap-6 lg:gap-10 items-start"
+              >
+                <div className="space-y-2 pr-2">
+                  <h2 className="font-baskerville text-2xl sm:text-[28px] font-bold tracking-tight leading-snug text-[#211D19] dark:text-[#EFE7D8]">
+                    Trivia
+                  </h2>
+                  <p className="font-source-serif text-xs font-bold uppercase tracking-[0.28em] text-[#782A25] dark:text-[#D68F83]">
+                    ARCHIVE NOTES
+                  </p>
+                </div>
+
+                <div className="md:border-l md:border-[#211D19]/30 dark:md:border-[#EFE7D8]/20 md:pl-8 lg:pl-10">
+                  <ul className="space-y-2.5 font-source-serif w-full text-[18px] leading-[1.6] text-[#211D19] dark:text-[#EFE7D8]">
+                    {dossier.trivia.map((fact, fIdx) => (
+                      <li key={fIdx} className="flex items-start gap-3">
+                        <span className="font-bold text-[#782A25] dark:text-[#D68F83] shrink-0">
+                          &bull;
+                        </span>
+                        <span>{renderRichText(fact, isLight)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+            )}
+
+            {/* FULL CHARACTER PROFILE TABLE AT THE BOTTOM */}
+            <section className="border-t border-[#211D19]/30 dark:border-[#EFE7D8]/20 py-8 sm:py-10 grid grid-cols-1 md:grid-cols-[340px_1fr] lg:grid-cols-[380px_1fr] gap-6 lg:gap-10 items-start">
+              <div className="space-y-2 pr-2">
+                <h2 className="font-baskerville text-2xl sm:text-[28px] font-bold tracking-tight leading-snug text-[#211D19] dark:text-[#EFE7D8]">
+                  Dossier Record
+                </h2>
+                <p className="font-source-serif text-xs font-bold uppercase tracking-[0.28em] text-[#782A25] dark:text-[#D68F83]">
+                  COMPLETE IDENTITY FILE
+                </p>
+              </div>
+
+              <div className="md:border-l md:border-[#211D19]/30 dark:md:border-[#EFE7D8]/20 md:pl-8 lg:pl-10">
+                <dl className="divide-y divide-[#211D19]/15 dark:divide-[#EFE7D8]/15 font-source-serif text-[16px] w-full">
+                  {dossier.identity.map(([label, value]) => (
+                    <div
+                      key={label}
+                      className="grid grid-cols-1 sm:grid-cols-[10rem_1fr] gap-1 sm:gap-4 py-2.5 first:pt-0 last:pb-0"
+                    >
+                      <dt className="font-bold text-[#782A25] dark:text-[#D68F83]">
+                        {label}
+                      </dt>
+                      <dd className="text-[#211D19] dark:text-[#EFE7D8]">
+                        {renderRichText(value, isLight)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </section>
+          </div>
+        </div>
+      ) : person ? (
+        /* =====================================================================
+           STANDARD TMDB CAST PROFILE VIEW (For other cast members)
+           ===================================================================== */
+        <div className="relative grid grid-cols-1 md:grid-cols-12 gap-8 p-6 sm:p-8 border border-[#211D19]/30 dark:border-[#EFE7D8]/20">
+          <div className="md:col-span-4 lg:col-span-3 space-y-5">
+            {resolveActorProfilePath(person, person.name) ? (
+              <img
+                src={getTmdbImageUrl(resolveActorProfilePath(person, person.name), 'original')}
+                alt={person.name}
+                className="w-full object-cover grayscale contrast-125"
+              />
+            ) : (
+              <div className="aspect-[2/3] flex items-center justify-center font-mono-saw text-xs bg-[#DDC9AE]/40 dark:bg-[#221d18]">
+                {t('noImage')}
+              </div>
             )}
           </div>
 
           <div className="md:col-span-8 lg:col-span-9 space-y-5">
-            {dossier ? (
-              <>
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <span className="font-mono-saw text-xs text-[#782E28] uppercase tracking-[0.18em] font-bold">
-                      CHARACTER DOSSIER
-                    </span>
-                    <h1
-                      id={`${dossier.id}-title`}
-                      data-cue={dossier.id}
-                      className={`font-cinzel text-3xl sm:text-4xl font-black tracking-wider mt-1 ${
-                        isLight ? 'text-[#211D19]' : 'text-[#f2eadc]'
-                      }`}
-                    >
-                      {dossier.name}
-                    </h1>
-                    <p
-                      data-cue={dossier.id === 'john-kramer' ? 'jigsaw-killer' : undefined}
-                      className="font-mono-saw text-xs uppercase tracking-wider text-[#782E28] font-bold mt-1"
-                    >
-                      {dossier.role}
-                    </p>
-                  </div>
+            <div>
+              <h1 className="font-baskerville text-3xl sm:text-4xl font-bold tracking-tight">
+                {person.name}
+              </h1>
+            </div>
 
-                  {/* Dedektif Göz Gezdirme ("Şak-Şak" Odak) Butonu */}
-                  <button
-                    type="button"
-                    onClick={isInspecting ? stopInspection : startDossierInspection}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded bg-[#782E28] hover:bg-[#92221d] text-[#FAF6E8] border border-[#FAF6E8]/30 font-cinzel text-xs font-bold uppercase tracking-wider shadow transition-all cursor-pointer"
-                  >
-                    {isInspecting ? (
-                      <>
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        <span>Stop Scan</span>
-                      </>
-                    ) : (
-                      <>
-                        <Search className="w-3.5 h-3.5" />
-                        <span>Inspect Dossier</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+            <div className="flex flex-wrap gap-3 text-xs font-mono-saw">
+              {person.birthday && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#211D19]/25 dark:border-[#EFE7D8]/25 font-bold">
+                  <Calendar className="w-3.5 h-3.5 text-[#782A25] dark:text-[#D68F83]" />
+                  {t('born')}: {person.birthday}
+                </span>
+              )}
+              {person.place_of_birth && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#211D19]/25 dark:border-[#EFE7D8]/25 font-bold">
+                  <MapPin className="w-3.5 h-3.5 text-[#782A25] dark:text-[#D68F83]" />
+                  {person.place_of_birth}
+                </span>
+              )}
+            </div>
 
-                <div className="space-y-4">
-                  {dossier.report.map(({ heading, body, links }) => (
-                    <section
-                      key={heading}
-                      className={`p-4 rounded border space-y-3 ${
-                        isLight ? 'bg-[#F3EFDC] border-[#B5B398]' : 'bg-[#110f0d] border-[#383028]'
-                      }`}
-                    >
-                      <h2
-                        className={`font-cinzel text-sm sm:text-base font-bold uppercase border-b pb-1.5 ${
-                          isLight
-                            ? 'text-[#782E28] border-[#B5B398]/70'
-                            : 'text-[#e5c39b] border-[#383028]'
-                        }`}
-                      >
-                        {heading}
-                      </h2>
-                      <p
-                        className={`text-xs sm:text-sm leading-7 ${
-                          isLight ? 'text-[#211D19]' : 'text-[#c8bba6]'
-                        }`}
-                      >
-                        {body.map((part, idx) => {
-                          if (typeof part === 'string') {
-                            return (
-                              <span
-                                key={idx}
-                                className={
-                                  activeCue ? 'opacity-25 brightness-75' : 'opacity-100'
-                                }
-                              >
-                                {part}
-                              </span>
-                            );
-                          }
-                          const isFocused = activeCue === part.cue;
-                          const isOtherCue = activeCue && !isFocused;
-                          return (
-                            <mark
-                              key={part.cue}
-                              data-cue={part.cue}
-                              onClick={() => {
-                                clearTourTimers();
-                                setIsInspecting(false);
-                                setActiveCue((prev) => (prev === part.cue ? null : part.cue));
-                                setJoltTick((n) => n + 1);
-                                playFocusThud(audioCtxRef);
-                              }}
-                              className={`${highlightClass} inline-block origin-center cursor-pointer ${
-                                isFocused
-                                  ? isLight
-                                    ? 'animate-horror-slam mx-2.5 px-2.5 py-0.5 rounded-sm bg-[#782E28] text-[#FAF6E8] font-black uppercase tracking-wider shadow-[0_0_0_3px_#f59e0b,0_10px_28px_rgba(120,46,40,0.75)] z-30 relative'
-                                    : 'animate-horror-slam mx-3 px-2.5 py-0.5 rounded-sm bg-[#782E28] text-amber-200 font-black uppercase tracking-wider decoration-amber-300 decoration-2 shadow-[0_0_0_2px_#fbbf24,0_0_32px_rgba(220,38,38,0.85)] z-30 relative'
-                                  : isOtherCue
-                                    ? 'opacity-20'
-                                    : 'hover:scale-110'
-                              }`}
-                            >
-                              {part.text}
-                            </mark>
-                          );
-                        })}
-                      </p>
+            <div className="space-y-2">
+              <h2 className="font-baskerville text-base font-bold text-[#782A25] dark:text-[#D68F83]">
+                {t('biography')}
+              </h2>
+              <p className="font-source-serif w-full text-[18px] leading-[1.6] whitespace-pre-line">
+                {person.biography || t('noBiography')}
+              </p>
+            </div>
 
-                      {links?.length > 0 && (
-                        <div className="pt-1 flex flex-wrap gap-2">
-                          {links.map((caseId) => (
-                            <CaseLink key={caseId} caseId={caseId} isLight={isLight} />
-                          ))}
-                        </div>
-                      )}
-                    </section>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <>
-                <div>
-                  <span className="font-mono-saw text-xs text-[#782E28] uppercase tracking-widest font-bold">
-                    {t('personFileBadge')}
-                  </span>
-                  <h1
-                    className={`font-cinzel text-3xl sm:text-4xl font-black tracking-wider mt-1 ${isLight ? 'text-[#211D19]' : 'text-[#f2eadc]'
-                      }`}
-                  >
-                    {person.name}
-                  </h1>
-                </div>
-
-                <div className="flex flex-wrap gap-3 text-xs font-mono-saw">
-                  {person.birthday && (
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded border font-bold ${isLight
-                        ? 'bg-[#F3EFDC] border-[#B5B398] text-[#211D19]'
-                        : 'bg-[#1d1915] border-[#3d342b] text-[#dfd3c0]'
-                        }`}
-                    >
-                      <Calendar className="w-3.5 h-3.5 text-[#782E28]" />
-                      {t('born')}: {person.birthday}
-                    </span>
-                  )}
-                  {person.place_of_birth && (
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded border font-bold ${isLight
-                        ? 'bg-[#F3EFDC] border-[#B5B398] text-[#211D19]'
-                        : 'bg-[#1d1915] border-[#3d342b] text-[#dfd3c0]'
-                        }`}
-                    >
-                      <MapPin className="w-3.5 h-3.5 text-[#782E28]" />
-                      {person.place_of_birth}
-                    </span>
-                  )}
-                </div>
-
-                <div
-                  className={`p-4 rounded border space-y-2 ${isLight ? 'bg-[#F3EFDC] border-[#B5B398]' : 'bg-[#110f0d] border-[#383028]'
-                    }`}
-                >
-                  <h2 className="font-cinzel text-sm font-bold text-[#782E28] uppercase">
-                    {t('biography')}
-                  </h2>
-                  <p
-                    className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${isLight ? 'text-[#211D19]' : 'text-[#c8bba6]'
-                      }`}
-                  >
-                    {person.biography || t('noBiography')}
-                  </p>
-                </div>
-              </>
-            )}
-
-            {/* Saw Film Appearances */}
-            <div className="space-y-3">
-              <h3
-                className={`font-cinzel text-base font-bold flex items-center gap-2 ${isLight ? 'text-[#211D19]' : 'text-[#f2eadc]'
-                  }`}
-              >
-                <Film className="w-4 h-4 text-[#782E28]" />
+            <div className="space-y-3 pt-4">
+              <h3 className="font-baskerville text-base font-bold flex items-center gap-2">
+                <Film className="w-4 h-4 text-[#782A25] dark:text-[#D68F83]" />
                 <span>
                   {t('sawAppearancesTitle')} ({sawAppearances.length})
                 </span>
@@ -470,35 +558,17 @@ export default function CharacterDetailPage() {
                     <Link
                       key={`${credit.id}-${credit.credit_id}`}
                       to={matchedMovie ? `/movies/${matchedMovie.slug}` : '/'}
-                      className={`group p-3 rounded border transition-colors flex items-center justify-between ${isLight
-                        ? 'bg-[#F3EFDC] hover:bg-[#782E28] border-[#B5B398] hover:border-[#782E28]'
-                        : 'bg-[#1c1814] hover:bg-[#782E28] border-[#463c32]'
-                        }`}
+                      className="group p-3 border border-[#211D19]/25 dark:border-[#EFE7D8]/20 hover:bg-[#782A25] hover:text-[#F1EBDD] transition-colors flex items-center justify-between"
                     >
                       <div>
-                        <div
-                          className={`font-cinzel font-bold text-xs ${isLight
-                            ? 'text-[#211D19] group-hover:text-[#FAF6E8]'
-                            : 'text-[#f2eadc]'
-                            }`}
-                        >
+                        <div className="font-baskerville font-bold text-xs">
                           {matchedMovie ? matchedMovie.title : credit.title}
                         </div>
-                        <div
-                          className={`font-mono-saw text-[11px] ${isLight
-                            ? 'text-[#782E28] group-hover:text-[#FAF6E8]/90'
-                            : 'text-[#c8bba6]'
-                            }`}
-                        >
+                        <div className="font-mono-saw text-[11px] text-[#782A25] dark:text-[#D68F83] group-hover:text-[#F1EBDD]">
                           {t('roleLabel')}: {credit.character || t('unspecified')}
                         </div>
                       </div>
-                      <span
-                        className={`font-mono-saw text-[10px] font-bold uppercase ${isLight
-                          ? 'text-[#782E28] group-hover:text-[#FAF6E8]'
-                          : 'text-[#e5c39b]'
-                          }`}
-                      >
+                      <span className="font-mono-saw text-[10px] font-bold uppercase text-[#782A25] dark:text-[#D68F83] group-hover:text-[#F1EBDD]">
                         {t('openLink')}
                       </span>
                     </Link>
