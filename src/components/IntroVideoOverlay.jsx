@@ -42,7 +42,7 @@ export default function IntroVideoOverlay({ onFinish }) {
         // Tarayıcı sesli otomatik oynatmaya ilk karede izin vermezse videonun donmaması için
         // hemen akışı başlat ve ilk tıklama/tuş ile sesi aç
         video.muted = true;
-        video.play().catch(() => {});
+        video.play().catch(() => { });
 
         const enableSoundOnFirstInteraction = () => {
           if (videoRef.current) {
@@ -78,17 +78,16 @@ export default function IntroVideoOverlay({ onFinish }) {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-black overflow-hidden select-none origin-center transform-gpu will-change-transform transition-all duration-[800ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
-        isZoomingOut
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-black overflow-hidden select-none origin-center transform-gpu will-change-transform transition-all duration-[800ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${isZoomingOut
           ? 'scale-[3] opacity-0 pointer-events-none'
           : 'scale-100 opacity-100'
-      }`}
+        }`}
     >
       {/* Tam Siyah Arka Plan Üzerinde Akıcı Video Katmanı */}
       <div className="relative w-full h-full flex items-center justify-center bg-black">
         <video
           ref={videoRef}
-          src="/intro_saw.mp4"
+          src="/media/intro_saw.mp4"
           preload="auto"
           playsInline
           autoPlay
@@ -102,9 +101,8 @@ export default function IntroVideoOverlay({ onFinish }) {
       <button
         type="button"
         onClick={toggleMute}
-        className={`fixed bottom-4 left-4 z-[110] inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-black/80 hover:bg-[#782E28] text-[#FAF6E8]/90 hover:text-[#FAF6E8] border border-[#FAF6E8]/25 font-mono-saw text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-          isZoomingOut ? 'opacity-0 pointer-events-none' : 'opacity-90 hover:opacity-100'
-        }`}
+        className={`fixed bottom-4 left-4 z-[110] inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-black/80 hover:bg-[#782E28] text-[#FAF6E8]/90 hover:text-[#FAF6E8] border border-[#FAF6E8]/25 font-mono-saw text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${isZoomingOut ? 'opacity-0 pointer-events-none' : 'opacity-90 hover:opacity-100'
+          }`}
       >
         {isMuted ? (
           <>
@@ -123,9 +121,8 @@ export default function IntroVideoOverlay({ onFinish }) {
       <button
         type="button"
         onClick={triggerZoomTransition}
-        className={`fixed bottom-4 right-4 z-[110] group inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#782E28]/90 hover:bg-[#782E28] text-[#FAF6E8] border border-[#FAF6E8]/50 hover:border-[#FAF6E8] font-cinzel text-[11px] font-bold uppercase tracking-widest shadow-md transition-colors cursor-pointer ${
-          isZoomingOut ? 'opacity-0 pointer-events-none' : 'opacity-95 hover:opacity-100'
-        }`}
+        className={`fixed bottom-4 right-4 z-[110] group inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#782E28]/90 hover:bg-[#782E28] text-[#FAF6E8] border border-[#FAF6E8]/50 hover:border-[#FAF6E8] font-cinzel text-[11px] font-bold uppercase tracking-widest shadow-md transition-colors cursor-pointer ${isZoomingOut ? 'opacity-0 pointer-events-none' : 'opacity-95 hover:opacity-100'
+          }`}
       >
         <span>Skip</span>
         <SkipForward className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />

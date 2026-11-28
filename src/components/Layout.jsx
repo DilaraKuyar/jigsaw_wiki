@@ -11,7 +11,7 @@ function BloodStainSprite({ variant = 1, className = '', style = {} }) {
       aria-hidden="true"
       className={`pointer-events-none select-none bg-no-repeat ${className}`}
       style={{
-        backgroundImage: "url('/blood_lightmode1.png')",
+        backgroundImage: "url('/backgrounds/light/blood_lightmode1.png')",
         backgroundSize: '300% 100%',
         backgroundPosition: bgPos,
         ...style,
@@ -118,7 +118,7 @@ export default function Layout() {
           />
 
           <img
-            src="/transparent_blood.png"
+            src="/backgrounds/light/transparent_blood.png"
             alt=""
             className="hidden md:block absolute inset-0 w-full h-full object-cover object-center opacity-55 select-none"
           />

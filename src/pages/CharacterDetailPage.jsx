@@ -15,6 +15,7 @@ import {
   resolveCharacterDossier,
   renderRichText,
 } from '../data/characterDossiers';
+import JillBlackBox from '../components/JillBlackBox';
 import { Calendar, MapPin, Film } from 'lucide-react';
 
 /**
@@ -47,13 +48,11 @@ const SECTION_ILLUSTRATIONS = {
     caption: 'Seth Baxter case',
     placement: 'under-heading',
   },
-  'jill-tuck::The Black Box': {
-    file: 'jill-black-box.png',
-    alt: 'Antique black box, key and sealed envelope left by John Kramer',
-    caption: 'John Kramer’s bequest — the black box, key and envelopes',
-    placement: 'left-large',
-  },
 };
+
+// Jill Tuck → "The Black Box": görsel ve zarflar JillBlackBox bileşeninde interaktif gösterilir
+const isJillBlackBoxSection = (dossierId, heading) =>
+  dossierId === 'jill-tuck' && heading === 'The Black Box';
 
 export default function CharacterDetailPage() {
   const { id } = useParams();
@@ -297,7 +296,7 @@ export default function CharacterDetailPage() {
 
                       <figure className="my-6">
                         <img
-                          src={`${import.meta.env.BASE_URL}images/dossiers/${firstIllustration.file}`}
+                          src={`${import.meta.env.BASE_URL}dossiers/${firstIllustration.file}`}
                           alt={firstIllustration.alt}
                           className="block h-auto w-full max-w-[760px] dark:invert"
                         />
@@ -330,7 +329,7 @@ export default function CharacterDetailPage() {
 
                         <figure className="w-48 sm:w-52 shrink-0">
                           <img
-                            src={`${import.meta.env.BASE_URL}images/dossiers/${firstIllustration.file}`}
+                            src={`${import.meta.env.BASE_URL}dossiers/${firstIllustration.file}`}
                             alt={firstIllustration.alt}
                             className="block h-auto w-full dark:invert"
                           />
@@ -386,7 +385,7 @@ export default function CharacterDetailPage() {
                       secIllust?.placement === 'left-large') && (
                       <figure className="pt-3">
                         <img
-                          src={`${import.meta.env.BASE_URL}images/dossiers/${secIllust.file}`}
+                          src={`${import.meta.env.BASE_URL}dossiers/${secIllust.file}`}
                           alt={secIllust.alt}
                           className={`block h-auto w-full dark:invert ${
                             secIllust.placement === 'left-large'
@@ -403,6 +402,22 @@ export default function CharacterDetailPage() {
 
                   {/* Right Side: Vertical Divider + Narrative Text (w-full text-[18px] leading-[1.6]) */}
                   <div className="md:border-l md:border-[#211D19]/30 dark:md:border-[#EFE7D8]/20 md:pl-8 lg:pl-10 space-y-4 font-source-serif text-[18px] leading-[1.6] text-[#211D19] dark:text-[#EFE7D8]">
+                    {isJillBlackBoxSection(dossier.id, section.heading) ? (
+                      <>
+                        {/* Bernie Feldman'ın kutuyu teslim ettiği giriş paragrafı + interaktif kutu/zarflar */}
+                        {section.paragraphs?.[0] && (
+                          <p className="w-full">{renderRichText(section.paragraphs[0], isLight)}</p>
+                        )}
+                        <JillBlackBox
+                          hoffmanRoute={`/characters/${actorIdMap['costas mandylor'] || 'mark-hoffman'}`}
+                          gordonRoute={`/characters/${
+                            MAIN_DOSSIER_LINKS.find((l) => l.slug === 'lawrence-gordon')?.tmdbId ||
+                            'lawrence-gordon'
+                          }`}
+                        />
+                      </>
+                    ) : (
+                      <>
                     {section.paragraphs?.map((p, pIdx) => (
                       <p key={pIdx} className="w-full">
                         {renderRichText(p, isLight)}
@@ -428,6 +443,8 @@ export default function CharacterDetailPage() {
                         {renderRichText(p, isLight)}
                       </p>
                     ))}
+                      </>
+                    )}
                   </div>
                 </section>
               );

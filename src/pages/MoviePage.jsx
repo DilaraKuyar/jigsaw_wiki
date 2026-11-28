@@ -10,6 +10,8 @@ import {
 } from '../services/tmdb';
 import { useTheme } from '../context/ThemeContext';
 import FilmHero from '../components/FilmHero';
+import Saw2Hero from '../components/Saw2Hero';
+import Saw4Hero from '../components/Saw4Hero';
 import { FILM_HEROES } from '../data/filmHeroes';
 import { FilmCaseEvents } from '../data/characterDossiers';
 import { useLanguage } from '../context/LanguageContext';
@@ -37,11 +39,13 @@ export default function MoviePage() {
   const { t, tmdbLang } = useLanguage();
   const isLight = theme === 'light';
   const isSaw1 = slug === 'saw-i';
+  const isSaw2 = slug === 'saw-ii';
+  const isSaw4 = slug === 'saw-iv';
   const isSaw6 = slug === 'saw-vi';
   // SAW I dışındaki filmlerin hero sahnesi (data/filmHeroes.js)
   const hero = FILM_HEROES[slug];
   // Tam genişlikli, filmle bağlantılı özel hero sahnesi olan sayfalar
-  const hasHero = isSaw1 || Boolean(hero);
+  const hasHero = isSaw1 || isSaw2 || isSaw4 || Boolean(hero);
 
   const caseFileRef = useRef(null);
   const flickerAudioRef = useRef(null);
@@ -77,10 +81,15 @@ export default function MoviePage() {
     loadMovie();
   }, [movieConfig, loadMovie]);
 
-  // SAW I sayfasındayken banyo ışığı yanıp kapandıkça saw1_light_flickering.mov sesini senkron oynat
+  // SAW I sayfasındayken (yalnızca koyu modda) banyo ışığı yanıp kapandıkça saw1_light_flickering.mov sesini senkron oynat
   useEffect(() => {
     const audio = flickerAudioRef.current;
     if (!isSaw1 || !audio) return;
+    if (isLight) {
+      audio.pause();
+      audio.currentTime = 0;
+      return;
+    }
 
     audio.volume = FLICKER_AUDIO_VOLUME;
     audio.muted = isFlickerMutedRef.current;
@@ -91,7 +100,7 @@ export default function MoviePage() {
     if (playPromise !== undefined) {
       playPromise.catch(() => {
         const unlock = () => {
-          if (flickerAudioRef.current) {
+          if (flickerAudioRef.current && !isLight) {
             flickerAudioRef.current.muted = isFlickerMutedRef.current;
             flickerAudioRef.current.volume = FLICKER_AUDIO_VOLUME;
             flickerAudioRef.current.play().catch(() => { });
@@ -112,7 +121,7 @@ export default function MoviePage() {
       if (unlockCleanup) unlockCleanup();
       audio.pause();
     };
-  }, [isSaw1]);
+  }, [isSaw1, isLight]);
 
   // CSS ışık yanıp kapanma döngüsü her yeniden başladığında (onAnimationIteration)
   // saw1_light_flickering.mov sesini de 0. saniyeden yeniden tetikle ki ışıkla birebir senkron kalsın
@@ -195,62 +204,91 @@ export default function MoviePage() {
           - Işık yanıp kapandıkça saw1_light_flickering.mov elektrik cızırtısı sesi senkron oynar.
          ===================================================================== */}
       {isSaw1 && (
-        <section className="relative w-full overflow-hidden bg-[#020502] border-b border-[#162716]">
+        <section
+          className={`relative w-full overflow-hidden ${isLight ? 'bg-transparent' : 'bg-[#020502] border-b border-[#162716]'
+            }`}
+        >
           {/* Işık yanıp kapandıkça oynayan saw1_light_flickering.mov ses/medya öğesi */}
           <audio
             ref={flickerAudioRef}
-            src="/saw1_light_flickering.mov"
+            src="/media/saw1_light_flickering.mov"
             preload="auto"
             className="hidden"
           />
 
-          {/* Üst devam geçişi (Navbar ile saw1.png'yi pürüzsüz birleştirir) */}
-          <div
-            aria-hidden="true"
-            className="absolute top-0 inset-x-0 h-20 z-20 pointer-events-none"
-            style={{
-              background:
-                'linear-gradient(to bottom, #020502 0%, rgba(2, 5, 2, 0.45) 55%, transparent 100%)',
-            }}
-          />
+          {/* Üst devam geçişi (yalnızca koyu modda) */}
+          {!isLight && (
+            <div
+              aria-hidden="true"
+              className="absolute top-0 inset-x-0 h-20 z-20 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(to bottom, #020502 0%, rgba(2, 5, 2, 0.45) 55%, transparent 100%)',
+              }}
+            />
+          )}
 
           {/* Ana Görsel Konteyneri */}
           <div className="relative w-full min-h-[540px] sm:min-h-[640px] lg:min-h-[740px] flex items-center">
             {/* Elektrik Gidip Gelme (Flicker) Efektli saw1.png Katmanı */}
-            <div className="absolute inset-0 z-0 overflow-hidden bg-[#020502]">
+            <div
+              className={`absolute inset-0 z-0 overflow-hidden ${isLight ? 'bg-transparent' : 'bg-[#020502]'
+                }`}
+              style={
+                isLight
+                  ? {
+                    WebkitMaskImage:
+                      'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.8) 76%, rgba(0,0,0,0.35) 90%, transparent 100%)',
+                    maskImage:
+                      'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.8) 76%, rgba(0,0,0,0.35) 90%, transparent 100%)',
+                  }
+                  : undefined
+              }
+            >
               <img
-                src="/saw1.png"
+                src={isLight ? '/backgrounds/light/saw1.png' : '/backgrounds/dark/saw1.png'}
                 alt="SAW I Bathroom Scene"
-                onAnimationIteration={handleFlickerIteration}
-                className="w-full h-full object-cover object-[70%_center] sm:object-center animate-saw-flicker select-none"
+                onAnimationIteration={!isLight ? handleFlickerIteration : undefined}
+                className={`w-full h-full object-cover object-[70%_center] sm:object-center select-none ${
+                  isLight ? '' : 'animate-saw-flicker'
+                }`}
               />
 
-              {/* Sağ üstteki lambadan lavaboya ve fayanslara vuran sıcak elektrik ışığı halesi */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 pointer-events-none animate-saw-lamp-glow mix-blend-screen"
-                style={{
-                  background:
-                    'radial-gradient(38% 55% at 89% 18%, rgba(255, 214, 138, 0.34) 0%, rgba(210, 158, 78, 0.12) 45%, transparent 80%)',
-                }}
-              />
+              {/* Sağ üstteki lambadan lavaboya ve fayanslara vuran sıcak elektrik ışığı halesi (yalnızca koyu modda) */}
+              {!isLight && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 pointer-events-none animate-saw-lamp-glow mix-blend-screen"
+                  style={{
+                    background:
+                      'radial-gradient(38% 55% at 89% 18%, rgba(255, 214, 138, 0.34) 0%, rgba(210, 158, 78, 0.12) 45%, transparent 80%)',
+                  }}
+                />
+              )}
 
-              {/* Sol tarafı koyu banyo siyah-yeşiliyle tamamlayan yumuşak geçiş */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.92) 32%, rgba(4, 10, 5, 0.35) 56%, transparent 78%)',
-                }}
-              />
+              {/* Sol tarafı koyu banyo siyah-yeşiliyle tamamlayan yumuşak geçiş (yalnızca koyu modda) */}
+              {!isLight && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.92) 32%, rgba(4, 10, 5, 0.35) 56%, transparent 78%)',
+                  }}
+                />
+              )}
             </div>
 
             {/* Sol Metin ve "Open case file ->" Bloğu */}
             <div className="relative z-30 max-w-[1440px] w-full mx-auto px-6 sm:px-12 lg:px-20 py-16">
               <div className="max-w-xl space-y-5">
                 <div className="inline-block">
-                  <h1 className="font-cinzel text-5xl sm:text-6xl lg:text-7xl font-black tracking-[0.06em] text-[#F3EFE6] leading-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
+                  <h1
+                    className={`font-cinzel text-5xl sm:text-6xl lg:text-7xl font-black tracking-[0.06em] leading-none ${isLight
+                      ? 'text-[#211D19] drop-shadow-[0_2px_10px_rgba(243,239,220,0.75)]'
+                      : 'text-[#F3EFE6] drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]'
+                      }`}
+                  >
                     SAW I
                   </h1>
                   <div
@@ -262,11 +300,19 @@ export default function MoviePage() {
                   />
                 </div>
 
-                <div className="font-cinzel text-lg sm:text-xl text-[#dfd9cc] tracking-wide font-normal">
+                <div
+                  className={`font-cinzel text-lg sm:text-xl tracking-wide font-normal ${isLight ? 'text-[#423930] font-semibold' : 'text-[#dfd9cc]'
+                    }`}
+                >
                   2004 &middot; {movieData?.runtime || 103} {t('minShort')}
                 </div>
 
-                <p className="font-serif text-base sm:text-xl text-[#e2ddd0]/95 leading-relaxed max-w-lg drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+                <p
+                  className={`font-serif text-base sm:text-xl leading-relaxed max-w-lg ${isLight
+                    ? 'text-[#26211d] drop-shadow-[0_1px_6px_rgba(243,239,220,0.85)]'
+                    : 'text-[#e2ddd0]/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
+                    }`}
+                >
                   Adam and Dr. Lawrence Gordon wake up chained in an abandoned bathroom.
                   <br />
                   Two cassette tapes hold their instructions.
@@ -276,52 +322,83 @@ export default function MoviePage() {
                   <button
                     type="button"
                     onClick={scrollToCaseFile}
-                    className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-lg bg-[#7A1C18] hover:bg-[#92221d] text-[#F5EFE6] font-serif text-base sm:text-lg font-medium tracking-wide shadow-[0_6px_25px_rgba(0,0,0,0.8)] transition-all duration-200 cursor-pointer"
+                    className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-lg bg-[#7A1C18] hover:bg-[#92221d] text-[#F5EFE6] font-serif text-base sm:text-lg font-medium tracking-wide shadow-[0_6px_25px_rgba(0,0,0,0.45)] transition-all duration-200 cursor-pointer"
                   >
                     <span>Open case file</span>
                     <ArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
                   </button>
 
-                  {/* Işık Cızırtısı Sesi Aç / Kapat Amblemi */}
-                  <button
-                    type="button"
-                    onClick={toggleFlickerMute}
-                    title={isFlickerMuted ? 'Unmute light flicker sound' : 'Mute light flicker sound'}
-                    aria-label={isFlickerMuted ? 'Unmute light flicker sound' : 'Mute light flicker sound'}
-                    className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-black/70 hover:bg-[#7A1C18] text-[#F5EFE6] border border-[#F5EFE6]/25 hover:border-[#F5EFE6]/60 shadow-[0_6px_25px_rgba(0,0,0,0.8)] transition-all duration-200 cursor-pointer"
-                  >
-                    {isFlickerMuted ? (
-                      <VolumeX className="w-5 h-5 text-[#DDC9AE]" />
-                    ) : (
-                      <Volume2 className="w-5 h-5 text-[#F5EFE6]" />
-                    )}
-                  </button>
+                  {/* Işık Cızırtısı Sesi Aç / Kapat Amblemi (yalnızca koyu modda) */}
+                  {!isLight && (
+                    <button
+                      type="button"
+                      onClick={toggleFlickerMute}
+                      title={isFlickerMuted ? 'Unmute light flicker sound' : 'Mute light flicker sound'}
+                      aria-label={isFlickerMuted ? 'Unmute light flicker sound' : 'Mute light flicker sound'}
+                      className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-black/70 hover:bg-[#7A1C18] text-[#F5EFE6] border border-[#F5EFE6]/25 hover:border-[#F5EFE6]/60 shadow-[0_6px_25px_rgba(0,0,0,0.8)] transition-all duration-200 cursor-pointer"
+                    >
+                      {isFlickerMuted ? (
+                        <VolumeX className="w-5 h-5 text-[#DDC9AE]" />
+                      ) : (
+                        <Volume2 className="w-5 h-5 text-[#F5EFE6]" />
+                      )}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Alt devam geçişi */}
-          <div
-            aria-hidden="true"
-            className="h-20 w-full pointer-events-none -mt-20 relative z-20"
-            style={{
-              background:
-                'linear-gradient(to bottom, transparent 0%, rgba(5, 11, 6, 0.75) 55%, #050b06 100%)',
-            }}
-          />
+          {/* Alt devam geçişi (yalnızca koyu modda; açık modda mask-image görseli doğrudan arka plana eritir) */}
+          {!isLight && (
+            <div
+              aria-hidden="true"
+              className="h-20 w-full pointer-events-none -mt-20 relative z-20"
+              style={{
+                background:
+                  'linear-gradient(to bottom, transparent 0%, rgba(5, 11, 6, 0.75) 55%, #050b06 100%)',
+              }}
+            />
+          )}
         </section>
       )}
 
       {/* =====================================================================
-          DİĞER FİLMLER (SAW II – SPIRAL) — konuyla bağlantılı TMDB karesiyle hero
+          SAW II (2005) ÖZEL İNTERAKTİF FİŞ + TÜPLÜ TV + BILLY VİDEO SAHNESİ
          ===================================================================== */}
-      {hero && !isSaw1 && (
+      {isSaw2 && (
+        <Saw2Hero
+          movieData={movieData}
+          hero={hero}
+          t={t}
+          isLight={isLight}
+          onOpenCaseFile={scrollToCaseFile}
+        />
+      )}
+
+      {/* =====================================================================
+          SAW IV (2007) ÖZEL İNTERAKTİF MORG + OTOPSİ KASETİ SAHNESİ
+         ===================================================================== */}
+      {isSaw4 && (
+        <Saw4Hero
+          movieData={movieData}
+          hero={hero}
+          t={t}
+          isLight={isLight}
+          onOpenCaseFile={scrollToCaseFile}
+        />
+      )}
+
+      {/* =====================================================================
+          DİĞER FİLMLER (SAW III – SPIRAL) — konuyla bağlantılı TMDB karesiyle hero
+         ===================================================================== */}
+      {hero && !isSaw1 && !isSaw2 && !isSaw4 && (
         <FilmHero
           title={movieConfig.title}
           hero={hero}
           movieData={movieData}
           t={t}
+          isLight={isLight}
           onOpenCaseFile={scrollToCaseFile}
         />
       )}
@@ -473,11 +550,10 @@ export default function MoviePage() {
                 <div className="flex flex-wrap items-center gap-3 text-xs font-mono-saw">
                   {directors.length > 0 && (
                     <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded border font-bold ${
-                        isLight
-                          ? 'bg-[#F3EFDC] border-[#782E28] text-[#211D19]'
-                          : 'bg-[#0f1c0f] border-[#782E28] text-[#f2eadc]'
-                      }`}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded border font-bold ${isLight
+                        ? 'bg-[#F3EFDC] border-[#782E28] text-[#211D19]'
+                        : 'bg-[#0f1c0f] border-[#782E28] text-[#f2eadc]'
+                        }`}
                     >
                       <Film className="w-3.5 h-3.5 text-[#782E28]" />
                       Director: {directors.join(', ')}
@@ -701,9 +777,8 @@ export default function MoviePage() {
                           src={getTmdbImageUrl(resolveActorProfilePath(person, person.name), 'w300')}
                           alt={person.name}
                           loading="lazy"
-                          className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${
-                            isActorBlackAndWhite(person.name) ? 'grayscale contrast-115' : ''
-                          }`}
+                          className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${isActorBlackAndWhite(person.name) ? 'grayscale contrast-115' : ''
+                            }`}
                         />
                       ) : (
                         <div
@@ -738,9 +813,8 @@ export default function MoviePage() {
             <section className="space-y-8">
               <div className="space-y-3">
                 <h3
-                  className={`font-cinzel text-lg font-bold flex items-center gap-2 ${
-                    isLight ? 'text-[#211D19]' : 'text-[#f2eadc]'
-                  }`}
+                  className={`font-cinzel text-lg font-bold flex items-center gap-2 ${isLight ? 'text-[#211D19]' : 'text-[#f2eadc]'
+                    }`}
                 >
                   <Film className="w-4 h-4 text-[#782E28]" />
                   <span>{t('movieScenesTitle')} ({backdrops.length})</span>
@@ -752,11 +826,10 @@ export default function MoviePage() {
                       href={getTmdbImageUrl(img.file_path, 'original')}
                       target="_blank"
                       rel="noreferrer"
-                      className={`group rounded-lg overflow-hidden border p-1.5 transition-all ${
-                        isLight
-                          ? 'bg-[#FAF6E8] border-[#B5B398] hover:border-[#782E28]'
-                          : 'bg-[#0b140b] border-[#213321] hover:border-[#782E28]'
-                      }`}
+                      className={`group rounded-lg overflow-hidden border p-1.5 transition-all ${isLight
+                        ? 'bg-[#FAF6E8] border-[#B5B398] hover:border-[#782E28]'
+                        : 'bg-[#0b140b] border-[#213321] hover:border-[#782E28]'
+                        }`}
                     >
                       <img
                         src={getTmdbImageUrl(img.file_path, 'w500')}
@@ -772,9 +845,8 @@ export default function MoviePage() {
               {posters.length > 0 && (
                 <div className="space-y-3">
                   <h3
-                    className={`font-cinzel text-lg font-bold flex items-center gap-2 ${
-                      isLight ? 'text-[#211D19]' : 'text-[#f2eadc]'
-                    }`}
+                    className={`font-cinzel text-lg font-bold flex items-center gap-2 ${isLight ? 'text-[#211D19]' : 'text-[#f2eadc]'
+                      }`}
                   >
                     <ImageIcon className="w-4 h-4 text-[#782E28]" />
                     <span>Official Posters ({posters.length})</span>
@@ -786,11 +858,10 @@ export default function MoviePage() {
                         href={getTmdbImageUrl(img.file_path, 'original')}
                         target="_blank"
                         rel="noreferrer"
-                        className={`group rounded-lg overflow-hidden border p-1.5 transition-all ${
-                          isLight
-                            ? 'bg-[#FAF6E8] border-[#B5B398] hover:border-[#782E28]'
-                            : 'bg-[#0b140b] border-[#213321] hover:border-[#782E28]'
-                        }`}
+                        className={`group rounded-lg overflow-hidden border p-1.5 transition-all ${isLight
+                          ? 'bg-[#FAF6E8] border-[#B5B398] hover:border-[#782E28]'
+                          : 'bg-[#0b140b] border-[#213321] hover:border-[#782E28]'
+                          }`}
                       >
                         <img
                           src={getTmdbImageUrl(img.file_path, 'w500')}

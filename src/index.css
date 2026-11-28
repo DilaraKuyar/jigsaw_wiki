@@ -14,7 +14,10 @@
     color: #211D19;
   }
 
-  h1, h2, h3, .font-cinzel {
+  h1,
+  h2,
+  h3,
+  .font-cinzel {
     font-family: 'Cinzel', serif;
   }
 
@@ -37,101 +40,153 @@
      (0.27s ilk darbe, 0.57s en yüksek 8218 pik darbesi, 0.75s ikinci darbe, 1.10s, 1.37s, 1.50s son darbe)
    - 1.70s - 4.96s (34.5% - 100%): Sesteki sakinleşmeyle birlikte sabit yanan banyo ışığı */
 @keyframes sawBathroomFlicker {
-  0%, 5% {
+
+  0%,
+  5% {
     filter: brightness(1) contrast(1.03);
   }
+
   /* 0.275s (5.5%): İlk elektrik arkı başlangıcı -> Işık aniden kesilir */
-  5.5%, 6.8% {
+  5.5%,
+  6.8% {
     filter: brightness(0.14) contrast(1.3);
   }
+
   /* 0.375s (7.6%): Kısa parlama */
-  7.6%, 9.2% {
+  7.6%,
+  9.2% {
     filter: brightness(0.95) contrast(1.06);
   }
+
   /* 0.50s (10.1%): Tekrar kesilme */
-  10.1%, 11% {
+  10.1%,
+  11% {
     filter: brightness(0.22) contrast(1.25);
   }
+
   /* 0.575s (11.6%): Sesteki en güçlü elektrik patlaması (peak=8218) -> Tam karanlık + hemen ardından yüksek voltaj parlaması */
   11.6% {
     filter: brightness(0.08) contrast(1.4);
   }
-  12.4%, 13.8% {
+
+  12.4%,
+  13.8% {
     filter: brightness(1.18) contrast(1.08);
   }
+
   /* 0.750s (15.1%): İkinci yüksek pik (peak=5540) -> Kesilme */
-  15.1%, 16.5% {
+  15.1%,
+  16.5% {
     filter: brightness(0.15) contrast(1.28);
   }
+
   /* 0.875s - 1.05s (17.6% - 21%): Titreyerek yanma */
-  17.6%, 21% {
+  17.6%,
+  21% {
     filter: brightness(0.92) contrast(1.05);
   }
+
   /* 1.100s (22.2%): Üçüncü cızırtı darbesi */
-  22.2%, 23.8% {
+  22.2%,
+  23.8% {
     filter: brightness(0.2) contrast(1.25);
   }
-  24.8%, 26.5% {
+
+  24.8%,
+  26.5% {
     filter: brightness(1.05) contrast(1.04);
   }
+
   /* 1.375s (27.7%): Dördüncü elektrik darbesi */
-  27.7%, 29% {
+  27.7%,
+  29% {
     filter: brightness(0.12) contrast(1.32);
   }
+
   /* 1.500s (30.2%): Son kıvılcım darbesi */
   30.2% {
     filter: brightness(1.12) contrast(1.06);
   }
-  31.2%, 32.5% {
+
+  31.2%,
+  32.5% {
     filter: brightness(0.28) contrast(1.2);
   }
+
   /* 1.65s - 4.96s (34% - 100%): Cızırtı biter, ışık sabitlenir */
-  34%, 100% {
+  34%,
+  100% {
     filter: brightness(1) contrast(1.03);
   }
 }
 
 @keyframes sawLampGlowFlicker {
-  0%, 5% {
+
+  0%,
+  5% {
     opacity: 0.78;
   }
-  5.5%, 6.8% {
+
+  5.5%,
+  6.8% {
     opacity: 0.03;
   }
-  7.6%, 9.2% {
+
+  7.6%,
+  9.2% {
     opacity: 0.72;
   }
-  10.1%, 11% {
+
+  10.1%,
+  11% {
     opacity: 0.08;
   }
+
   11.6% {
     opacity: 0;
   }
-  12.4%, 13.8% {
+
+  12.4%,
+  13.8% {
     opacity: 0.95;
   }
-  15.1%, 16.5% {
+
+  15.1%,
+  16.5% {
     opacity: 0.04;
   }
-  17.6%, 21% {
+
+  17.6%,
+  21% {
     opacity: 0.68;
   }
-  22.2%, 23.8% {
+
+  22.2%,
+  23.8% {
     opacity: 0.06;
   }
-  24.8%, 26.5% {
+
+  24.8%,
+  26.5% {
     opacity: 0.82;
   }
-  27.7%, 29% {
+
+  27.7%,
+  29% {
     opacity: 0.02;
   }
+
   30.2% {
     opacity: 0.9;
   }
-  31.2%, 32.5% {
+
+  31.2%,
+  32.5% {
     opacity: 0.12;
   }
-  34%, 100% {
+
+  34%,
+  100% {
     opacity: 0.78;
   }
 }
@@ -151,115 +206,161 @@
     hızlı çift-üçlü göz kırpması, tüp içi parlama ve paslanmaz çelik masa yansıması)
    ===================================================================== */
 @keyframes saw4FluorescentScene {
-  0%, 18% {
+
+  0%,
+  18% {
     filter: brightness(1) contrast(1.04) saturate(1);
   }
+
   /* 1. Floresan balast teklemesi (hızlı mikro göz kırpma) */
   18.4% {
     filter: brightness(0.45) contrast(1.18) saturate(0.85);
   }
+
   18.9% {
     filter: brightness(1.08) contrast(1.06) saturate(1.05);
   }
-  19.3%, 20.1% {
+
+  19.3%,
+  20.1% {
     filter: brightness(0.18) contrast(1.32) saturate(0.7);
   }
-  20.6%, 46% {
+
+  20.6%,
+  46% {
     filter: brightness(1) contrast(1.04) saturate(1);
   }
+
   /* 2. Uzun morg floresanı sönüp-ateşleme sekansı (soğuk gaz deşarjı) */
-  46.4%, 48.2% {
+  46.4%,
+  48.2% {
     filter: brightness(0.12) contrast(1.38) saturate(0.65);
   }
+
   48.6% {
     filter: brightness(0.75) contrast(1.12);
   }
-  49.1%, 50.4% {
+
+  49.1%,
+  50.4% {
     filter: brightness(0.09) contrast(1.42) saturate(0.6);
   }
+
   /* Floresan tüp yeniden ateşlenirken anlık soğuk aşırı parlama (over-strike) */
-  50.9%, 51.6% {
+  50.9%,
+  51.6% {
     filter: brightness(1.22) contrast(1.08) saturate(1.08);
   }
+
   52.1% {
     filter: brightness(0.55) contrast(1.15);
   }
-  52.7%, 78% {
+
+  52.7%,
+  78% {
     filter: brightness(1) contrast(1.04) saturate(1);
   }
+
   /* 3. Kısa tekli tüp titremesi */
   78.5% {
     filter: brightness(0.32) contrast(1.22);
   }
+
   79.1% {
     filter: brightness(1.14) contrast(1.06);
   }
+
   79.6% {
     filter: brightness(0.48) contrast(1.15);
   }
-  80.2%, 100% {
+
+  80.2%,
+  100% {
     filter: brightness(1) contrast(1.04) saturate(1);
   }
 }
 
 @keyframes saw4FluorescentTubeCore {
-  0%, 18% {
+
+  0%,
+  18% {
     opacity: 0.88;
     transform: scaleY(1);
   }
+
   18.4% {
     opacity: 0.12;
     transform: scaleY(0.7);
   }
+
   18.9% {
     opacity: 1;
     transform: scaleY(1.08);
   }
-  19.3%, 20.1% {
+
+  19.3%,
+  20.1% {
     opacity: 0.03;
     transform: scaleY(0.5);
   }
-  20.6%, 46% {
+
+  20.6%,
+  46% {
     opacity: 0.88;
     transform: scaleY(1);
   }
-  46.4%, 48.2% {
+
+  46.4%,
+  48.2% {
     opacity: 0.02;
     transform: scaleY(0.45);
   }
+
   48.6% {
     opacity: 0.55;
     transform: scaleY(0.9);
   }
-  49.1%, 50.4% {
+
+  49.1%,
+  50.4% {
     opacity: 0;
     transform: scaleY(0.4);
   }
-  50.9%, 51.6% {
+
+  50.9%,
+  51.6% {
     opacity: 1;
     transform: scaleY(1.18);
   }
+
   52.1% {
     opacity: 0.3;
     transform: scaleY(0.8);
   }
-  52.7%, 78% {
+
+  52.7%,
+  78% {
     opacity: 0.88;
     transform: scaleY(1);
   }
+
   78.5% {
     opacity: 0.08;
     transform: scaleY(0.6);
   }
+
   79.1% {
     opacity: 0.98;
     transform: scaleY(1.1);
   }
+
   79.6% {
     opacity: 0.25;
     transform: scaleY(0.75);
   }
-  80.2%, 100% {
+
+  80.2%,
+  100% {
     opacity: 0.88;
     transform: scaleY(1);
   }
@@ -280,107 +381,147 @@
     sıcak ışık konisi parlaması)
    ===================================================================== */
 @keyframes saw6CarouselScene {
-  0%, 22% {
+
+  0%,
+  22% {
     filter: brightness(1) contrast(1.04) saturate(1.02);
   }
+
   /* 1. Ağır endüstriyel voltaj düşüşü (akkor filaman yavaşça kızarıp kararır ve geri gelir) */
   23.5% {
     filter: brightness(0.42) contrast(1.18) saturate(0.88);
   }
+
   25% {
     filter: brightness(0.24) contrast(1.26) saturate(0.82);
   }
+
   26.5% {
     filter: brightness(0.88) contrast(1.08) saturate(1.04);
   }
+
   27.4% {
     filter: brightness(0.35) contrast(1.2) saturate(0.85);
   }
-  29%, 56% {
+
+  29%,
+  56% {
     filter: brightness(1.03) contrast(1.04) saturate(1.03);
   }
+
   /* 2. Kısa çift voltaj dalgalanması ve sıcak aşırı parlama (surge) */
   57.2% {
     filter: brightness(0.18) contrast(1.3) saturate(0.78);
   }
+
   58.1% {
     filter: brightness(1.18) contrast(1.07) saturate(1.1);
   }
-  59.2%, 60.4% {
+
+  59.2%,
+  60.4% {
     filter: brightness(0.14) contrast(1.34) saturate(0.75);
   }
-  61.5%, 63% {
+
+  61.5%,
+  63% {
     filter: brightness(1.14) contrast(1.06) saturate(1.08);
   }
-  64.5%, 86% {
+
+  64.5%,
+  86% {
     filter: brightness(1) contrast(1.04) saturate(1.02);
   }
+
   /* 3. Hafif filaman titremesi */
   87.2% {
     filter: brightness(0.58) contrast(1.14) saturate(0.92);
   }
+
   88.4% {
     filter: brightness(1.08) contrast(1.05) saturate(1.05);
   }
-  90%, 100% {
+
+  90%,
+  100% {
     filter: brightness(1) contrast(1.04) saturate(1.02);
   }
 }
 
 @keyframes saw6PendantLampGlow {
-  0%, 22% {
+
+  0%,
+  22% {
     opacity: 0.85;
     transform: scale(1);
   }
+
   23.5% {
     opacity: 0.22;
     transform: scale(0.92);
   }
+
   25% {
     opacity: 0.08;
     transform: scale(0.86);
   }
+
   26.5% {
     opacity: 0.76;
     transform: scale(0.98);
   }
+
   27.4% {
     opacity: 0.16;
     transform: scale(0.9);
   }
-  29%, 56% {
+
+  29%,
+  56% {
     opacity: 0.88;
     transform: scale(1);
   }
+
   57.2% {
     opacity: 0.05;
     transform: scale(0.84);
   }
+
   58.1% {
     opacity: 1;
     transform: scale(1.06);
   }
-  59.2%, 60.4% {
+
+  59.2%,
+  60.4% {
     opacity: 0.02;
     transform: scale(0.82);
   }
-  61.5%, 63% {
+
+  61.5%,
+  63% {
     opacity: 0.96;
     transform: scale(1.04);
   }
-  64.5%, 86% {
+
+  64.5%,
+  86% {
     opacity: 0.85;
     transform: scale(1);
   }
+
   87.2% {
     opacity: 0.35;
     transform: scale(0.94);
   }
+
   88.4% {
     opacity: 0.94;
     transform: scale(1.02);
   }
-  90%, 100% {
+
+  90%,
+  100% {
     opacity: 0.85;
     transform: scale(1);
   }
@@ -401,78 +542,108 @@
     arada gerilimli projektör teklemesi)
    ===================================================================== */
 @keyframes saw3ArchScene {
-  0%, 26% {
+
+  0%,
+  26% {
     filter: brightness(1) contrast(1.05) saturate(1.04);
   }
+
   /* 1. Kemer arkasındaki yeşil projektörün gerilimli kısılıp parlaması */
   28% {
     filter: brightness(0.45) contrast(1.22) saturate(0.9);
   }
+
   29.2% {
     filter: brightness(1.16) contrast(1.08) saturate(1.12);
   }
-  30.5%, 32% {
+
+  30.5%,
+  32% {
     filter: brightness(0.22) contrast(1.32) saturate(0.82);
   }
-  33.5%, 62% {
+
+  33.5%,
+  62% {
     filter: brightness(1.04) contrast(1.05) saturate(1.06);
   }
+
   /* 2. Derin zehirli yeşil nefes daralması ve anlık yüksek kontrastlı parlama */
   64.5% {
     filter: brightness(0.32) contrast(1.26) saturate(0.88);
   }
+
   66% {
     filter: brightness(0.16) contrast(1.36) saturate(0.78);
   }
-  67.2%, 68.8% {
+
+  67.2%,
+  68.8% {
     filter: brightness(1.22) contrast(1.1) saturate(1.15);
   }
+
   70.2% {
     filter: brightness(0.55) contrast(1.18) saturate(0.95);
   }
-  72%, 100% {
+
+  72%,
+  100% {
     filter: brightness(1) contrast(1.05) saturate(1.04);
   }
 }
 
 @keyframes saw3EmeraldBacklight {
-  0%, 26% {
+
+  0%,
+  26% {
     opacity: 0.78;
     filter: brightness(1);
   }
+
   28% {
     opacity: 0.08;
     filter: brightness(0.6);
   }
+
   29.2% {
     opacity: 1;
     filter: brightness(1.35);
   }
-  30.5%, 32% {
+
+  30.5%,
+  32% {
     opacity: 0.02;
     filter: brightness(0.4);
   }
-  33.5%, 62% {
+
+  33.5%,
+  62% {
     opacity: 0.85;
     filter: brightness(1.08);
   }
+
   64.5% {
     opacity: 0.1;
     filter: brightness(0.5);
   }
+
   66% {
     opacity: 0;
     filter: brightness(0.3);
   }
-  67.2%, 68.8% {
+
+  67.2%,
+  68.8% {
     opacity: 1;
     filter: brightness(1.45);
   }
+
   70.2% {
     opacity: 0.25;
     filter: brightness(0.75);
   }
-  72%, 100% {
+
+  72%,
+  100% {
     opacity: 0.78;
     filter: brightness(1);
   }
@@ -496,15 +667,19 @@
     transform: scale(2.15) rotate(-2.5deg) translate(-3px, 2px);
     filter: brightness(2.6) contrast(1.8);
   }
+
   12% {
     transform: scale(1.42) rotate(1.5deg) translate(2px, -2px);
     filter: brightness(1.6) contrast(1.5);
   }
+
   24% {
     transform: scale(1.58) rotate(-1deg) translate(-1px, 1px);
     filter: brightness(1.35) contrast(1.3);
   }
-  36%, 100% {
+
+  36%,
+  100% {
     transform: scale(1.48) rotate(-0.8deg) translate(0, 0);
     filter: brightness(1.15) contrast(1.15);
   }
@@ -515,21 +690,106 @@
     transform: translate(-5px, 3px) scale(1.008);
     filter: contrast(1.35) brightness(1.25);
   }
+
   18% {
     transform: translate(4px, -3px) scale(0.996);
     filter: contrast(1.5) brightness(0.85);
   }
+
   36% {
     transform: translate(-3px, -2px) scale(1.003);
     filter: contrast(1.2) brightness(1.1);
   }
+
   54% {
     transform: translate(2px, 1px) scale(1);
   }
-  70%, 100% {
+
+  70%,
+  100% {
     transform: translate(0, 0) scale(1);
     filter: contrast(1) brightness(1);
   }
+}
+
+/* =====================================================================
+   JIGSAW (2017) — CLEAN ALTERNATING FLUORESCENT TUBES (LEFT <-> RIGHT)
+   (Titremesiz, sabit sırayla bir sol bir sağ floresan yanar)
+   ===================================================================== */
+@keyframes jigsawRightTubeSwitch {
+
+  0%,
+  12% {
+    opacity: 0;
+  }
+
+  18%,
+  30% {
+    opacity: 1;
+  }
+
+  38%,
+  50% {
+    opacity: 0;
+  }
+
+  58%,
+  70% {
+    opacity: 1;
+  }
+
+  78%,
+  90% {
+    opacity: 0;
+
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-jigsaw-right-tube {
+  animation: jigsawRightTubeSwitch 3.2s ease-in-out infinite;
+}
+
+/* SAW II Tüplü TV İlk Açılış Parlaması */
+@keyframes crtTurnOn {
+  0% {
+    transform: scaleY(0.04) scaleX(0.65);
+    filter: brightness(3.2) contrast(2);
+  }
+
+  35% {
+    transform: scaleY(0.08) scaleX(1);
+    filter: brightness(2.5) contrast(1.8);
+  }
+
+  100% {
+    transform: scaleY(1) scaleX(1);
+    filter: brightness(1.15) contrast(1.35);
+  }
+}
+
+.animate-crt-turn-on {
+  animation: crtTurnOn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Jill'in kutusundan zarfların çıkışı: ~200ms'de 10px yukarı kayarak belirme */
+@keyframes envelopeRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-envelope-rise {
+  animation: envelopeRise 200ms ease-out both;
 }
 
 .animate-horror-slam {
@@ -545,16 +805,20 @@
   width: 8px;
   height: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: #030804;
 }
+
 .light ::-webkit-scrollbar-track {
   background: #F3EFDC;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #1f2b1e;
   border-radius: 2px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #782E28;
 }

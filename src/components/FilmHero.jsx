@@ -11,7 +11,7 @@ import { getTmdbImageUrl } from '../services/tmdb';
  *  - hero:   data/filmHeroes.js içindeki film kaydı
  *  - movieData: TMDB film detayı (vizyon yılı / süre için; yoksa hero'daki değerler)
  */
-export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) {
+export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, isLight = false }) {
   // TMDB API yanıtından canlı yıl, süre ve sahne görseli eşleşmesini al; API yüklenirken hero yapılandırmasını yedek olarak kullan
   const year = movieData?.release_date?.slice(0, 4) || hero.year;
   const runtime = movieData?.runtime || hero.runtime;
@@ -21,51 +21,121 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) 
   const matchedApiBackdrop = apiBackdrops.find((b) => b.file_path === hero.backdropPath);
   const resolvedBackdropPath =
     matchedApiBackdrop?.file_path || hero.backdropPath || movieData?.backdrop_path;
-  const imgSrc = hero.localImage || getTmdbImageUrl(resolvedBackdropPath, 'original');
-  const isWarmRust = Boolean(hero.pendantLamp);
+  const useLightHero = isLight && Boolean(hero.lightLocalImage);
+  const imgSrc = useLightHero
+    ? hero.lightLocalImage
+    : hero.localImage || getTmdbImageUrl(resolvedBackdropPath, 'original');
+  const altImgSrc = hero.dualFluorescent
+    ? useLightHero
+      ? hero.lightLocalImageAlt
+      : hero.localImageAlt
+    : null;
+  const isWarmRust = Boolean(hero.pendantLamp) && !useLightHero;
 
   return (
     <section
-      className={`relative w-full overflow-hidden border-b ${
-        isWarmRust ? 'bg-[#1a0500] border-[#4d1404]' : 'bg-[#020502] border-[#162716]'
+      className={`relative w-full overflow-hidden ${
+        useLightHero
+          ? 'bg-transparent'
+          : isWarmRust
+            ? 'bg-[#1a0500] border-b border-[#4d1404]'
+            : 'bg-[#020502] border-b border-[#162716]'
       }`}
     >
-      {/* Navbar ile görsel arasında yumuşak geçiş */}
-      <div
-        aria-hidden="true"
-        className="absolute top-0 inset-x-0 h-20 z-20 pointer-events-none"
-        style={{
-          background: isWarmRust
-            ? 'linear-gradient(to bottom, #160400 0%, rgba(55, 13, 1, 0.45) 55%, transparent 100%)'
-            : 'linear-gradient(to bottom, #020502 0%, rgba(2, 5, 2, 0.45) 55%, transparent 100%)',
-        }}
-      />
+      {/* Navbar ile görsel arasında yumuşak geçiş (yalnızca koyu modda) */}
+      {!useLightHero && (
+        <div
+          aria-hidden="true"
+          className="absolute top-0 inset-x-0 h-20 z-20 pointer-events-none"
+          style={{
+            background: isWarmRust
+              ? 'linear-gradient(to bottom, #160400 0%, rgba(55, 13, 1, 0.45) 55%, transparent 100%)'
+              : 'linear-gradient(to bottom, #020502 0%, rgba(2, 5, 2, 0.45) 55%, transparent 100%)',
+          }}
+        />
+      )}
 
       <div className="relative w-full min-h-[540px] sm:min-h-[640px] lg:min-h-[740px] flex items-center">
         <div
           className={`absolute inset-0 z-0 overflow-hidden ${
-            isWarmRust ? 'bg-[#1a0500]' : 'bg-[#020502]'
+            useLightHero ? 'bg-transparent' : isWarmRust ? 'bg-[#1a0500]' : 'bg-[#020502]'
           }`}
+          style={
+            useLightHero
+              ? {
+                  WebkitMaskImage:
+                    'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.8) 76%, rgba(0,0,0,0.35) 90%, transparent 100%)',
+                  maskImage:
+                    'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.8) 76%, rgba(0,0,0,0.35) 90%, transparent 100%)',
+                }
+              : undefined
+          }
         >
-          <img
-            src={imgSrc}
-            alt={`${title} — ${hero.alt}`}
-            className={
-              hero.fullBleed
-                ? `w-full h-full object-cover object-[70%_center] sm:object-center select-none ${
-                    hero.fluorescent
-                      ? 'animate-saw4-fluorescent'
-                      : hero.pendantLamp
-                        ? 'animate-saw6-pendant'
-                        : ''
-                  }`
-                : 'absolute inset-y-0 right-0 h-full w-full sm:w-[68%] object-cover select-none'
-            }
-            style={hero.fullBleed ? undefined : { objectPosition: hero.focus }}
-          />
+          {hero.dualFluorescent && altImgSrc ? (
+            <div className="relative w-full h-full">
+              <img
+                src={imgSrc}
+                alt={`${title} — ${hero.alt}`}
+                className="absolute inset-0 w-full h-full object-cover object-[70%_center] sm:object-center select-none"
+              />
+              <img
+                src={altImgSrc}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover object-[70%_center] sm:object-center select-none animate-jigsaw-right-tube"
+              />
+            </div>
+          ) : (
+            <img
+              src={imgSrc}
+              alt={`${title} — ${hero.alt}`}
+              className={
+                hero.fullBleed
+                  ? `w-full h-full object-cover object-[70%_center] sm:object-center select-none ${
+                      useLightHero
+                        ? ''
+                        : hero.fluorescent
+                          ? 'animate-saw4-fluorescent'
+                          : hero.pendantLamp || hero.spiralLamp
+                            ? 'animate-saw6-pendant'
+                            : hero.emeraldArch
+                              ? 'animate-saw3-arch'
+                              : ''
+                    }`
+                  : 'absolute inset-y-0 right-0 h-full w-full sm:w-[68%] object-cover select-none'
+              }
+              style={hero.fullBleed ? undefined : { objectPosition: hero.focus }}
+            />
+          )}
 
-          {/* SAW IV Morg Tavanındaki Yatay Floresan Tüpü & Otopsi Masası Soğuk Yansıma Katmanı */}
-          {hero.fluorescent && (
+          {/* SAW III Soğuk Hava Deposu / Buzlu Borular — Sağ Üst Kafesli Lamba Açıl-Kapan (Yalnızca Koyu Modda) */}
+          {hero.emeraldArch && !useLightHero && (
+            <>
+              {/* 1) Sağ üstteki kafesli lamba ampul çekirdeği (x: ~93.3%, y: ~14.5%) */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none animate-saw3-backlight mix-blend-screen"
+                style={{
+                  background: `
+                    radial-gradient(5.5% 9% at 93.3% 14.5%, rgba(235, 248, 255, 0.95) 0%, rgba(175, 218, 240, 0.55) 45%, rgba(110, 165, 195, 0.18) 78%, transparent 100%),
+                    radial-gradient(22% 32% at 91% 18%, rgba(155, 205, 230, 0.34) 0%, rgba(95, 145, 175, 0.12) 55%, transparent 85%)
+                  `,
+                }}
+              />
+              {/* 2) Lambadan buzlu paslı borulara ve sarkıtlara vuran soğuk buz-mavisi yansıma */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none animate-saw3-backlight mix-blend-screen"
+                style={{
+                  background:
+                    'radial-gradient(28% 42% at 83% 38%, rgba(140, 190, 215, 0.16) 0%, rgba(75, 120, 145, 0.05) 58%, transparent 85%)',
+                }}
+              />
+            </>
+          )}
+
+          {/* SAW IV Morg Tavanındaki Yatay Floresan Tüpü & Otopsi Masası Soğuk Yansıma Katmanı (Yalnızca Koyu Modda) */}
+          {hero.fluorescent && !useLightHero && (
             <>
               {/* 1) Tavanda asılı floresan tüpünün tam üzerindeki (x: ~73%, y: ~12.8%, hafif eğimli) soğuk beyaz/buz-mavisi doğrusal tüp çekirdeği */}
               <div
@@ -92,8 +162,8 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) 
             </>
           )}
 
-          {/* SAW VI Atlıkarınca (Shotgun Carousel) Üzerindeki Sıcak Kehribar/Bakır Sarkıt Lamba & Işık Konisi Katmanı */}
-          {hero.pendantLamp && (
+          {/* SAW VI Atlıkarınca (Shotgun Carousel) Üzerindeki Sıcak Kehribar/Bakır Sarkıt Lamba (Yalnızca Koyu Modda) */}
+          {hero.pendantLamp && !useLightHero && (
             <>
               {/* 1) Sarkıt lambanın içindeki sıcak akkor ampul çekirdeği (x: ~78.8%, y: ~13.8%) */}
               <div
@@ -120,6 +190,34 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) 
             </>
           )}
 
+          {/* SPIRAL Tünel Kafesli Lamba — Yüksek Kontrastlı Kehribar Işık Patlaması & Kızıl Spiral Vurgusu (Yalnızca Koyu Modda) */}
+          {hero.spiralLamp && !useLightHero && (
+            <>
+              {/* 1) Kafesli tünel ampulü yüksek parlaklık çekirdeği (x: ~74.2%, y: ~16.5%) */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none animate-saw6-cone-glow mix-blend-screen"
+                style={{
+                  background: `
+                    radial-gradient(6% 9% at 74.2% 16.5%, rgba(255, 246, 208, 0.98) 0%, rgba(255, 175, 70, 0.72) 42%, rgba(225, 105, 28, 0.28) 74%, transparent 100%),
+                    radial-gradient(24% 34% at 73% 22%, rgba(255, 160, 58, 0.44) 0%, rgba(195, 85, 22, 0.16) 55%, transparent 86%)
+                  `,
+                }}
+              />
+              {/* 2) Kırmızı spiral duvarı ve ıslak tünel tabanındaki parlama yansıması */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none animate-saw6-cone-glow mix-blend-screen"
+                style={{
+                  background: `
+                    radial-gradient(22% 32% at 66% 40%, rgba(255, 130, 55, 0.24) 0%, rgba(185, 45, 25, 0.1) 55%, transparent 85%),
+                    radial-gradient(14% 18% at 86% 84%, rgba(255, 195, 95, 0.34) 0%, rgba(210, 120, 35, 0.1) 55%, transparent 85%)
+                  `,
+                }}
+              />
+            </>
+          )}
+
           {/* Tüplü TV tarama çizgileri (yalnızca TV ekranı içeren karelerde) */}
           {hero.scanlines && (
             <div
@@ -132,8 +230,8 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) 
             />
           )}
 
-          {/* Sahnedeki ışık kaynağının titreyen halesi */}
-          {hero.glow && !hero.fluorescent && !hero.pendantLamp && (
+          {/* Sahnedeki ışık kaynağının titreyen halesi (Yalnızca Koyu Modda) */}
+          {hero.glow && !useLightHero && !hero.fluorescent && !hero.pendantLamp && !hero.emeraldArch && (
             <div
               aria-hidden="true"
               className="absolute inset-0 pointer-events-none animate-saw-lamp-glow mix-blend-screen"
@@ -146,25 +244,33 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) 
             <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-[#0c1a0c]/25 mix-blend-multiply" />
           )}
 
-          {/* Sol taraf siyaha geçiş + kenar kararması */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background: isWarmRust
-                ? 'linear-gradient(90deg, #160400 0%, rgba(40, 9, 1, 0.9) 28%, rgba(55, 13, 1, 0.28) 52%, transparent 74%)'
-                : hero.fullBleed
-                  ? 'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.88) 28%, rgba(4, 10, 5, 0.25) 52%, transparent 74%)'
-                  : 'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.94) 26%, rgba(4, 10, 5, 0.55) 40%, transparent 58%), radial-gradient(120% 90% at 65% 50%, transparent 55%, rgba(1, 3, 1, 0.75) 100%)',
-            }}
-          />
+          {/* Sol taraf yumuşak geçiş (yalnızca koyu modda; açık modda görsele beyaz boya basılmaz) */}
+          {!useLightHero && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: isWarmRust
+                  ? 'linear-gradient(90deg, #160400 0%, rgba(40, 9, 1, 0.9) 28%, rgba(55, 13, 1, 0.28) 52%, transparent 74%)'
+                  : hero.fullBleed
+                    ? 'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.88) 28%, rgba(4, 10, 5, 0.25) 52%, transparent 74%)'
+                    : 'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.94) 26%, rgba(4, 10, 5, 0.55) 40%, transparent 58%), radial-gradient(120% 90% at 65% 50%, transparent 55%, rgba(1, 3, 1, 0.75) 100%)',
+              }}
+            />
+          )}
         </div>
 
         {/* Metin bloğu */}
         <div className="relative z-30 max-w-[1440px] w-full mx-auto px-6 sm:px-12 lg:px-20 py-16">
           <div className="max-w-xl space-y-5">
             <div className="inline-block">
-              <h1 className="font-cinzel text-5xl sm:text-6xl lg:text-7xl font-black tracking-[0.06em] text-[#F3EFE6] leading-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
+              <h1
+                className={`font-cinzel text-5xl sm:text-6xl lg:text-7xl font-black tracking-[0.06em] leading-none ${
+                  useLightHero
+                    ? 'text-[#211D19] drop-shadow-[0_2px_10px_rgba(243,239,220,0.75)]'
+                    : 'text-[#F3EFE6] drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]'
+                }`}
+              >
                 {title}
               </h1>
               <div
@@ -173,11 +279,21 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) 
               />
             </div>
 
-            <div className="font-cinzel text-lg sm:text-xl text-[#dfd9cc] tracking-wide font-normal">
+            <div
+              className={`font-cinzel text-lg sm:text-xl tracking-wide font-normal ${
+                useLightHero ? 'text-[#423930] font-semibold' : 'text-[#dfd9cc]'
+              }`}
+            >
               {year} &middot; {runtime} {t('minShort')}
             </div>
 
-            <p className="font-serif text-base sm:text-xl text-[#e2ddd0]/95 leading-relaxed max-w-lg drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+            <p
+              className={`font-serif text-base sm:text-xl leading-relaxed max-w-lg ${
+                useLightHero
+                  ? 'text-[#26211d] drop-shadow-[0_1px_6px_rgba(243,239,220,0.85)]'
+                  : 'text-[#e2ddd0]/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
+              }`}
+            >
               {desc[0]}
               <br />
               {desc[1]}
@@ -187,7 +303,7 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) 
               <button
                 type="button"
                 onClick={onOpenCaseFile}
-                className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-lg bg-[#7A1C18] hover:bg-[#92221d] text-[#F5EFE6] font-serif text-base sm:text-lg font-medium tracking-wide shadow-[0_6px_25px_rgba(0,0,0,0.8)] transition-all duration-200 cursor-pointer"
+                className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-lg bg-[#7A1C18] hover:bg-[#92221d] text-[#F5EFE6] font-serif text-base sm:text-lg font-medium tracking-wide shadow-[0_6px_25px_rgba(0,0,0,0.45)] transition-all duration-200 cursor-pointer"
               >
                 <span>Open case file</span>
                 <ArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
@@ -197,16 +313,18 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile }) 
         </div>
       </div>
 
-      {/* Alt geçiş */}
-      <div
-        aria-hidden="true"
-        className="h-20 w-full pointer-events-none -mt-20 relative z-20"
-        style={{
-          background: isWarmRust
-            ? 'linear-gradient(to bottom, transparent 0%, rgba(55, 13, 1, 0.78) 55%, #370d01 100%)'
-            : 'linear-gradient(to bottom, transparent 0%, rgba(5, 11, 6, 0.75) 55%, #050b06 100%)',
-        }}
-      />
+      {/* Alt geçiş (yalnızca koyu modda; açık modda mask-image görseli doğrudan arka plana eritir) */}
+      {!useLightHero && (
+        <div
+          aria-hidden="true"
+          className="h-20 w-full pointer-events-none -mt-20 relative z-20"
+          style={{
+            background: isWarmRust
+              ? 'linear-gradient(to bottom, transparent 0%, rgba(55, 13, 1, 0.78) 55%, #370d01 100%)'
+              : 'linear-gradient(to bottom, transparent 0%, rgba(5, 11, 6, 0.75) 55%, #050b06 100%)',
+          }}
+        />
+      )}
     </section>
   );
 }

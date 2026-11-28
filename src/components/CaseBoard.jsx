@@ -153,7 +153,7 @@ function DarkNoirPerimeterProps() {
       <div className="absolute left-[2.2%] top-[1.5%] w-[11.5%] h-[22%] -rotate-[2deg] bg-[#cfc3ac] p-[0.45%] pb-[1.4%] shadow-[0_12px_28px_rgba(0,0,0,0.85)] opacity-85">
         <div className="w-full h-full bg-[#0d1012] overflow-hidden relative">
           <img
-            src="/saw3.png"
+            src="/backgrounds/dark/saw3.png"
             alt=""
             className="w-full h-full object-cover grayscale contrast-150 brightness-50"
           />
@@ -169,7 +169,7 @@ function DarkNoirPerimeterProps() {
       <div className="absolute left-[1.8%] top-[22%] w-[14.5%] h-[23%] -rotate-[8deg] bg-[#d6c9b0] p-[0.45%] shadow-[0_16px_32px_rgba(0,0,0,0.9)]">
         <div className="w-full h-full bg-[#0c1014] overflow-hidden relative">
           <img
-            src="/saw4.png"
+            src="/backgrounds/dark/saw4.png"
             alt=""
             className="w-full h-full object-cover contrast-125 brightness-60 saturate-50"
           />
@@ -192,7 +192,7 @@ function DarkNoirPerimeterProps() {
         <span className="absolute -top-[6%] left-[38%] w-[24%] h-[12%] bg-[#c8b688]/55 shadow-sm" />
         <div className="w-full h-full bg-[#121518] overflow-hidden">
           <img
-            src="/saw6.png"
+            src="/backgrounds/dark/saw6.png"
             alt=""
             className="w-full h-full object-cover grayscale-[40%] contrast-125 brightness-65"
           />
@@ -291,7 +291,7 @@ function DarkNoirPerimeterProps() {
       <div className="absolute right-[3.2%] top-[3.5%] w-[11.8%] h-[24.5%] rotate-[4deg] bg-[#dfd2b8] p-[0.45%] pb-[1.3%] shadow-[0_16px_34px_rgba(0,0,0,0.9)]">
         <div className="w-full h-full bg-[#141210] overflow-hidden">
           <img
-            src="/saw1.png"
+            src="/backgrounds/dark/saw1.png"
             alt=""
             className="w-full h-full object-cover grayscale-[25%] contrast-125 brightness-75"
           />
@@ -313,7 +313,7 @@ function DarkNoirPerimeterProps() {
       <div className="absolute right-[1.2%] top-[36.5%] w-[15.5%] h-[20.5%] rotate-[1.5deg] bg-[#d8cbb2] p-[0.45%] shadow-[0_16px_32px_rgba(0,0,0,0.9)]">
         <div className="w-full h-full bg-[#120e0a] overflow-hidden relative">
           <img
-            src="/saw6.png"
+            src="/backgrounds/dark/saw6.png"
             alt=""
             className="w-full h-full object-cover contrast-135 brightness-65"
           />
@@ -708,7 +708,7 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
                   <div className="relative h-full w-full bg-[#d8cab0] p-[4.5%] pb-[14%] shadow-[0_12px_26px_rgba(0,0,0,0.85)]">
                     <div className="h-full w-full overflow-hidden bg-[#141311]">
                       <img
-                        src="/saw1.png"
+                        src="/backgrounds/dark/saw1.png"
                         alt="The bathroom"
                         loading="lazy"
                         className="h-full w-full object-cover grayscale contrast-125 brightness-90 group-hover:grayscale-0 transition-all duration-500"
