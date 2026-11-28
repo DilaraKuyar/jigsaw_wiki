@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { SAW_MOVIES } from '../services/tmdb';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
-import { ArrowUp, Film, Users, Image as ImageIcon, Home } from 'lucide-react';
+import { ArrowUp, Film, Users, Image as ImageIcon, Home, MapPin } from 'lucide-react';
 
 /**
  * SAW Universe Wiki — Kapsamlı Footer Bileşeni
@@ -150,6 +150,12 @@ export default function Footer() {
                 >
                   <ImageIcon className="w-3.5 h-3.5 text-[#782E28]" />
                   <span>♦ Visual & Scene Gallery</span>
+                </Link>
+              </li>
+              <li>
+                <Link to="/locations" onClick={scrollToTop} className="inline-flex items-center gap-2 hover:text-[#782E28] transition-colors">
+                  <MapPin className="w-3.5 h-3.5 text-[#782E28]" aria-hidden="true" />
+                  <span>Locations</span>
                 </Link>
               </li>
             </ul>

@@ -79,6 +79,7 @@ export default function Navbar() {
   const isHome = location.pathname === '/';
   const isCharacters = location.pathname.startsWith('/characters');
   const isGallery = location.pathname.startsWith('/gallery');
+  const isLocations = location.pathname.startsWith('/locations');
 
   return (
     <header
@@ -222,6 +223,21 @@ export default function Navbar() {
               }`}
             >
               Gallery
+            </Link>
+            <Link
+              to="/locations"
+              aria-current={isLocations ? 'page' : undefined}
+              className={`font-cinzel text-sm sm:text-base font-bold tracking-wider py-1 transition-colors border-b-2 ${
+                isLocations
+                  ? isLight
+                    ? 'text-[#782A25] border-[#782A25]'
+                    : 'text-[#FAF6E8] border-[#782A25]'
+                  : isLight
+                    ? 'text-[#211D19] border-transparent hover:text-[#782A25]'
+                    : 'text-[#DDC9AE] border-transparent hover:text-[#FAF6E8]'
+              }`}
+            >
+              Locations
             </Link>
           </div>
 

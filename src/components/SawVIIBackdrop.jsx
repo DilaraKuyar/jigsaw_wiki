@@ -1,0 +1,111 @@
+import React, { useEffect, useState } from 'react';
+
+const segmentsByDigit = [
+  'abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg',
+  'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg',
+];
+
+const segmentShapes = {
+  a: 'polygon(22% 0, 78% 0, 90% 7%, 76% 14%, 24% 14%, 10% 7%)',
+  b: 'polygon(91% 9%, 100% 15%, 100% 40%, 91% 47%, 78% 40%, 78% 16%)',
+  c: 'polygon(91% 53%, 100% 60%, 100% 85%, 91% 91%, 78% 84%, 78% 60%)',
+  d: 'polygon(24% 86%, 76% 86%, 90% 93%, 78% 100%, 22% 100%, 10% 93%)',
+  e: 'polygon(9% 53%, 22% 60%, 22% 84%, 9% 91%, 0 85%, 0 60%)',
+  f: 'polygon(9% 9%, 22% 16%, 22% 40%, 9% 47%, 0 40%, 0 15%)',
+  g: 'polygon(24% 43%, 76% 43%, 90% 50%, 76% 57%, 24% 57%, 10% 50%)',
+};
+
+const displayGlow = 'drop-shadow(0 0 0.035em #ff3929) drop-shadow(0 0 0.10em #ff180d)';
+const durationSeconds = 60;
+
+function playCountdownBeep(audio) {
+  if (audio?.state !== 'running') return;
+
+  const start = audio.currentTime;
+  const tone = audio.createOscillator();
+  const volume = audio.createGain();
+  tone.type = 'triangle';
+  tone.frequency.value = 880;
+  volume.gain.setValueAtTime(0.001, start);
+  volume.gain.linearRampToValueAtTime(0.075, start + 0.008);
+  volume.gain.exponentialRampToValueAtTime(0.001, start + 0.085);
+  tone.connect(volume);
+  volume.connect(audio.destination);
+  tone.start(start);
+  tone.stop(start + 0.09);
+}
+
+export default function SawVIIBackdrop({ src, alt }) {
+  const [seconds, setSeconds] = useState(durationSeconds);
+
+  useEffect(() => {
+    let audio;
+    let previous = durationSeconds;
+    const unlockSound = () => {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      audio ??= new AudioContext();
+      if (audio.state !== 'running') audio.resume().catch(() => {});
+    };
+
+    window.addEventListener('click', unlockSound);
+    window.addEventListener('keydown', unlockSound);
+    if (navigator.userActivation?.isActive) unlockSound();
+
+    const endsAt = performance.now() + durationSeconds * 1000;
+    const interval = window.setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((endsAt - performance.now()) / 1000));
+      if (remaining !== previous) {
+        previous = remaining;
+        setSeconds(remaining);
+        playCountdownBeep(audio);
+      }
+      if (remaining === 0) window.clearInterval(interval);
+    }, 100);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('click', unlockSound);
+      window.removeEventListener('keydown', unlockSound);
+      audio?.close().catch(() => {});
+    };
+  }, []);
+
+  const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const remainder = String(seconds % 60).padStart(2, '0');
+  const time = `${minutes}:${remainder}`;
+
+  return (
+    <div className="absolute inset-0 [container-type:size]">
+      <div className="absolute top-0 left-1/2 w-[max(100%,900px)] -translate-x-[69.1%] [container-type:inline-size] lg:top-1/2 lg:w-[max(100%,240.3cqh)] lg:-translate-x-1/2 lg:-translate-y-1/2">
+        <img src={src} alt={alt} width="1944" height="809" className="block h-auto w-full select-none" />
+        {seconds < durationSeconds && (
+          <div key={seconds} aria-hidden="true" className="saw-vii-frame-off pointer-events-none absolute inset-0">
+            <img src={src} alt="" width="1944" height="809" className="block h-auto w-full grayscale brightness-[0.27]" />
+          </div>
+        )}
+        <span
+          role="timer"
+          aria-label={`${time} remaining`}
+          className="pointer-events-none absolute left-[69.1%] top-[28.4%] -translate-x-1/2 -translate-y-1/2 text-[4.6cqw]"
+        >
+          <span aria-hidden="true" className="flex items-center gap-[0.12em] [transform:skewX(-7deg)]" style={{ filter: displayGlow }}>
+            {[...time].map((character, index) =>
+              character === ':' ? (
+                <span key={index} className="flex h-[0.44em] w-[0.12em] flex-col justify-between">
+                  <span className="aspect-square bg-[#ff634f]" />
+                  <span className="aspect-square bg-[#ff634f]" />
+                </span>
+              ) : (
+                <span key={index} className="relative h-[1em] w-[0.68em]">
+                  {[...segmentsByDigit[character]].map((segment) => (
+                    <span key={segment} className="absolute inset-0 bg-[#ff634f]" style={{ clipPath: segmentShapes[segment] }} />
+                  ))}
+                </span>
+              )
+            )}
+          </span>
+        </span>
+      </div>
+    </div>
+  );
+}

@@ -120,6 +120,7 @@ export const SAW_MOVIES = [
 ];
 
 export const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
+const movieListCache = new Map();
 
 export function getTmdbImageUrl(path, size = 'original') {
   if (!path) return null;
@@ -187,6 +188,10 @@ export async function fetchMovieFullData(tmdbId, language = 'en-US') {
  * Fetches summary data for all 10 Saw movies in parallel from TMDB API
  */
 export async function fetchAllSawMovies(language = 'en-US') {
+  if (movieListCache.has(language)) {
+    return movieListCache.get(language);
+  }
+
   const results = await Promise.all(
     SAW_MOVIES.map(async (movieConfig) => {
       try {
@@ -220,6 +225,7 @@ export async function fetchAllSawMovies(language = 'en-US') {
       }
     })
   );
+  movieListCache.set(language, results);
   return results;
 }
 

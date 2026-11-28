@@ -2,6 +2,17 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @layer base {
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -34,7 +45,7 @@
   }
 }
 
-/* SAW I Banyo Elektrik Gidip Gelme Animasyonu — saw1_light_flickering.mov (4.96s) Ses Dalga Formuna Birebir Senkron:
+/* SAW I Banyo Elektrik Gidip Gelme Animasyonu — saw1_light_flickering.mp3 (4.96s) Ses Dalga Formuna Birebir Senkron:
    - 0.00s - 0.25s (0% - 5%): Sabit ışık
    - 0.27s - 1.65s (5.5% - 33.5%): Sesteki elektrik cızırtısı/ark darbeleriyle birebir eşleşen yan-kapan-yan-kapan-yan
      (0.27s ilk darbe, 0.57s en yüksek 8218 pik darbesi, 0.75s ikinci darbe, 1.10s, 1.37s, 1.50s son darbe)
@@ -821,4 +832,99 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #782E28;
+}
+@layer components {
+  .movie-page {
+    --movie-details-start: #050b06;
+    --movie-details-middle: #081209;
+    --movie-details-end: #030804;
+  }
+
+  .movie-page-rust {
+    --movie-details-start: #370d01;
+    --movie-details-middle: #2b0901;
+    --movie-details-end: #1a0500;
+  }
+
+  .movie-page:not(.movie-page-light) > .movie-details {
+    background: linear-gradient(to bottom, var(--movie-details-start), var(--movie-details-middle), var(--movie-details-end));
+  }
+
+  .movie-page:not(.movie-page-light) > :is(section, .saw-i-hero)::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: clamp(5rem, 14vw, 11rem);
+    z-index: 24;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--movie-details-start) 42%, transparent) 48%, var(--movie-details-start));
+  }
+
+  .movie-hero-copy {
+    @apply mx-auto w-full max-w-[1440px] px-6 pt-[305px] pb-16 sm:px-12 md:pt-20 lg:px-20 lg:pt-36;
+  }
+
+  .bathroom-camera-descending [data-bathroom-camera-image] {
+    transform: translateY(-5%) scale(1.14);
+    transform-origin: 50% 78%;
+    transition: transform 400ms cubic-bezier(.3, .05, .72, 1);
+  }
+
+  .bathroom-camera-descending .bathroom-camera-copy {
+    opacity: 0;
+    transition: opacity 260ms ease-out;
+  }
+
+  .tape-waveform {
+    opacity: 0.55;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tape-notes {
+      animation: tape-notes-in 280ms ease-out both;
+    }
+  }
+
+  @keyframes tape-notes-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tape-waveform-playing {
+    opacity: 0.9;
+  }
+
+  .tape-waveform-playing span {
+    animation: tape-waveform-pulse 520ms ease-in-out infinite alternate;
+  }
+
+  @keyframes tape-waveform-pulse {
+    from { transform: scaleY(.45); }
+    to { transform: scaleY(1); }
+  }
+
+  .movie-hero-copy-below {
+    @apply py-6;
+  }
+
+  .movie-hero-title {
+    @apply text-4xl leading-none font-black tracking-[0.06em] md:text-5xl lg:text-7xl;
+  }
+}
+
+/* Mask the illuminated frame while leaving the glass and timer visible. */
+.saw-vii-frame-off {
+  clip-path: polygon(evenodd, 44.9% 9.7%, 92.5% 9.7%, 92.5% 68.2%, 44.9% 68.2%, 44.9% 9.7%, 47.4% 14.2%, 47.4% 64.2%, 90.5% 64.2%, 90.5% 14.2%, 47.4% 14.2%);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .saw-vii-frame-off {
+    animation: saw-vii-frame-blink 100ms step-end;
+  }
+}
+
+@keyframes saw-vii-frame-blink {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { getTmdbImageUrl } from '../services/tmdb';
+import SawVIIBackdrop from './SawVIIBackdrop';
 
 /**
  * Film sayfalarının tam genişlikli hero bölümü (SAW I'deki banyo sahnesiyle aynı düzen):
@@ -38,8 +39,8 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
         useLightHero
           ? 'bg-transparent'
           : isWarmRust
-            ? 'bg-[#1a0500] border-b border-[#4d1404]'
-            : 'bg-[#020502] border-b border-[#162716]'
+            ? 'bg-[#1a0500]'
+            : 'bg-[#020502]'
       }`}
     >
       {/* Navbar ile görsel arasında yumuşak geçiş (yalnızca koyu modda) */}
@@ -55,7 +56,7 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
         />
       )}
 
-      <div className="relative w-full min-h-[540px] sm:min-h-[640px] lg:min-h-[740px] flex items-center">
+      <div className="relative w-full min-h-[540px] sm:min-h-[640px] lg:min-h-[740px]">
         <div
           className={`absolute inset-0 z-0 overflow-hidden ${
             useLightHero ? 'bg-transparent' : isWarmRust ? 'bg-[#1a0500]' : 'bg-[#020502]'
@@ -71,7 +72,9 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
               : undefined
           }
         >
-          {hero.dualFluorescent && altImgSrc ? (
+          {hero.countdown ? (
+            <SawVIIBackdrop src={imgSrc} alt={hero.alt} />
+          ) : hero.dualFluorescent && altImgSrc ? (
             <div className="relative w-full h-full">
               <img
                 src={imgSrc}
@@ -250,7 +253,9 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
               aria-hidden="true"
               className="absolute inset-0 pointer-events-none"
               style={{
-                background: isWarmRust
+                background: hero.countdown
+                  ? 'linear-gradient(to bottom, transparent 30%, rgba(8, 3, 3, 0.58) 62%, #080303 100%)'
+                  : isWarmRust
                   ? 'linear-gradient(90deg, #160400 0%, rgba(40, 9, 1, 0.9) 28%, rgba(55, 13, 1, 0.28) 52%, transparent 74%)'
                   : hero.fullBleed
                     ? 'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.88) 28%, rgba(4, 10, 5, 0.25) 52%, transparent 74%)'
@@ -261,11 +266,11 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
         </div>
 
         {/* Metin bloğu */}
-        <div className="relative z-30 max-w-[1440px] w-full mx-auto px-6 sm:px-12 lg:px-20 py-16">
-          <div className="max-w-xl space-y-5">
+        <div className="movie-hero-copy relative z-30">
+          <div className="max-w-xl space-y-3 lg:space-y-4">
             <div className="inline-block">
               <h1
-                className={`font-cinzel text-5xl sm:text-6xl lg:text-7xl font-black tracking-[0.06em] leading-none ${
+                className={`movie-hero-title font-cinzel ${
                   useLightHero
                     ? 'text-[#211D19] drop-shadow-[0_2px_10px_rgba(243,239,220,0.75)]'
                     : 'text-[#F3EFE6] drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]'
@@ -285,6 +290,7 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
               }`}
             >
               {year} &middot; {runtime} {t('minShort')}
+              {hero.alternateTitle && <span className="block mt-1">{hero.alternateTitle}</span>}
             </div>
 
             <p
@@ -313,18 +319,6 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
         </div>
       </div>
 
-      {/* Alt geçiş (yalnızca koyu modda; açık modda mask-image görseli doğrudan arka plana eritir) */}
-      {!useLightHero && (
-        <div
-          aria-hidden="true"
-          className="h-20 w-full pointer-events-none -mt-20 relative z-20"
-          style={{
-            background: isWarmRust
-              ? 'linear-gradient(to bottom, transparent 0%, rgba(55, 13, 1, 0.78) 55%, #370d01 100%)'
-              : 'linear-gradient(to bottom, transparent 0%, rgba(5, 11, 6, 0.75) 55%, #050b06 100%)',
-          }}
-        />
-      )}
     </section>
   );
 }

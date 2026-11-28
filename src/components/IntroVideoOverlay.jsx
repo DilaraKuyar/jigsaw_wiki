@@ -10,7 +10,9 @@ import { Volume2, VolumeX, SkipForward } from 'lucide-react';
 export default function IntroVideoOverlay({ onFinish }) {
   const videoRef = useRef(null);
   const [isZoomingOut, setIsZoomingOut] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
+  const reduceMotion = typeof window !== 'undefined'
+    && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const [isMuted, setIsMuted] = useState(reduceMotion);
 
   // Intro sayfası açıkken sağdaki kaydırma çubuğunu (scrollbar) tamamen gizle
   useEffect(() => {
@@ -34,7 +36,7 @@ export default function IntroVideoOverlay({ onFinish }) {
     if (!video) return;
 
     video.volume = 1.0;
-    video.muted = false;
+    video.muted = reduceMotion;
 
     const p = video.play();
     if (p !== undefined) {
@@ -55,7 +57,7 @@ export default function IntroVideoOverlay({ onFinish }) {
         window.addEventListener('keydown', enableSoundOnFirstInteraction, { once: true });
       });
     }
-  }, []);
+  }, [reduceMotion]);
 
   const triggerZoomTransition = () => {
     if (isZoomingOut) return;
@@ -88,7 +90,7 @@ export default function IntroVideoOverlay({ onFinish }) {
         <video
           ref={videoRef}
           src="/media/intro_saw.mp4"
-          preload="auto"
+          preload="metadata"
           playsInline
           autoPlay
           onEnded={triggerZoomTransition}

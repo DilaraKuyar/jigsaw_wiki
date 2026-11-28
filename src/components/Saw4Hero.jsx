@@ -192,7 +192,7 @@ export default function Saw4Hero({ movieData, hero, t, isLight = false, onOpenCa
   return (
     <section
       className={`relative w-full overflow-hidden ${
-        isLight ? 'bg-transparent' : 'bg-[#020502] border-b border-[#162716]'
+        isLight ? 'bg-transparent' : 'bg-[#020502]'
       }`}
     >
       {AUTOPSY_TAPE_AUDIO_SRC && (
@@ -221,7 +221,7 @@ export default function Saw4Hero({ movieData, hero, t, isLight = false, onOpenCa
           1774x887 (2:1) KİLİTLİ SAHNE — Tepsi ve Kaset Her Ekranda Tam Hizalı
          ===================================================================== */}
       <div
-        className={`relative w-full aspect-[2/1] min-h-[280px] select-none overflow-hidden ${
+        className={`relative w-full aspect-[2/1] min-h-[280px] max-md:h-[280px] md:min-h-[380px] select-none overflow-hidden ${
           isLight ? 'bg-transparent' : 'bg-[#020502]'
         }`}
       >
@@ -352,11 +352,11 @@ export default function Saw4Hero({ movieData, hero, t, isLight = false, onOpenCa
         </button>
 
         {/* MASAÜSTÜ SOL METİN BLOĞU */}
-        <div className="hidden md:flex absolute inset-y-0 left-0 z-25 w-[50%] items-center pl-8 lg:pl-16 xl:pl-20 pr-4">
-          <div className="max-w-xl space-y-3 lg:space-y-4">
+        <div className="movie-hero-copy pointer-events-none absolute inset-x-0 top-0 z-25 hidden md:block">
+          <div className="pointer-events-auto w-1/2 max-w-xl space-y-3 pr-4 lg:space-y-4">
             <div className="inline-block">
               <h1
-                className={`font-cinzel text-4xl lg:text-6xl xl:text-7xl font-black tracking-[0.06em] leading-none ${
+                className={`movie-hero-title font-cinzel ${
                   isLight
                     ? 'text-[#211D19] drop-shadow-[0_2px_10px_rgba(243,239,220,0.75)]'
                     : 'text-[#F3EFE6] drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]'
@@ -365,7 +365,7 @@ export default function Saw4Hero({ movieData, hero, t, isLight = false, onOpenCa
                 SAW IV
               </h1>
               <div
-                className="h-[3px] w-full mt-2.5 rounded-full"
+                className="h-[3px] w-full mt-3 rounded-full"
                 style={{
                   background:
                     'linear-gradient(90deg, #8b1e18 0%, #782E28 75%, transparent 100%)',
@@ -425,13 +425,13 @@ export default function Saw4Hero({ movieData, hero, t, isLight = false, onOpenCa
 
       {/* MOBİL METİN BLOĞU */}
       <div
-        className={`md:hidden px-6 py-6 space-y-3 border-t ${
-          isLight ? 'bg-transparent border-[#B5B398]/50' : 'bg-[#040804] border-[#162716]/60'
+        className={`movie-hero-copy movie-hero-copy-below md:hidden relative z-30 space-y-3 ${
+          isLight ? 'bg-transparent' : 'bg-[#040804]'
         }`}
       >
         <div className="inline-block">
           <h1
-            className={`font-cinzel text-4xl font-black tracking-[0.06em] leading-none ${
+            className={`movie-hero-title font-cinzel ${
               isLight ? 'text-[#211D19]' : 'text-[#F3EFE6]'
             }`}
           >
@@ -473,17 +473,6 @@ export default function Saw4Hero({ movieData, hero, t, isLight = false, onOpenCa
         </div>
       </div>
 
-      {/* Alt devam geçişi (yalnızca koyu modda) */}
-      {!isLight && (
-        <div
-          aria-hidden="true"
-          className="hidden md:block h-20 w-full pointer-events-none -mt-20 relative z-25"
-          style={{
-            background:
-              'linear-gradient(to bottom, transparent 0%, rgba(5, 11, 6, 0.75) 55%, #050b06 100%)',
-          }}
-        />
-      )}
     </section>
   );
 }

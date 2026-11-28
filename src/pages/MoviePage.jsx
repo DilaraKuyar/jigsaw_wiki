@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useEffect, useLayoutEffect, useState, useCallback, useRef } from 'react';
+import { useLocation, useParams, Link } from 'react-router-dom';
 import {
   getMovieConfigBySlug,
   fetchMovieFullData,
@@ -12,6 +12,9 @@ import { useTheme } from '../context/ThemeContext';
 import FilmHero from '../components/FilmHero';
 import Saw2Hero from '../components/Saw2Hero';
 import Saw4Hero from '../components/Saw4Hero';
+import SawIBathroomCase from '../components/SawIBathroomCase';
+import SawICaseNarrative from '../components/SawICaseNarrative';
+import { SAW_I_CASE } from '../data/sawICase';
 import { FILM_HEROES } from '../data/filmHeroes';
 import { FilmCaseEvents } from '../data/characterDossiers';
 import { useLanguage } from '../context/LanguageContext';
@@ -31,9 +34,50 @@ import {
 } from 'lucide-react';
 
 const FLICKER_AUDIO_VOLUME = 0.68; // %20 azaltılmış ses seviyesi (0.85 -> 0.68)
+const BATHROOM_HALF_TRANSITION_MS = 400;
+
+function playBathroomDescent() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  const audio = new AudioContext();
+
+  audio.resume().then(() => {
+    const start = audio.currentTime;
+    const scrape = audio.createBufferSource();
+    scrape.buffer = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.65), audio.sampleRate);
+    const samples = scrape.buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+
+    const metal = audio.createBiquadFilter();
+    metal.type = 'bandpass';
+    metal.Q.value = 5;
+    metal.frequency.setValueAtTime(1600, start);
+    metal.frequency.exponentialRampToValueAtTime(700, start + 0.65);
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(0.095, start + 0.1);
+    gain.gain.linearRampToValueAtTime(0, start + 0.65);
+    scrape.connect(metal).connect(gain).connect(audio.destination);
+    scrape.start();
+
+    const click = audio.createOscillator();
+    const clickGain = audio.createGain();
+    const landing = start + 0.77;
+    click.type = 'triangle';
+    click.frequency.setValueAtTime(920, landing);
+    click.frequency.exponentialRampToValueAtTime(100, landing + 0.025);
+    clickGain.gain.setValueAtTime(0.1, landing);
+    clickGain.gain.exponentialRampToValueAtTime(0.001, landing + 0.035);
+    click.connect(clickGain).connect(audio.destination);
+    click.onended = () => audio.close().catch(() => {});
+    click.start(landing);
+    click.stop(landing + 0.04);
+  }).catch(() => audio.close().catch(() => {}));
+}
 
 export default function MoviePage() {
   const { slug } = useParams();
+  const { hash } = useLocation();
   const movieConfig = getMovieConfigBySlug(slug);
   const { theme } = useTheme();
   const { t, tmdbLang } = useLanguage();
@@ -48,7 +92,16 @@ export default function MoviePage() {
   const hasHero = isSaw1 || isSaw2 || isSaw4 || Boolean(hero);
 
   const caseFileRef = useRef(null);
+  const bathroomButtonRef = useRef(null);
+  const backToFilmRef = useRef(null);
+  const bathroomHeroRef = useRef(null);
+  const bathroomSceneRef = useRef(null);
+  const [bathroomOpen, setBathroomOpen] = useState(false);
+  const [bathroomTransition, setBathroomTransition] = useState('idle');
+  const [activeStory, setActiveStory] = useState('family');
+  const [endingRevealed, setEndingRevealed] = useState(false);
   const flickerAudioRef = useRef(null);
+  const flickerLightsRef = useRef(null);
   const isFlickerMutedRef = useRef(false);
   const [isFlickerMuted, setIsFlickerMuted] = useState(false);
   const [movieData, setMovieData] = useState(null);
@@ -81,56 +134,98 @@ export default function MoviePage() {
     loadMovie();
   }, [movieConfig, loadMovie]);
 
-  // SAW I sayfasındayken (yalnızca koyu modda) banyo ışığı yanıp kapandıkça saw1_light_flickering.mov sesini senkron oynat
   useEffect(() => {
     const audio = flickerAudioRef.current;
-    if (!isSaw1 || !audio) return;
-    if (isLight) {
-      audio.pause();
-      audio.currentTime = 0;
-      return;
-    }
+    const lights = flickerLightsRef.current;
+    if (!isSaw1 || isLight || bathroomOpen || !audio || !lights) return;
 
     audio.volume = FLICKER_AUDIO_VOLUME;
     audio.muted = isFlickerMutedRef.current;
     audio.currentTime = 0;
 
-    let unlockCleanup = null;
-    const playPromise = audio.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(() => {
-        const unlock = () => {
-          if (flickerAudioRef.current && !isLight) {
-            flickerAudioRef.current.muted = isFlickerMutedRef.current;
-            flickerAudioRef.current.volume = FLICKER_AUDIO_VOLUME;
-            flickerAudioRef.current.play().catch(() => { });
-          }
-          window.removeEventListener('pointerdown', unlock);
-          window.removeEventListener('keydown', unlock);
-        };
-        window.addEventListener('pointerdown', unlock, { once: true });
-        window.addEventListener('keydown', unlock, { once: true });
-        unlockCleanup = () => {
-          window.removeEventListener('pointerdown', unlock);
-          window.removeEventListener('keydown', unlock);
-        };
-      });
+    const animations = lights.getAnimations({ subtree: true }).filter(
+      (animation) => ['sawBathroomFlicker', 'sawLampGlowFlicker'].includes(animation.animationName)
+    );
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame;
+
+    function syncLights() {
+      for (const animation of animations) {
+        animation.currentTime = audio.currentTime * 1000;
+      }
+      frame = requestAnimationFrame(syncLights);
     }
 
+    function retryPlayback() {
+      if (audio.paused) audio.play().catch(() => {});
+    }
+
+    function startSync() {
+      window.removeEventListener('pointerdown', retryPlayback);
+      window.removeEventListener('keydown', retryPlayback);
+      if (!animations.length || reducedMotion.matches || frame !== undefined) return;
+      for (const animation of animations) animation.pause();
+      syncLights();
+    }
+
+    audio.addEventListener('playing', startSync);
+    window.addEventListener('pointerdown', retryPlayback);
+    window.addEventListener('keydown', retryPlayback);
+    retryPlayback();
+
     return () => {
-      if (unlockCleanup) unlockCleanup();
+      audio.removeEventListener('playing', startSync);
+      window.removeEventListener('pointerdown', retryPlayback);
+      window.removeEventListener('keydown', retryPlayback);
+      if (frame !== undefined) {
+        cancelAnimationFrame(frame);
+        for (const animation of animations) animation.play();
+      }
       audio.pause();
     };
-  }, [isSaw1, isLight]);
+  }, [isSaw1, isLight, bathroomOpen]);
 
-  // CSS ışık yanıp kapanma döngüsü her yeniden başladığında (onAnimationIteration)
-  // saw1_light_flickering.mov sesini de 0. saniyeden yeniden tetikle ki ışıkla birebir senkron kalsın
-  const handleFlickerIteration = () => {
-    const audio = flickerAudioRef.current;
-    if (!audio || isFlickerMutedRef.current) return;
-    audio.currentTime = 0;
-    audio.play().catch(() => { });
-  };
+  useEffect(() => {
+    if (!isSaw1) {
+      setBathroomOpen(false);
+      setBathroomTransition('idle');
+      setActiveStory('family');
+      setEndingRevealed(false);
+    }
+  }, [isSaw1]);
+
+  useEffect(() => {
+    if (!isSaw1 || !['#bathroom-case', '#case-survivor', '#case-bathroom', '#outside-the-bathroom'].includes(hash)) return;
+    if (hash === '#case-survivor') setActiveStory('amanda');
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isSaw1, hash]);
+
+  useLayoutEffect(() => {
+    if (!isSaw1 || bathroomTransition === 'idle') return;
+
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : BATHROOM_HALF_TRANSITION_MS;
+    if (bathroomTransition === 'revealing') {
+      const destination = bathroomOpen ? bathroomSceneRef.current : bathroomHeroRef.current;
+      destination?.scrollIntoView({ behavior: 'instant', block: 'start' });
+      const url = bathroomOpen ? '#bathroom-case' : window.location.pathname + window.location.search;
+      window.history.replaceState(window.history.state, '', url);
+    }
+    const timer = window.setTimeout(() => {
+      if (bathroomTransition === 'covering') {
+        setBathroomOpen((open) => !open);
+        setBathroomTransition('revealing');
+      } else {
+        const button = bathroomOpen ? backToFilmRef.current : bathroomButtonRef.current;
+        button?.focus({ preventScroll: true });
+        setBathroomTransition('idle');
+      }
+    }, duration);
+
+    return () => window.clearTimeout(timer);
+  }, [bathroomOpen, bathroomTransition, isSaw1]);
 
   const toggleFlickerMute = () => {
     const nextMuted = !isFlickerMuted;
@@ -149,6 +244,25 @@ export default function MoviePage() {
     if (caseFileRef.current) {
       caseFileRef.current.scrollIntoView({ behavior: 'smooth' });
     }
+  };
+
+  const switchBathroomScene = () => {
+    if (bathroomTransition !== 'idle') return;
+    if (!bathroomOpen && !isFlickerMuted && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      playBathroomDescent();
+    }
+    setBathroomTransition('covering');
+  };
+
+  const openRelatedStory = (event, story) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    setActiveStory(story);
+    document.getElementById('outside-the-bathroom-title')?.focus({ preventScroll: true });
+    document.getElementById('outside-the-bathroom')?.scrollIntoView({
+      block: 'start',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
   };
 
   if (!movieConfig) {
@@ -184,10 +298,13 @@ export default function MoviePage() {
     ? getTmdbImageUrl(movieData.poster_path, 'w500')
     : null;
 
+  const castRole = (person) => isSaw1 && person.name === 'Tobin Bell'
+    ? endingRevealed ? 'John Kramer / Jigsaw' : 'John Kramer'
+    : person.character || t('unknownRole');
   const castList = (movieData?.credits?.cast || []).filter(
     (person) =>
       person.name.toLowerCase().includes(castSearch.toLowerCase()) ||
-      (person.character || '').toLowerCase().includes(castSearch.toLowerCase())
+      (isSaw1 ? castRole(person) : person.character || '').toLowerCase().includes(castSearch.toLowerCase())
   );
 
   const backdrops = (movieData?.images?.backdrops || []).slice(0, 12);
@@ -197,170 +314,192 @@ export default function MoviePage() {
     .map((c) => c.name);
 
   return (
-    <div className={hasHero ? 'w-full' : 'space-y-8'}>
+    <div className={hasHero ? `movie-page w-full ${isLight ? 'movie-page-light' : isSaw6 ? 'movie-page-rust' : ''}` : 'space-y-8'}>
       {/* =====================================================================
           SAW I (2004) ÖZEL BANYO SAHNESİ HERO BÖLÜMÜ
           - Arka planda saw1.png yer alır.
-          - Işık yanıp kapandıkça saw1_light_flickering.mov elektrik cızırtısı sesi senkron oynar.
+          - Işık yanıp kapandıkça saw1_light_flickering.mp3 elektrik cızırtısı sesi senkron oynar.
          ===================================================================== */}
       {isSaw1 && (
-        <section
-          className={`relative w-full overflow-hidden ${isLight ? 'bg-transparent' : 'bg-[#020502] border-b border-[#162716]'
-            }`}
+        <div
+          ref={bathroomHeroRef}
+          className={`saw-i-hero relative isolate scroll-mt-16 ${
+            !bathroomOpen && bathroomTransition === 'covering' ? 'bathroom-camera-descending' : ''
+          }`}
         >
-          {/* Işık yanıp kapandıkça oynayan saw1_light_flickering.mov ses/medya öğesi */}
-          <audio
-            ref={flickerAudioRef}
-            src="/media/saw1_light_flickering.mov"
-            preload="auto"
-            className="hidden"
-          />
-
-          {/* Üst devam geçişi (yalnızca koyu modda) */}
-          {!isLight && (
-            <div
-              aria-hidden="true"
-              className="absolute top-0 inset-x-0 h-20 z-20 pointer-events-none"
-              style={{
-                background:
-                  'linear-gradient(to bottom, #020502 0%, rgba(2, 5, 2, 0.45) 55%, transparent 100%)',
-              }}
+          <section
+            className={`relative w-full overflow-hidden ${isLight ? 'bg-transparent' : 'bg-[#020502]'
+              }`}
+          >
+            {/* Işık yanıp kapandıkça oynayan saw1_light_flickering.mp3 ses/medya öğesi */}
+            <audio
+              ref={flickerAudioRef}
+              src="/media/saw1_light_flickering.mp3"
+              preload="auto"
+              loop
+              className="hidden"
             />
-          )}
 
-          {/* Ana Görsel Konteyneri */}
-          <div className="relative w-full min-h-[540px] sm:min-h-[640px] lg:min-h-[740px] flex items-center">
-            {/* Elektrik Gidip Gelme (Flicker) Efektli saw1.png Katmanı */}
-            <div
-              className={`absolute inset-0 z-0 overflow-hidden ${isLight ? 'bg-transparent' : 'bg-[#020502]'
-                }`}
-              style={
-                isLight
-                  ? {
-                    WebkitMaskImage:
-                      'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.8) 76%, rgba(0,0,0,0.35) 90%, transparent 100%)',
-                    maskImage:
-                      'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.8) 76%, rgba(0,0,0,0.35) 90%, transparent 100%)',
-                  }
-                  : undefined
-              }
-            >
-              <img
-                src={isLight ? '/backgrounds/light/saw1.png' : '/backgrounds/dark/saw1.png'}
-                alt="SAW I Bathroom Scene"
-                onAnimationIteration={!isLight ? handleFlickerIteration : undefined}
-                className={`w-full h-full object-cover object-[70%_center] sm:object-center select-none ${
-                  isLight ? '' : 'animate-saw-flicker'
-                }`}
+            {/* Üst devam geçişi (yalnızca koyu modda) */}
+            {!isLight && (
+              <div
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-20 z-20 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(to bottom, #020502 0%, rgba(2, 5, 2, 0.45) 55%, transparent 100%)',
+                }}
               />
+            )}
 
-              {/* Sağ üstteki lambadan lavaboya ve fayanslara vuran sıcak elektrik ışığı halesi (yalnızca koyu modda) */}
-              {!isLight && (
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 pointer-events-none animate-saw-lamp-glow mix-blend-screen"
-                  style={{
-                    background:
-                      'radial-gradient(38% 55% at 89% 18%, rgba(255, 214, 138, 0.34) 0%, rgba(210, 158, 78, 0.12) 45%, transparent 80%)',
-                  }}
+            {/* Ana Görsel Konteyneri */}
+            <div className="relative w-full min-h-[540px] sm:min-h-[640px] lg:min-h-[740px]">
+              {/* Elektrik Gidip Gelme (Flicker) Efektli saw1.png Katmanı */}
+              <div
+                ref={flickerLightsRef}
+                data-bathroom-camera-image=""
+                className={`absolute inset-0 z-0 overflow-hidden ${isLight ? 'bg-transparent' : 'bg-[#020502]'
+                  }`}
+                style={
+                  isLight
+                    ? {
+                      WebkitMaskImage:
+                        'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.8) 76%, rgba(0,0,0,0.35) 90%, transparent 100%)',
+                      maskImage:
+                        'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.8) 76%, rgba(0,0,0,0.35) 90%, transparent 100%)',
+                    }
+                    : undefined
+                }
+              >
+                <img
+                  src={isLight ? '/backgrounds/light/saw1.png' : '/backgrounds/dark/saw1.png'}
+                  alt="SAW I Bathroom Scene"
+                  className={`w-full h-full object-cover object-[70%_center] sm:object-center select-none ${
+                    isLight ? '' : 'animate-saw-flicker'
+                  }`}
                 />
-              )}
 
-              {/* Sol tarafı koyu banyo siyah-yeşiliyle tamamlayan yumuşak geçiş (yalnızca koyu modda) */}
-              {!isLight && (
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background:
-                      'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.92) 32%, rgba(4, 10, 5, 0.35) 56%, transparent 78%)',
-                  }}
-                />
-              )}
-            </div>
-
-            {/* Sol Metin ve "Open case file ->" Bloğu */}
-            <div className="relative z-30 max-w-[1440px] w-full mx-auto px-6 sm:px-12 lg:px-20 py-16">
-              <div className="max-w-xl space-y-5">
-                <div className="inline-block">
-                  <h1
-                    className={`font-cinzel text-5xl sm:text-6xl lg:text-7xl font-black tracking-[0.06em] leading-none ${isLight
-                      ? 'text-[#211D19] drop-shadow-[0_2px_10px_rgba(243,239,220,0.75)]'
-                      : 'text-[#F3EFE6] drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]'
-                      }`}
-                  >
-                    SAW I
-                  </h1>
+                {/* Sağ üstteki lambadan lavaboya ve fayanslara vuran sıcak elektrik ışığı halesi (yalnızca koyu modda) */}
+                {!isLight && (
                   <div
-                    className="h-[3px] w-full mt-3 rounded-full"
+                    aria-hidden="true"
+                    className="absolute inset-0 pointer-events-none animate-saw-lamp-glow mix-blend-screen"
                     style={{
                       background:
-                        'linear-gradient(90deg, #8b1e18 0%, #782E28 75%, transparent 100%)',
+                        'radial-gradient(38% 55% at 89% 18%, rgba(255, 214, 138, 0.34) 0%, rgba(210, 158, 78, 0.12) 45%, transparent 80%)',
                     }}
                   />
-                </div>
+                )}
 
-                <div
-                  className={`font-cinzel text-lg sm:text-xl tracking-wide font-normal ${isLight ? 'text-[#423930] font-semibold' : 'text-[#dfd9cc]'
-                    }`}
-                >
-                  2004 &middot; {movieData?.runtime || 103} {t('minShort')}
-                </div>
+                {/* Sol tarafı koyu banyo siyah-yeşiliyle tamamlayan yumuşak geçiş (yalnızca koyu modda) */}
+                {!isLight && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.92) 32%, rgba(4, 10, 5, 0.35) 56%, transparent 78%)',
+                    }}
+                  />
+                )}
+              </div>
 
-                <p
-                  className={`font-serif text-base sm:text-xl leading-relaxed max-w-lg ${isLight
-                    ? 'text-[#26211d] drop-shadow-[0_1px_6px_rgba(243,239,220,0.85)]'
-                    : 'text-[#e2ddd0]/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
-                    }`}
-                >
-                  Adam and Dr. Lawrence Gordon wake up chained in an abandoned bathroom.
-                  <br />
-                  Two cassette tapes hold their instructions.
-                </p>
-
-                <div className="pt-3 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={scrollToCaseFile}
-                    className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-lg bg-[#7A1C18] hover:bg-[#92221d] text-[#F5EFE6] font-serif text-base sm:text-lg font-medium tracking-wide shadow-[0_6px_25px_rgba(0,0,0,0.45)] transition-all duration-200 cursor-pointer"
-                  >
-                    <span>Open case file</span>
-                    <ArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
-                  </button>
-
-                  {/* Işık Cızırtısı Sesi Aç / Kapat Amblemi (yalnızca koyu modda) */}
-                  {!isLight && (
-                    <button
-                      type="button"
-                      onClick={toggleFlickerMute}
-                      title={isFlickerMuted ? 'Unmute light flicker sound' : 'Mute light flicker sound'}
-                      aria-label={isFlickerMuted ? 'Unmute light flicker sound' : 'Mute light flicker sound'}
-                      className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-black/70 hover:bg-[#7A1C18] text-[#F5EFE6] border border-[#F5EFE6]/25 hover:border-[#F5EFE6]/60 shadow-[0_6px_25px_rgba(0,0,0,0.8)] transition-all duration-200 cursor-pointer"
+              {/* Sol metin ve banyo dosyası düğmesi */}
+              <div className="bathroom-camera-copy movie-hero-copy relative z-30">
+                <div className="max-w-xl space-y-3 lg:space-y-4">
+                  <div className="inline-block">
+                    <h1
+                      className={`movie-hero-title font-cinzel ${isLight
+                        ? 'text-[#211D19] drop-shadow-[0_2px_10px_rgba(243,239,220,0.75)]'
+                        : 'text-[#F3EFE6] drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]'
+                        }`}
                     >
-                      {isFlickerMuted ? (
-                        <VolumeX className="w-5 h-5 text-[#DDC9AE]" />
-                      ) : (
-                        <Volume2 className="w-5 h-5 text-[#F5EFE6]" />
-                      )}
-                    </button>
-                  )}
+                      SAW I
+                    </h1>
+                    <div
+                      className="h-[3px] w-full mt-3 rounded-full"
+                      style={{
+                        background:
+                          'linear-gradient(90deg, #8b1e18 0%, #782E28 75%, transparent 100%)',
+                      }}
+                    />
+                  </div>
+
+                  <div
+                    className={`font-cinzel text-lg sm:text-xl tracking-wide font-normal ${isLight ? 'text-[#423930] font-semibold' : 'text-[#dfd9cc]'
+                      }`}
+                  >
+                    2004 &middot; {movieData?.runtime || 103} {t('minShort')}
+                  </div>
+
+                  <p
+                    className={`font-serif text-base sm:text-xl leading-relaxed max-w-lg ${isLight
+                      ? 'text-[#26211d] drop-shadow-[0_1px_6px_rgba(243,239,220,0.85)]'
+                      : 'text-[#e2ddd0]/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
+                      }`}
+                  >
+                    <strong>{SAW_I_CASE.hero}</strong>
+                  </p>
+
+                  <div className="pt-3 flex flex-wrap items-center gap-3">
+                    <a
+                      href="#bathroom-case"
+                      ref={bathroomButtonRef}
+                      onClick={(event) => {
+                        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                        event.preventDefault();
+                        if (bathroomOpen) {
+                          bathroomSceneRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+                        } else {
+                          switchBathroomScene();
+                        }
+                      }}
+                      className="group inline-flex items-center gap-3 px-7 py-3.5 rounded-lg bg-[#7A1C18] hover:bg-[#92221d] text-[#F5EFE6] font-serif text-base sm:text-lg font-medium tracking-wide shadow-[0_6px_25px_rgba(0,0,0,0.45)] transition-all duration-200 cursor-pointer"
+                    >
+                      <span>Open case file</span>
+                      <ArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
+                    </a>
+
+                    {/* Işık Cızırtısı Sesi Aç / Kapat Amblemi (yalnızca koyu modda) */}
+                    {!isLight && (
+                      <button
+                        type="button"
+                        onClick={toggleFlickerMute}
+                        title={isFlickerMuted ? 'Unmute light flicker sound' : 'Mute light flicker sound'}
+                        aria-label={isFlickerMuted ? 'Unmute light flicker sound' : 'Mute light flicker sound'}
+                        className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-black/70 hover:bg-[#7A1C18] text-[#F5EFE6] border border-[#F5EFE6]/25 hover:border-[#F5EFE6]/60 shadow-[0_6px_25px_rgba(0,0,0,0.8)] transition-all duration-200 cursor-pointer"
+                      >
+                        {isFlickerMuted ? (
+                          <VolumeX className="w-5 h-5 text-[#DDC9AE]" />
+                        ) : (
+                          <Volume2 className="w-5 h-5 text-[#F5EFE6]" />
+                        )}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Alt devam geçişi (yalnızca koyu modda; açık modda mask-image görseli doğrudan arka plana eritir) */}
-          {!isLight && (
-            <div
-              aria-hidden="true"
-              className="h-20 w-full pointer-events-none -mt-20 relative z-20"
-              style={{
-                background:
-                  'linear-gradient(to bottom, transparent 0%, rgba(5, 11, 6, 0.75) 55%, #050b06 100%)',
-              }}
-            />
-          )}
-        </section>
+          </section>
+          <div id="bathroom-case" ref={bathroomSceneRef} className="relative min-h-[max(520px,calc(100svh-4rem))] scroll-mt-20">
+              <SawIBathroomCase
+                isLight={isLight}
+                backButtonRef={backToFilmRef}
+                onBack={() => {
+                  if (bathroomOpen) switchBathroomScene();
+                  else bathroomHeroRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+                }}
+                onRelatedStory={openRelatedStory}
+              />
+          </div>
+          <div
+            aria-hidden="true"
+            className={`fixed inset-0 z-40 bg-black transition-opacity ease-in-out motion-reduce:transition-none ${
+              bathroomTransition === 'covering' ? 'opacity-100 delay-[240ms] duration-[150ms]' : 'opacity-0 duration-[400ms]'
+            } ${bathroomTransition === 'idle' ? 'pointer-events-none' : ''}`}
+          />
+        </div>
       )}
 
       {/* =====================================================================
@@ -408,17 +547,18 @@ export default function MoviePage() {
          ===================================================================== */}
       <div
         ref={caseFileRef}
-        className={
-          hasHero
-            ? isLight
-              ? 'w-full py-12 px-4 sm:px-6'
-              : isSaw6
-                ? 'w-full bg-gradient-to-b from-[#370d01] via-[#2b0901] to-[#1a0500] py-12 px-4 sm:px-6'
-                : 'w-full bg-gradient-to-b from-[#050b06] via-[#081209] to-[#030804] py-12 px-4 sm:px-6'
-            : ''
-        }
+        className={hasHero ? 'movie-details w-full px-4 py-12 sm:px-6' : ''}
       >
         <div className={hasHero ? 'max-w-[1440px] mx-auto space-y-8' : 'space-y-8'}>
+          {isSaw1 && (
+            <SawICaseNarrative
+              isLight={isLight}
+              activeStory={activeStory}
+              setActiveStory={setActiveStory}
+              endingRevealed={endingRevealed}
+              setEndingRevealed={setEndingRevealed}
+            />
+          )}
           {/* TOP HEADER & PREV/NEXT FILM NAVIGATION */}
           <div
             className={`flex flex-wrap items-center justify-between gap-4 border-b pb-4 ${isLight ? 'border-[#B5B398]' : 'border-[#1b2a1b]'
@@ -441,7 +581,13 @@ export default function MoviePage() {
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to={`/locations?film=${movieConfig.slug}`}
+                className={`inline-flex items-center rounded border px-3 py-1.5 font-cinzel text-xs font-bold tracking-wider hover:border-[#782E28] ${isLight ? 'border-[#B5B398] bg-[#FAF6E8] text-[#782E28]' : 'border-[#253825] bg-[#0c160c] text-[#f2eadc]'}`}
+              >
+                Film locations
+              </Link>
               {prevMovie && (
                 <Link
                   to={`/movies/${prevMovie.slug}`}
@@ -488,6 +634,7 @@ export default function MoviePage() {
           )}
 
           {/* MAIN FILM SHOWCASE CARD */}
+          {isSaw1 && <h2 className={`font-cinzel text-xl font-bold sm:text-2xl ${isLight ? 'text-[#211D19]' : 'text-[#f2eadc]'}`}>Film Details</h2>}
           <section
             className={`relative rounded-xl overflow-hidden border-2 transition-colors ${isLight
               ? 'bg-[#FAF6E8] border-[#782E28] shadow-[0_8px_30px_rgba(33,29,25,0.08)]'
@@ -503,12 +650,12 @@ export default function MoviePage() {
               </div>
             )}
 
-            <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-6 p-6 sm:p-8 items-center">
+            <div className={`relative z-10 grid ${isSaw1 ? 'grid-cols-[minmax(72px,24%)_minmax(0,1fr)] items-start gap-3 p-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-6 sm:p-5' : 'grid-cols-1 items-center gap-6 p-6 sm:p-8 md:grid-cols-12'}`}>
               {/* Left: Film Poster */}
-              <div className="md:col-span-4 lg:col-span-3 flex justify-center">
+              <div className={`flex justify-center ${isSaw1 ? 'min-w-0' : 'md:col-span-4 lg:col-span-3'}`}>
                 {loading ? (
                   <div
-                    className={`w-56 aspect-[2/3] rounded-lg animate-pulse border ${isLight
+                    className={`${isSaw1 ? 'w-full' : 'w-56'} aspect-[2/3] rounded-lg animate-pulse border ${isLight
                       ? 'bg-[#DDC9AE]/40 border-[#B5B398]'
                       : 'bg-[#122012] border-[#253825]'
                       }`}
@@ -517,11 +664,11 @@ export default function MoviePage() {
                   <img
                     src={posterUrl}
                     alt={movieConfig.title}
-                    className="w-56 sm:w-64 rounded-lg border-2 border-[#782E28] shadow-[0_8px_24px_rgba(0,0,0,0.5)] object-cover"
+                    className={`${isSaw1 ? 'w-full' : 'w-56 sm:w-64'} rounded-lg border-2 border-[#782E28] shadow-[0_8px_24px_rgba(0,0,0,0.5)] object-cover`}
                   />
                 ) : (
                   <div
-                    className={`w-56 aspect-[2/3] rounded-lg border-2 border-[#782E28] flex items-center justify-center p-4 text-center font-mono-saw text-xs ${isLight ? 'bg-[#F3EFDC] text-[#211D19]/70' : 'bg-[#0e190e] text-[#b8c4b2]'
+                    className={`${isSaw1 ? 'w-full p-1' : 'w-56 p-4'} aspect-[2/3] rounded-lg border-2 border-[#782E28] flex items-center justify-center text-center font-mono-saw text-xs ${isLight ? 'bg-[#F3EFDC] text-[#211D19]/70' : 'bg-[#0e190e] text-[#b8c4b2]'
                       }`}
                   >
                     {t('noImage')}
@@ -530,8 +677,8 @@ export default function MoviePage() {
               </div>
 
               {/* Right: Film Details */}
-              <div className="md:col-span-8 lg:col-span-9 space-y-5">
-                <div>
+              <div className={isSaw1 ? 'min-w-0 space-y-3' : 'md:col-span-8 lg:col-span-9 space-y-5'}>
+                {!isSaw1 && <div>
                   <h3
                     className={`font-cinzel text-3xl sm:text-5xl font-black tracking-wider ${isLight ? 'text-[#211D19]' : 'text-[#f2eadc]'
                       }`}
@@ -544,11 +691,11 @@ export default function MoviePage() {
                   >
                     &ldquo;{movieData?.tagline || movieConfig.tagline}&rdquo;
                   </p>
-                </div>
+                </div>}
 
                 {/* Meta Badges */}
                 <div className="flex flex-wrap items-center gap-3 text-xs font-mono-saw">
-                  {directors.length > 0 && (
+                  {(directors.length > 0 || isSaw1) && (
                     <span
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded border font-bold ${isLight
                         ? 'bg-[#F3EFDC] border-[#782E28] text-[#211D19]'
@@ -556,10 +703,10 @@ export default function MoviePage() {
                         }`}
                     >
                       <Film className="w-3.5 h-3.5 text-[#782E28]" />
-                      Director: {directors.join(', ')}
+                      Director: {directors.join(', ') || SAW_I_CASE.details.director}
                     </span>
                   )}
-                  {movieData?.release_date && (
+                  {(movieData?.release_date || isSaw1) && (
                     <span
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded border font-bold ${isLight
                         ? 'bg-[#F3EFDC] border-[#B5B398] text-[#211D19]'
@@ -567,10 +714,10 @@ export default function MoviePage() {
                         }`}
                     >
                       <Calendar className="w-3.5 h-3.5 text-[#782E28]" />
-                      {t('releaseDate')}: {movieData.release_date}
+                      {t('releaseDate')}: {movieData?.release_date || SAW_I_CASE.details.year}
                     </span>
                   )}
-                  {movieData?.runtime ? (
+                  {(movieData?.runtime || isSaw1) ? (
                     <span
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded border font-bold ${isLight
                         ? 'bg-[#F3EFDC] border-[#B5B398] text-[#211D19]'
@@ -578,7 +725,7 @@ export default function MoviePage() {
                         }`}
                     >
                       <Clock className="w-3.5 h-3.5 text-[#782E28]" />
-                      {t('runtime')}: {movieData.runtime} {t('minShort')}
+                      {t('runtime')}: {movieData?.runtime || SAW_I_CASE.details.runtime} {t('minShort')}
                     </span>
                   ) : null}
                   {movieData?.vote_average ? (
@@ -605,7 +752,7 @@ export default function MoviePage() {
                   <h4 className="font-cinzel text-sm font-bold text-[#9e352d] uppercase tracking-wider">
                     {t('synopsisTitle')}
                   </h4>
-                  {loading ? (
+                  {loading && !isSaw1 ? (
                     <div className="space-y-2">
                       <div className="h-3 bg-[#1b2a1b] rounded w-full animate-pulse" />
                       <div className="h-3 bg-[#1b2a1b] rounded w-5/6 animate-pulse" />
@@ -615,14 +762,14 @@ export default function MoviePage() {
                       className={`text-sm leading-relaxed ${isLight ? 'text-[#211D19]' : 'text-[#d5dfd2]'
                         }`}
                     >
-                      {movieData?.overview || error || movieConfig.tagline}
+                      {isSaw1 ? SAW_I_CASE.synopsis : movieData?.overview || error || movieConfig.tagline}
                     </p>
                   )}
                 </div>
 
                 {/* Budget & Box Office Subcards */}
                 {movieData && (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                  <div className={`grid gap-3 pt-1 ${isSaw1 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' : 'grid-cols-2 sm:grid-cols-4'}`}>
                     <div
                       className={`p-3 rounded border ${isLight
                         ? 'bg-[#F3EFDC] border-[#B5B398]'
@@ -697,7 +844,7 @@ export default function MoviePage() {
           </section>
 
           {/* KEY CASE EVENTS & REVEALS (Linked from John Kramer & Amanda Young Dossiers) */}
-          <FilmCaseEvents slug={movieConfig.slug} isLight={isLight} isSaw6={isSaw6} />
+          {!isSaw1 && <FilmCaseEvents slug={movieConfig.slug} isLight={isLight} isSaw6={isSaw6} />}
 
           {/* SUBTABS: CAST & CHARACTERS / SCENES & POSTERS */}
           <div
@@ -796,13 +943,13 @@ export default function MoviePage() {
                           : 'text-[#f2eadc] group-hover:text-[#d9534f]'
                           }`}
                       >
-                        {person.name}
+                        {isSaw1 ? castRole(person) : person.name}
                       </div>
                       <div
                         className={`font-mono-saw text-[11px] truncate ${isLight ? 'text-[#782E28]' : 'text-[#9ab095]'
                           }`}
                       >
-                        {person.character || t('unknownRole')}
+                        {isSaw1 ? person.name : person.character || t('unknownRole')}
                       </div>
                     </div>
                   </Link>
