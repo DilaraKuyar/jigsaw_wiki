@@ -4,8 +4,8 @@ import { DoorClosed, DoorOpen, Pause, Play } from 'lucide-react';
 import { FILM_CASES } from '../data/filmCases';
 
 const DOOR_IMAGES = {
-  closed: '/media/saw4/scenes/last-door-closed.png',
-  open: '/media/saw4/scenes/last-door-open.png',
+  closed: '/media/saw4/scenes/last-door-closed.jpg',
+  open: '/media/saw4/scenes/last-door-open.jpg',
 };
 
 const HOFFMAN_TAPE_AUDIO = '/media/saw4/audio/autopsy-tape.mp3';
@@ -322,8 +322,8 @@ export default function SawIVCaseNarrative({
                     <img
                       src={
                         isLight
-                          ? '/backgrounds/light/saw4_empty-tray.png'
-                          : '/backgrounds/dark/saw4_empty-tray.png'
+                          ? '/backgrounds/light/saw4_empty-tray.jpg'
+                          : '/backgrounds/dark/saw4_empty-tray.jpg'
                       }
                       alt="Morgue autopsy table with stainless steel tray"
                       className="block h-full w-full object-fill select-none"
@@ -344,7 +344,7 @@ export default function SawIVCaseNarrative({
                       className="absolute z-20 block cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e9c389]"
                     >
                       <img
-                        src={tapeLifted ? '/media/saw4/mini-cassette.png' : '/media/saw4/cassette-tape.png'}
+                        src={tapeLifted ? '/media/saw4/mini-cassette.jpg' : '/media/saw4/cassette-tape.png'}
                         alt="Black mini cassette rising upright above the autopsy tray"
                         className="block h-auto w-full drop-shadow-[0_14px_24px_rgba(0,0,0,0.85)] select-none"
                       />

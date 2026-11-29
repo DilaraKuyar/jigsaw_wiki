@@ -1,10 +1,10 @@
-﻿# Jigsaw Wiki
+# Jigsaw Wiki
 
-React ve Vite ile geliştirilmiş Saw film serisi wiki uygulaması.
+A Saw film series wiki application built with React and Vite.
 
-## Kurulum ve çalıştırma
+## Setup and Running
 
-Windows ve macOS için Node.js 24 LTS önerilir. Node.js ile gelen npm yeterlidir. Terminalde proje klasörünü açın.
+Node.js 24 LTS is recommended for Windows and macOS. The `npm` bundled with Node.js is sufficient. Open the project folder in your terminal.
 
 **Windows PowerShell**
 
@@ -20,21 +20,21 @@ npm ci
 npm run dev
 ```
 
-Terminalin gösterdiği adresi tarayıcıda açın. Varsayılan adres `http://localhost:5173/`. Sunucuyu durdurmak için `Ctrl+C` kullanın.
+Open the address shown in the terminal in your browser. The default URL is `http://localhost:5173/`. Press `Ctrl+C` to stop the server.
 
-Projeyi diğer işletim sistemine taşırken `node_modules/` ve `dist/` klasörlerini kopyalamayın. Hedef sistemde `npm ci` çalıştırın. Tailwind, Rollup ve esbuild kendi platformlarına uygun bağımlılıkları bu adımda kurar. Windows'ta `npm.cmd`, PowerShell'in `npm.ps1` betiğine uyguladığı yürütme ilkesiyle karşılaşmadan npm'i çalıştırır.
+When moving the project to another operating system, do not copy the `node_modules/` or `dist/` folders. Run `npm ci` on the target machine instead so Tailwind, Rollup, and esbuild install their platform-specific dependencies. On Windows, `npm.cmd` avoids PowerShell's execution policy restriction on the `npm.ps1` script.
 
 ## TMDB
 
-Canlı film ve oyuncu verileri için proje kökündeki `.env.local` dosyasına TMDB **Read Access Token** değerini ekleyin.
+For live movie and cast data, add your TMDB **Read Access Token** to `.env.local` in the project root:
 
 ```dotenv
 TMDB_READ_TOKEN=your_tmdb_read_access_token
 ```
 
-Dosya Git tarafından yok sayılır. Değeri değiştirdiğinizde Vite sunucusunu yeniden başlatın. Ana arayüz yerel içerikle açılır. TMDB verileri ve uzaktaki görseller için internet bağlantısı gerekir.
+This file is ignored by Git. Restart the Vite server after changing the value. The main interface opens with local editorial content; an internet connection is required for live TMDB data and remote images.
 
-## Üretim derlemesi ve yayınlama
+## Production Build and Deployment
 
 **Windows PowerShell**
 
@@ -50,6 +50,6 @@ npm run build
 npm run preview
 ```
 
-Çıktı `dist/` klasörüne yazılır. Yerel önizleme, geliştirme sunucusu gibi `.env.local` üzerinden TMDB proxy'sini çalıştırır. Önizlemenin varsayılan adresi `http://localhost:4173/`.
+The build output is written to `dist/`. Local preview runs the TMDB proxy using `.env.local`, just like the development server. The default preview URL is `http://localhost:4173/`.
 
-Vercel'de proje kökünü dağıtın ve ortam değişkenlerine `TMDB_READ_TOKEN` ekleyin. Böylece repodaki `api/` fonksiyonları da dağıtıma dahil olur. Yalnızca `dist/` klasörünü bir statik sunucuya yüklerseniz doğrudan film ve karakter bağlantıları için SPA yönlendirmesi, canlı TMDB verileri için de çalışan bir API proxy gerekir.
+On Vercel, deploy the project root and add `TMDB_READ_TOKEN` to your environment variables so the serverless functions in `api/` are included in the deployment. If you upload only `dist/` to a static host, you will need SPA fallback routing for direct movie and character links as well as a working API proxy for live TMDB data.

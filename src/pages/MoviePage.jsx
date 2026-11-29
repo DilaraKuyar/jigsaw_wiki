@@ -484,7 +484,7 @@ export default function MoviePage() {
                 }
               >
                 <img
-                  src={isLight ? '/backgrounds/light/saw1.png' : '/backgrounds/dark/saw1.png'}
+                  src={isLight ? '/backgrounds/light/saw1.jpg' : '/backgrounds/dark/saw1.jpg'}
                   alt="SAW I Bathroom Scene"
                   className={`w-full h-full object-cover object-[70%_center] sm:object-center select-none ${isLight ? '' : 'animate-saw-flicker'
                     }`}
@@ -684,7 +684,7 @@ export default function MoviePage() {
             className="relative w-full min-h-[max(540px,calc(100svh-4rem))] scroll-mt-16 overflow-hidden bg-[#040704]"
           >
             <img
-              src="/media/sawx/scenes/abandoned-clinic.png"
+              src="/media/sawx/scenes/abandoned-clinic.jpg"
               alt="Abandoned operating room inside Cecilia's clinic with surgical lamp"
               className="absolute inset-0 h-full w-full object-cover select-none"
             />

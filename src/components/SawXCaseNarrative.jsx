@@ -10,7 +10,7 @@ const API_STILLS = {
 };
 
 const LOCAL_SCENES = {
-  abandonedClinic: '/media/sawx/scenes/abandoned-clinic.png',
+  abandonedClinic: '/media/sawx/scenes/abandoned-clinic.jpg',
 };
 
 function resolveProxyStill(backdrops, filePath) {

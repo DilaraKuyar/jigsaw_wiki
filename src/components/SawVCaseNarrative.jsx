@@ -7,10 +7,10 @@ const STRAHM_SURVIVES_TMDB_PATH = '/auBk43lQMI9K750HGH2bS5r0ALd.jpg';
 const JOHN_HOFFMAN_TMDB_PATH = '/14a3dzfyPqTefSkCQEqipicMlsY.jpg';
 
 const LOCAL_SCENES = {
-  glassBoxDark: '/media/saw5/scenes/glass-box-dark.png',
-  glassBoxLit: '/media/saw5/scenes/glass-box-lit.png',
-  jillBoxClosed: '/media/saw5/scenes/jill-wooden-box-closed.png',
-  jillBoxOpen: '/media/saw5/scenes/jill-wooden-box.png',
+  glassBoxDark: '/media/saw5/scenes/glass-box-dark.jpg',
+  glassBoxLit: '/media/saw5/scenes/glass-box-lit.jpg',
+  jillBoxClosed: '/media/saw5/scenes/jill-wooden-box-closed.jpg',
+  jillBoxOpen: '/media/saw5/scenes/jill-wooden-box.jpg',
 };
 
 /**
@@ -356,19 +356,6 @@ export default function SawVCaseNarrative({
             aria-label={boxPeeking ? 'Close Jill’s wooden box lid' : 'Open Jill’s wooden box lid'}
             className={`group relative overflow-hidden rounded-sm border bg-black text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${divider}`}
           >
-            {/* Subtle warm light spilling upward from inside the box when opened */}
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-400 motion-reduce:transition-none ${
-                boxPeeking ? 'opacity-100' : 'opacity-0'
-              }`}
-              style={{
-                background:
-                  'radial-gradient(ellipse 52% 45% at 54% 74%, rgba(242, 184, 92, 0.36) 0%, rgba(214, 130, 52, 0.12) 55%, transparent 100%)',
-                mixBlendMode: 'screen',
-              }}
-            />
-
             <div className="relative aspect-[1324/1188] w-full">
               {/* Closed wooden box (default) */}
               <img

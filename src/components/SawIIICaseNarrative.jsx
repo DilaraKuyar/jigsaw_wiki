@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { FILM_CASES } from '../data/filmCases';
 
 const PANORAMAS = {
-  jeff: '/media/saw3/scenes/two-tests-freezer-lit.png',
-  lynn: '/media/saw3/scenes/two-tests-room-lit.png',
+  jeff: '/media/saw3/scenes/two-tests-freezer-lit.jpg',
+  lynn: '/media/saw3/scenes/two-tests-room-lit.jpg',
 };
 
 export default function SawIIICaseNarrative({

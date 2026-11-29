@@ -139,8 +139,8 @@ export default function Saw4Hero({ movieData, hero, t, isLight = false }) {
           <img
             src={
               isLight
-                ? '/backgrounds/light/saw4_empty-tray.png'
-                : '/backgrounds/dark/saw4_empty-tray.png'
+                ? '/backgrounds/light/saw4_empty-tray.jpg'
+                : '/backgrounds/dark/saw4_empty-tray.jpg'
             }
             alt="SAW IV Morgue Autopsy Table with Empty Stainless Tray"
             className={`w-full h-full object-fill select-none ${

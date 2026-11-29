@@ -22,7 +22,7 @@ const CAROUSEL_STEPS = [
   {
     id: 'rules',
     label: 'The Rules',
-    image: '/media/saw6/scenes/carousel-1.png',
+    image: '/media/saw6/scenes/carousel-1.jpg',
     alt: 'Left-side view of the rusted shotgun carousel under an amber pendant lamp',
     stillPath: API_STILLS.rules,
     stillAlt: 'William Easton facing his employees on the shotgun carousel',
@@ -34,7 +34,7 @@ const CAROUSEL_STEPS = [
   {
     id: 'choice',
     label: 'William’s Choice',
-    image: '/media/saw6/scenes/carousel-2.png',
+    image: '/media/saw6/scenes/carousel-2.jpg',
     alt: 'Front-facing view of the rusted carousel platform directly between the rails',
     stillPath: API_STILLS.choice,
     stillAlt: 'The shotgun carousel turning as William weighs which employees to save',
@@ -46,7 +46,7 @@ const CAROUSEL_STEPS = [
   {
     id: 'decision',
     label: 'The Final Decision',
-    image: '/media/saw6/scenes/carousel-3.png',
+    image: '/media/saw6/scenes/carousel-3.jpg',
     alt: 'Low right-side angle looking across the rusted shotgun carousel',
     paragraphs: [
       'William arrives at the last enclosure expecting to make one more choice. On the other side are people who have been watching him go through the tests. One of them knows him as family. The others know him through an insurance decision he made before he ever entered the zoo.',

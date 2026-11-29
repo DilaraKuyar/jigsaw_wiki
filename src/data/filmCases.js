@@ -2,8 +2,8 @@ export const FILM_CASES = {
   'saw-ii': {
     sectionTitle: 'Behind the Monitors',
     image: {
-      dark: '/backgrounds/dark/saw2_plugged.png',
-      light: '/backgrounds/light/saw2_plugged.png',
+      dark: '/backgrounds/dark/saw2_plugged.jpg',
+      light: '/backgrounds/light/saw2_plugged.jpg',
       alt: 'CRT monitor bank inside the abandoned steel plant',
     },
     tabs: [
@@ -37,8 +37,8 @@ export const FILM_CASES = {
         label: 'Lynn’s Room',
         text: 'Lynn has to keep John alive while a second game takes place elsewhere in the building.',
         image: {
-          dark: '/dossiers/gideon-plant.png',
-          light: '/dossiers/gideon-plant.png',
+          dark: '/dossiers/gideon-plant.jpg',
+          light: '/dossiers/gideon-plant.jpg',
           alt: 'Gideon Meatpacking Plant case file photograph',
         },
       },
@@ -47,8 +47,8 @@ export const FILM_CASES = {
         label: 'Jeff’s Route',
         text: 'Jeff encounters the witness, the judge and the driver connected to his son’s death.',
         image: {
-          dark: '/backgrounds/dark/saw3.png',
-          light: '/backgrounds/light/saw3.png',
+          dark: '/backgrounds/dark/saw3.jpg',
+          light: '/backgrounds/light/saw3.jpg',
           alt: 'Stone archway inside the Gideon Meatpacking Plant',
         },
       },
@@ -67,8 +67,8 @@ export const FILM_CASES = {
   'saw-iv': {
     sectionTitle: 'The Last Door',
     image: {
-      dark: '/backgrounds/dark/saw4.png',
-      light: '/backgrounds/light/saw4.png',
+      dark: '/backgrounds/dark/saw4.jpg',
+      light: '/backgrounds/light/saw4.jpg',
       alt: 'Autopsy table and cassette tape recovered from John Kramer',
     },
     tabs: [
@@ -136,8 +136,8 @@ export const FILM_CASES = {
   'saw-vi': {
     sectionTitle: 'Who Gets to Decide?',
     image: {
-      dark: '/backgrounds/dark/saw6.png',
-      light: '/backgrounds/light/saw6.png',
+      dark: '/backgrounds/dark/saw6.jpg',
+      light: '/backgrounds/light/saw6.jpg',
       alt: 'Shotgun carousel chamber inside the abandoned zoo',
     },
     tabs: [
@@ -166,8 +166,8 @@ export const FILM_CASES = {
   'saw-vii': {
     sectionTitle: 'The Survivor Who Lied',
     image: {
-      dark: '/backgrounds/dark/saw7.png',
-      light: '/backgrounds/light/saw7.png',
+      dark: '/backgrounds/dark/saw7.jpg',
+      light: '/backgrounds/light/saw7.jpg',
       alt: 'Red-lit public glass display and countdown timer',
     },
     countdown: true,
@@ -197,8 +197,8 @@ export const FILM_CASES = {
   jigsaw: {
     sectionTitle: 'Two Cases, One Barn',
     image: {
-      dark: '/backgrounds/dark/jigsaw-left.png',
-      light: '/backgrounds/light/jigsaw-left.png',
+      dark: '/backgrounds/dark/jigsaw-left.jpg',
+      light: '/backgrounds/light/jigsaw-left.jpg',
       alt: 'The barn interior under fluorescent lighting',
     },
     tabs: [
@@ -242,8 +242,8 @@ export const FILM_CASES = {
   spiral: {
     sectionTitle: 'The Cases Beneath the City',
     image: {
-      dark: '/backgrounds/dark/spiral.png',
-      light: '/backgrounds/light/spiral.png',
+      dark: '/backgrounds/dark/spiral.jpg',
+      light: '/backgrounds/light/spiral.jpg',
       alt: 'Dark subway tunnel marked with a red spiral',
     },
     tabs: [
@@ -277,8 +277,8 @@ export const FILM_CASES = {
   'saw-x': {
     sectionTitle: 'The Cure That Never Was',
     image: {
-      dark: '/backgrounds/dark/sawx.png',
-      light: '/backgrounds/light/sawx.png',
+      dark: '/backgrounds/dark/sawx.jpg',
+      light: '/backgrounds/light/sawx.jpg',
       alt: 'Skull X-rays and brain scans illuminated on a lightbox',
     },
     tabs: [

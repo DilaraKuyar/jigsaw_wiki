@@ -2,16 +2,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Pause, Play } from 'lucide-react';
 import { FILM_CASES } from '../data/filmCases';
-import { getTmdbImageUrl, resolveActorProfilePath } from '../services/tmdb';
+import { getTmdbImageUrl } from '../services/tmdb';
 
-// Verified TMDB file_path still for John Kramer across the table from Eric's POV (Saw II, tmdbId: 215)
+// Verified TMDB file_path stills for Saw II (tmdbId: 215)
 const JOHN_SMILING_FILE_PATH = '/q86H0AbUwg16pPt8Fz1mMXfXAn2.jpg';
+const ERIC_SEARCH_FILE_PATH = '/eKcv1C4v9CkQE2m3Krj7RCBq8v7.jpg';
 
 const LOCAL_SCENES = {
-  insideHouse: '/media/saw2/scenes/inside-house.png',
-  amandaSitting: '/media/saw2/scenes/amanda-sitting.png',
-  danielSafe: '/media/saw2/scenes/daniel-safe.png',
-  ericTape: '/media/saw2/scenes/eric-tape.png',
+  insideHouse: '/media/saw2/scenes/inside-house.jpg',
+  amandaSitting: '/media/saw2/scenes/amanda-sitting.jpg',
+  danielSafe: '/media/saw2/scenes/daniel-safe.jpg',
+  ericTape: '/media/saw2/scenes/eric-tape.jpg',
   ericTapeAudio: '/media/saw2/audio/eric-saw2-final-tape.mp4',
 };
 
@@ -54,20 +55,9 @@ export default function SawIICaseNarrative({
   const tapeAudioRef = useRef(null);
 
   const johnSmilingUrl = resolveGalleryStill(backdrops, JOHN_SMILING_FILE_PATH);
+  const ericCloseupUrl = resolveGalleryStill(backdrops, ERIC_SEARCH_FILE_PATH);
   const xavierId = findCastId(cast, 'xavier');
   const kerryId = findCastId(cast, 'kerry');
-
-  const ericPerson = (cast || []).find(
-    (person) =>
-      (person.name || '').toLowerCase() === 'donnie wahlberg' ||
-      (person.character || '').toLowerCase().includes('eric matthews')
-  );
-  const ericProfilePath = ericPerson
-    ? resolveActorProfilePath(ericPerson, ericPerson.name)
-    : null;
-  const ericCloseupUrl = ericProfilePath
-    ? getTmdbImageUrl(ericProfilePath, 'w780')
-    : (isLight ? '/backgrounds/light/saw2_plugged.png' : '/backgrounds/dark/saw2_plugged.png');
 
   useEffect(() => {
     if (!endingRevealed) {

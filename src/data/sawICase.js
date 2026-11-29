@@ -24,7 +24,7 @@ export const SAW_I_CASE = {
       key: 'adam',
       title: 'Adam’s Tape',
       subtitle: 'Will you act?',
-      image: '/media/saw1/scenes/adams-tape.png',
+      image: '/media/saw1/scenes/adams-tape.jpg',
       audio: '/media/saw1/audio/adams-tape.m4a',
       duration: 38.8,
       waveform: [38, 25, 78, 69, 97, 90, 92, 32, 86, 87, 76, 81, 79, 100, 100, 72, 78, 68, 77, 82, 57, 71, 55, 75, 83, 62, 94, 87, 59, 90, 21, 35],
@@ -37,7 +37,7 @@ export const SAW_I_CASE = {
       key: 'gordon',
       title: 'Gordon’s Tape',
       subtitle: 'Deadline: 6:00',
-      image: '/media/saw1/scenes/gordons-tape.png',
+      image: '/media/saw1/scenes/gordons-tape.jpg',
       audio: '/media/saw1/audio/gordons-tape.m4a',
       duration: 47.88,
       waveform: [60, 69, 84, 82, 89, 97, 64, 87, 79, 74, 100, 27, 85, 89, 94, 53, 30, 94, 50, 81, 86, 61, 66, 79, 84, 66, 81, 64, 73, 99, 49, 59],
@@ -49,14 +49,14 @@ export const SAW_I_CASE = {
   ],
   scenes: {
     gordonHouse: {
-      surveillanceImage: '/media/saw1/scenes/surveillance-desk.png',
-      openDoorImage: '/media/saw1/scenes/open-door.png',
+      surveillanceImage: '/media/saw1/scenes/surveillance-desk.jpg',
+      openDoorImage: '/media/saw1/scenes/open-door.jpg',
       title: 'The Gordon House',
       text: 'Gordon hears his wife on the phone. At home, Alison and Diana are being held hostage. When Alison fights back, Detective Tapp intervenes, and she and Diana escape.',
       nextLabel: 'Who was inside?',
     },
     zep: {
-      image: '/media/saw1/characters/zep-hospital.png',
+      image: '/media/saw1/characters/zep-hospital.jpg',
       name: 'Zep Hindle',
       roleBeforeReveal: 'Hospital orderly',
       roleAfterReveal: 'He had a tape, too.',
@@ -64,8 +64,8 @@ export const SAW_I_CASE = {
       text: 'Tapp hired Adam to follow Gordon. Later, in the bathroom, Adam finds a photograph of the man holding Gordon’s family hostage. Gordon recognizes him from the hospital. His name is Zep Hindle.',
     },
     amanda: {
-      image: '/media/saw1/characters/amanda-portrait.png',
-      trapImage: '/media/saw1/characters/amanda-bear-trap.png',
+      image: '/media/saw1/characters/amanda-portrait.jpg',
+      trapImage: '/media/saw1/characters/amanda-bear-trap.jpg',
       title: 'Amanda’s Testimony',
       text: 'Before Adam and Gordon woke up in the bathroom, Amanda Young had already survived one of Jigsaw’s games. She told detectives what happened.',
       returnLabel: 'Return to the bathroom',
@@ -73,7 +73,7 @@ export const SAW_I_CASE = {
     ending: {
       zepTapeTitle: 'Zep’s Tape',
       zepTapeText: 'Gordon crawls out to find help. Adam searches Zep for a key and finds a cassette. The voice on it tells Zep how to earn an antidote.',
-      bathroomImage: '/backgrounds/dark/saw1.png',
+      bathroomImage: '/backgrounds/dark/saw1.jpg',
       johnRevealText: 'The man on the bathroom floor gets up. Gordon’s patient, John Kramer, has been in the room the whole time.',
       beforeFirstTapeTitle: 'Before the First Tape',
       beforeFirstTapeText: 'When Adam woke up, the key to his chain slipped down the drain with the bathwater.',
@@ -88,7 +88,7 @@ export const SAW_I_CASE = {
     {
       id: 'amanda',
       title: 'Amanda’s Testimony',
-      image: '/media/saw1/characters/amanda-portrait.png',
+      image: '/media/saw1/characters/amanda-portrait.jpg',
       imageAlt: 'Amanda Young portrait during her police testimony',
       paragraphs: [
         'Months before the bathroom game, Amanda Young wakes up wearing a device locked around her jaw. A recording tells her there is a key and very little time to find it. She escapes and becomes the only known survivor of Jigsaw’s games at the time.',
@@ -98,7 +98,7 @@ export const SAW_I_CASE = {
     {
       id: 'family',
       title: 'Gordon’s Family',
-      image: '/media/saw1/scenes/open-door.png',
+      image: '/media/saw1/scenes/open-door.jpg',
       imageAlt: 'Wooden porch at night with the front door standing ajar',
       paragraphs: [
         'While Gordon searches the bathroom for a way out, Zep holds Alison and Diana hostage at home. He watches Adam and Gordon through the hidden camera. When he forces Alison to call her husband, she uses the chance to warn Gordon about Adam.',
@@ -120,7 +120,7 @@ export const SAW_I_CASE = {
       'Adam searches Zep for a key and finds a third cassette. The recording reveals that Jigsaw poisoned Zep and promised him an antidote if he followed his instructions. The man who held Gordon’s family hostage was following a set of rules of his own.',
       'Then the man on the bathroom floor stands up. He is John Kramer, one of Gordon’s patients and the person behind the games. He tells Adam that the key to his chain was in the bathtub. It slipped down the drain when Adam first woke up.',
     ],
-    image: '/media/saw1/scenes/bathtub-drain-key.png',
+    image: '/media/saw1/scenes/bathtub-drain-key.jpg',
     imageAlt: 'An old brass key resting at the edge of the bathtub drain',
     closing: 'The key was gone before Adam ever heard his tape. John turns out the lights, walks out and shuts the door, leaving Adam chained inside.',
   },

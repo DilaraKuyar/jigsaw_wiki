@@ -283,7 +283,7 @@ export default function Saw2Hero({ movieData, hero, t, isLight = false, onOpenCa
           {/* KATMAN 1: Koyu modda fişsiz masa (animasyon sırasındaki 350ms temel arka plan) */}
           {!isLight && (
             <img
-              src="/backgrounds/dark/saw2.png"
+              src="/backgrounds/dark/saw2.jpg"
               alt="SAW II Television and Rusty Table"
               className={`absolute inset-0 w-full h-full object-fill pointer-events-none ${roomFilter}`}
             />
@@ -293,8 +293,8 @@ export default function Saw2Hero({ movieData, hero, t, isLight = false, onOpenCa
           <img
             src={
               isLight
-                ? '/backgrounds/light/saw2_unplugged.png'
-                : '/backgrounds/dark/saw2_unplugged.png'
+                ? '/backgrounds/light/saw2_unplugged.jpg'
+                : '/backgrounds/dark/saw2_unplugged.jpg'
             }
             alt="SAW II Television and Rusty Table"
             className={`absolute inset-0 w-full h-full object-fill pointer-events-none transition-opacity duration-200 ${roomFilter} ${
@@ -306,8 +306,8 @@ export default function Saw2Hero({ movieData, hero, t, isLight = false, onOpenCa
           <img
             src={
               isLight
-                ? '/backgrounds/light/saw2_plugged.png'
-                : '/backgrounds/dark/saw2_plugged.png'
+                ? '/backgrounds/light/saw2_plugged.jpg'
+                : '/backgrounds/dark/saw2_plugged.jpg'
             }
             alt=""
             aria-hidden="true"
@@ -341,7 +341,7 @@ export default function Saw2Hero({ movieData, hero, t, isLight = false, onOpenCa
               </svg>
             )}
             <img
-              src="/media/saw2/plug.png"
+              src="/media/saw2/plug.jpg"
               alt=""
               aria-hidden="true"
               style={{
@@ -460,7 +460,7 @@ export default function Saw2Hero({ movieData, hero, t, isLight = false, onOpenCa
           >
             {/* Masadaki fişin üzerine gelince hafif vurgu */}
             <img
-              src="/media/saw2/plug.png"
+              src="/media/saw2/plug.jpg"
               alt=""
               aria-hidden="true"
               style={{ width: '78%', transform: 'rotate(2deg)' }}

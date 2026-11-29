@@ -11,6 +11,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useSoundtrack } from '../context/SoundtrackContext';
 import { MAIN_DOSSIER_LINKS } from '../data/characterDossiers';
 import { SAW_LOCATIONS } from '../data/sawLocations';
+import { FILM_HEROES } from '../data/filmHeroes';
 import TrimmedLogo from './TrimmedLogo';
 import { Sun, Moon, ChevronDown, ChevronRight, Volume2, VolumeX } from 'lucide-react';
 
@@ -32,6 +33,19 @@ export default function Navbar() {
   const currentCharacterSlug = pathParts[0] === 'characters' && pathParts[1] ? pathParts[1] : null;
   const currentLocationSlug = pathParts[0] === 'locations' && pathParts[1] ? pathParts[1] : null;
   const activeMovieConfig = currentMovieSlug ? getMovieConfigBySlug(currentMovieSlug) : null;
+
+  const prefetchFilm = (movie) => {
+    if (!movie) return;
+    fetchMovieFullData(movie.tmdbId).catch(() => {});
+    const heroCfg = FILM_HEROES[movie.slug];
+    const heroSrc = isLight
+      ? heroCfg?.lightLocalImage || heroCfg?.localImage
+      : heroCfg?.localImage;
+    if (heroSrc) {
+      const img = new Image();
+      img.src = heroSrc;
+    }
+  };
 
   useEffect(() => {
     setOpenMenu(null);
@@ -230,6 +244,8 @@ export default function Navbar() {
                         <Link
                           key={movie.slug}
                           to={`/movies/${movie.slug}`}
+                          onMouseEnter={() => prefetchFilm(movie)}
+                          onFocus={() => prefetchFilm(movie)}
                           className={`group relative flex items-center justify-between rounded-xs border px-3 py-2 text-xs font-cinzel font-bold tracking-wider transition-all duration-250 ${
                             isActive
                               ? 'bg-[#782A25] text-[#FAF6E8] border-[#a8362e] shadow-[0_0_16px_rgba(122,28,24,0.45)]'
