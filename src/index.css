@@ -875,8 +875,11 @@
     transition: opacity 260ms ease-out;
   }
 
-  .tape-waveform {
-    opacity: 0.55;
+  .tape-waveform-bar {
+    opacity: 0.48;
+    transform-origin: center;
+    will-change: transform, opacity;
+    transition: opacity 120ms linear;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -888,19 +891,6 @@
   @keyframes tape-notes-in {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
-  }
-
-  .tape-waveform-playing {
-    opacity: 0.9;
-  }
-
-  .tape-waveform-playing span {
-    animation: tape-waveform-pulse 520ms ease-in-out infinite alternate;
-  }
-
-  @keyframes tape-waveform-pulse {
-    from { transform: scaleY(.45); }
-    to { transform: scaleY(1); }
   }
 
   .movie-hero-copy-below {
@@ -927,4 +917,343 @@
 @keyframes saw-vii-frame-blink {
   from { opacity: 1; }
   to { opacity: 0; }
+}
+
+@keyframes saw2CassetteSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(44px) rotate(5.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-saw2-cassette-in {
+    animation: saw2CassetteSlideIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* SAW VI Hero -> The Carousel match-cut zoom (center hub to center hub) */
+  .saw6-hero-zooming [data-saw6-hero-media] {
+    transform-origin: 74.5% 46%;
+    transform: scale(1.9);
+    transition: transform 460ms cubic-bezier(0.35, 0.05, 0.72, 1);
+  }
+
+  .saw6-hero-zooming .movie-hero-copy {
+    opacity: 0;
+    transition: opacity 240ms ease-out;
+  }
+
+  .animate-saw6-carousel-reveal {
+    transform-origin: 59.5% 48%;
+    animation: saw6CarouselReveal 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* SAW VI Carousel — 600ms camera dolly transition (~180ms blurred overlap, zero rotation) */
+  .saw6-leave-fwd {
+    animation: saw6LeaveFwd 390ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .saw6-enter-fwd {
+    animation: saw6EnterFwd 390ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
+  }
+
+  .saw6-leave-fwd-dip {
+    animation: saw6LeaveFwdDip 390ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .saw6-enter-fwd-dip {
+    animation: saw6EnterFwdDip 390ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
+  }
+
+  .saw6-leave-bwd {
+    animation: saw6LeaveBwd 390ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .saw6-enter-bwd {
+    animation: saw6EnterBwd 390ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
+  }
+
+  .saw6-leave-bwd-rise {
+    animation: saw6LeaveBwdRise 390ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .saw6-enter-bwd-rise {
+    animation: saw6EnterBwdRise 390ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
+  }
+}
+
+@keyframes saw6CarouselReveal {
+  from {
+    transform: scale(1.58);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes saw6LeaveFwd {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: none;
+  }
+  54% {
+    opacity: 0.92;
+    transform: translate3d(-2.2%, 0, 0) scale(1.03);
+    filter: url(#saw6-hblur);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-4%, 0, 0) scale(1.055);
+    filter: url(#saw6-hblur);
+  }
+}
+
+@keyframes saw6EnterFwd {
+  0% {
+    opacity: 0;
+    transform: translate3d(3.6%, 0, 0) scale(1.035);
+    filter: url(#saw6-hblur);
+  }
+  46% {
+    opacity: 0.9;
+    transform: translate3d(1.2%, 0, 0) scale(1.015);
+    filter: url(#saw6-hblur);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: none;
+  }
+}
+
+@keyframes saw6LeaveFwdDip {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: none;
+  }
+  54% {
+    opacity: 0.92;
+    transform: translate3d(-2.2%, 3px, 0) scale(1.03);
+    filter: url(#saw6-hblur);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-4%, 6px, 0) scale(1.055);
+    filter: url(#saw6-hblur);
+  }
+}
+
+@keyframes saw6EnterFwdDip {
+  0% {
+    opacity: 0;
+    transform: translate3d(3.6%, -5px, 0) scale(1.035);
+    filter: url(#saw6-hblur);
+  }
+  46% {
+    opacity: 0.9;
+    transform: translate3d(1.2%, -1px, 0) scale(1.015);
+    filter: url(#saw6-hblur);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: none;
+  }
+}
+
+@keyframes saw6LeaveBwd {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: none;
+  }
+  54% {
+    opacity: 0.92;
+    transform: translate3d(2.2%, 0, 0) scale(1.03);
+    filter: url(#saw6-hblur);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(4%, 0, 0) scale(1.055);
+    filter: url(#saw6-hblur);
+  }
+}
+
+@keyframes saw6EnterBwd {
+  0% {
+    opacity: 0;
+    transform: translate3d(-3.6%, 0, 0) scale(1.035);
+    filter: url(#saw6-hblur);
+  }
+  46% {
+    opacity: 0.9;
+    transform: translate3d(-1.2%, 0, 0) scale(1.015);
+    filter: url(#saw6-hblur);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: none;
+  }
+}
+
+@keyframes saw6LeaveBwdRise {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: none;
+  }
+  54% {
+    opacity: 0.92;
+    transform: translate3d(2.2%, -3px, 0) scale(1.03);
+    filter: url(#saw6-hblur);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(4%, -6px, 0) scale(1.055);
+    filter: url(#saw6-hblur);
+  }
+}
+
+@keyframes saw6EnterBwdRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(-3.6%, 5px, 0) scale(1.035);
+    filter: url(#saw6-hblur);
+  }
+  46% {
+    opacity: 0.9;
+    transform: translate3d(-1.2%, 1px, 0) scale(1.015);
+    filter: url(#saw6-hblur);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: none;
+  }
+}
+
+
+/* ============================================================================
+   SAW X: Right-side slide page-curl peel overlay (seamless scroll illusion)
+   ============================================================================ */
+@keyframes sawXSlidePeelRight {
+  0% {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 100% 100%, 0% 100%);
+    transform: translate3d(0, 0, 0) rotate(0deg) rotateY(0deg);
+    filter: brightness(1);
+    opacity: 1;
+  }
+  22% {
+    clip-path: polygon(0% 0%, 74% 0%, 100% 34%, 100% 100%, 0% 100%);
+    transform: translate3d(-1%, 0.5%, 0) rotate(-1.2deg) rotateY(5deg);
+    filter: brightness(1.05);
+    opacity: 1;
+  }
+  54% {
+    clip-path: polygon(0% 0%, 28% 0%, 84% 100%, 84% 100%, 0% 100%);
+    transform: translate3d(-4.5%, 2%, 0) rotate(-4deg) rotateY(11deg);
+    filter: brightness(1.09);
+    opacity: 0.96;
+  }
+  80% {
+    clip-path: polygon(0% 0%, 0% 18%, 36% 100%, 36% 100%, 0% 100%);
+    transform: translate3d(-9%, 4%, 0) rotate(-7.5deg) rotateY(16deg);
+    filter: brightness(1.12);
+    opacity: 0.72;
+  }
+  100% {
+    clip-path: polygon(0% 100%, 0% 100%, 0% 100%, 0% 100%, 0% 100%);
+    transform: translate3d(-14%, 6%, 0) rotate(-10deg) rotateY(20deg);
+    filter: brightness(1.14);
+    opacity: 0;
+  }
+}
+
+@keyframes sawXSlideCurlRight {
+  0% {
+    transform: translate3d(110%, -35%, 0) rotate(28deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  82% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(-120%, 35%, 0) rotate(28deg);
+    opacity: 0;
+  }
+}
+
+.sawx-hero-peeling {
+  transform-origin: 0% 100%;
+  will-change: clip-path, transform, opacity;
+  animation: sawXSlidePeelRight 920ms cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
+}
+
+.sawx-peel-sheen {
+  will-change: transform, opacity;
+  animation: sawXSlideCurlRight 920ms cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sawx-hero-peeling,
+  .sawx-peel-sheen {
+    animation: none;
+  }
+}
+
+/* ============================================================================
+   SAW X: 1-second fullscreen pig-mask lunge before settling back into stage
+   ============================================================================ */
+@keyframes sawXPigLunge {
+  0% {
+    opacity: 0;
+    transform: scale(1.02) translate3d(0, 0, 0);
+    filter: brightness(0.35) contrast(1.18);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1.12) translate3d(0, 0, 0);
+    filter: brightness(0.92) contrast(1.24);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.22) translate3d(-0.6%, 0.4%, 0);
+    filter: brightness(1.04) contrast(1.3);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.28) translate3d(0.5%, -0.35%, 0);
+    filter: brightness(0.98) contrast(1.32);
+  }
+  82% {
+    opacity: 0.92;
+    transform: scale(1.16) translate3d(0, 0, 0);
+    filter: brightness(0.75) contrast(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.94) translate3d(0, 0, 0);
+    filter: brightness(0.2) contrast(1.2);
+  }
+}
+
+.sawx-pig-lunge {
+  will-change: transform, opacity, filter;
+  animation: sawXPigLunge 1050ms cubic-bezier(0.22, 0.06, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sawx-pig-lunge {
+    animation: none;
+  }
 }

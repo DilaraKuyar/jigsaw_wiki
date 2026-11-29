@@ -1,11 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Volume2, VolumeX, SkipForward } from 'lucide-react';
+import { Volume2, VolumeX, SkipForward, Play } from 'lucide-react';
 
 /**
  * Kullanıcı siteyi ilk açtığında film başlığı (opening title) gibi oynatılan intro_saw.mp4 bileşeni.
- * - Varsayılan olarak SES AÇIK (isMuted = false) gelir; kişi isterse sol alttan kapatabilir.
- * - Donma olmaması için arka plan sayfası intro sırasında yüklenmez ve video GPU katmanında (transform-gpu) akıcı oynar.
- * - Bu ekran açıkken sağdaki aşağı inme barı (scrollbar) tamamen kaldırılır.
+ * - Doğrudan sesli (muted = false, volume = 1) başlatmayı dener.
+ * - Tarayıcı sesli otomatik oynatmayı engellerse videoyu sessiz harcamak yerine
+ *   00:00'da bekleyip tek tıkla tam sesli başlatan sinematik giriş kapısı gösterir.
  */
 export default function IntroVideoOverlay({ onFinish }) {
   const videoRef = useRef(null);
@@ -13,6 +13,7 @@ export default function IntroVideoOverlay({ onFinish }) {
   const reduceMotion = typeof window !== 'undefined'
     && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [isMuted, setIsMuted] = useState(reduceMotion);
+  const [needsUserStart, setNeedsUserStart] = useState(false);
 
   // Intro sayfası açıkken sağdaki kaydırma çubuğunu (scrollbar) tamamen gizle
   useEffect(() => {
@@ -30,7 +31,7 @@ export default function IntroVideoOverlay({ onFinish }) {
     };
   }, []);
 
-  // Videoyu başlangıçta doğrudan ses açık (volume = 1, muted = false) başlat
+  // Videoyu başlangıçta doğrudan ses açık (volume = 1, muted = false) başlatmayı dene
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -40,24 +41,28 @@ export default function IntroVideoOverlay({ onFinish }) {
 
     const p = video.play();
     if (p !== undefined) {
-      p.catch(() => {
-        // Tarayıcı sesli otomatik oynatmaya ilk karede izin vermezse videonun donmaması için
-        // hemen akışı başlat ve ilk tıklama/tuş ile sesi aç
-        video.muted = true;
-        video.play().catch(() => { });
-
-        const enableSoundOnFirstInteraction = () => {
-          if (videoRef.current) {
-            videoRef.current.muted = false;
-            videoRef.current.volume = 1.0;
-            setIsMuted(false);
-          }
-        };
-        window.addEventListener('pointerdown', enableSoundOnFirstInteraction, { once: true });
-        window.addEventListener('keydown', enableSoundOnFirstInteraction, { once: true });
+      p.then(() => {
+        setNeedsUserStart(false);
+      }).catch(() => {
+        // Tarayıcı sesli otomatik oynatmayı engellerse 00:00'da bekle ve
+        // kullanıcının tek tıkla tam sesli başlatabileceği sinematik kapıyı göster
+        video.pause();
+        video.currentTime = 0;
+        setNeedsUserStart(true);
       });
     }
   }, [reduceMotion]);
+
+  const handleEnterWithSound = () => {
+    const video = videoRef.current;
+    setNeedsUserStart(false);
+    if (!video) return;
+    video.currentTime = 0;
+    video.muted = false;
+    video.volume = 1.0;
+    setIsMuted(false);
+    video.play().catch(() => {});
+  };
 
   const triggerZoomTransition = () => {
     if (isZoomingOut) return;
@@ -92,11 +97,37 @@ export default function IntroVideoOverlay({ onFinish }) {
           src="/media/intro_saw.mp4"
           preload="metadata"
           playsInline
-          autoPlay
           onEnded={triggerZoomTransition}
           onError={triggerZoomTransition}
           className="max-w-full max-h-full w-full h-full object-contain bg-black transform-gpu"
         />
+
+        {/* Tarayıcı sesli otomatik oynatmayı engellediyse 00:00'dan tam sesli başlatma kapısı */}
+        {needsUserStart && !isZoomingOut && (
+          <div className="absolute inset-0 z-[105] flex flex-col items-center justify-center gap-6 bg-black/92 px-6 text-center">
+            <div className="space-y-2">
+              <p className="font-mono-saw text-[11px] font-bold tracking-[0.28em] text-[#e9c389] uppercase">
+                The Jigsaw Case Archive
+              </p>
+              <h1 className="font-cinzel text-4xl font-black tracking-[0.18em] text-[#FAF6E8] sm:text-6xl">
+                SAW
+              </h1>
+              <div
+                className="mx-auto h-[2px] w-32 rounded-full"
+                style={{ background: 'linear-gradient(90deg, transparent, #8b1e18 50%, transparent)' }}
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleEnterWithSound}
+              className="group inline-flex cursor-pointer items-center gap-3 rounded-sm border border-[#a8362e] bg-[#782E28] px-7 py-3.5 font-cinzel text-sm font-bold tracking-[0.18em] text-[#FAF6E8] uppercase shadow-[0_0_32px_rgba(140,24,18,0.55)] transition-all duration-300 hover:border-[#e9c389]/80 hover:bg-[#92221d] hover:shadow-[0_0_44px_rgba(185,36,28,0.75)] sm:text-base"
+            >
+              <Play className="h-4 w-4 fill-current transition-transform duration-200 group-hover:scale-110" />
+              <span>Enter with Sound</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Sol Alt: Ses Açık / Kapat Butonu (Başlangıçta Ses Açık gelir, kişi isterse kapatır) */}

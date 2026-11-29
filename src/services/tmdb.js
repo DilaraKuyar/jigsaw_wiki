@@ -1,7 +1,7 @@
 /**
  * SAW Universe 10 Film Configuration & TMDB API Service
  * - Roman numerals are used for SAW I - VII.
- * - 8th film is JIGSAW, 9th film is SAW X, 10th film is SPIRAL.
+ * - 8th film is JIGSAW, 9th film is SPIRAL (2021), 10th film is SAW X (2023).
  * - Top-left logo area matches the user's selected TMDB logo path via the API.
  * - SPIRAL top-left logo area is kept empty for now per user request.
  */
@@ -96,19 +96,8 @@ export const SAW_MOVIES = [
     tagline: 'He is everything. He is everywhere. He is everyone.',
   },
   {
-    slug: 'saw-x',
-    order: 9,
-    navLabel: 'SAW X',
-    title: 'SAW X',
-    fullTitle: 'Saw X (2023)',
-    tmdbId: 951491,
-    preferredLogoPath: '/1zoSHMP1aY8IG6iEbNk2ulHyFq5.png',
-    logoUrl: 'https://image.tmdb.org/t/p/original/1zoSHMP1aY8IG6iEbNk2ulHyFq5.png',
-    tagline: 'Witness the return of Jigsaw.',
-  },
-  {
     slug: 'spiral',
-    order: 10,
+    order: 9,
     navLabel: 'SPIRAL',
     title: 'SPIRAL',
     fullTitle: 'Spiral: From the Book of Saw (2021)',
@@ -116,6 +105,17 @@ export const SAW_MOVIES = [
     preferredLogoPath: null, // Kept empty per user request
     logoUrl: null,
     tagline: 'Want to play a game, Detective?',
+  },
+  {
+    slug: 'saw-x',
+    order: 10,
+    navLabel: 'SAW X',
+    title: 'SAW X',
+    fullTitle: 'Saw X (2023)',
+    tmdbId: 951491,
+    preferredLogoPath: '/1zoSHMP1aY8IG6iEbNk2ulHyFq5.png',
+    logoUrl: 'https://image.tmdb.org/t/p/original/1zoSHMP1aY8IG6iEbNk2ulHyFq5.png',
+    tagline: 'Witness the return of Jigsaw.',
   },
 ];
 

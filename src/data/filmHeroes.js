@@ -89,8 +89,7 @@ export const FILM_HEROES = {
     runtime: 90,
     alt: 'A crowd gathers outside a red-lit glass display',
     desc: [
-      'Glued to the seat of his own car, a man must watch the engine tear his friends apart.',
-      'Meanwhile Bobby Dagen, famous for a trap he never survived, faces the real game.',
+      'A Jigsaw game unfolds behind glass in a crowded shopping plaza. People stop to watch. By the time they realize what they’re seeing, the clock is already running.',
     ],
   },
   jigsaw: {
@@ -106,8 +105,7 @@ export const FILM_HEROES = {
     runtime: 92,
     alt: 'Five people chained with buckets on their heads under alternating fluorescent tubes',
     desc: [
-      "Ten years after John Kramer's death, bodies start turning up again.",
-      'Five strangers wake up chained in a barn with buckets over their heads. Is Jigsaw back?',
+      'John Kramer has been dead for ten years when bodies start turning up again. The police recognize Jigsaw’s methods. Inside a barn, five strangers hear his voice.',
     ],
   },
   'saw-x': {
@@ -116,10 +114,10 @@ export const FILM_HEROES = {
     fullBleed: true,
     year: 2023,
     runtime: 118,
+    timelineLabel: 'Set between Saw and Saw II',
     alt: 'Skull X-rays and brain scans on a lightbox',
     desc: [
-      'Dying of cancer, John Kramer travels to Mexico for a miracle cure — and learns it was a scam.',
-      'Now the con artists will play his game.',
+      'With only months to live, John Kramer travels to Mexico for an experimental treatment. He leaves believing the surgery worked. When he returns to thank the people who treated him, the clinic is empty.',
     ],
   },
   spiral: {
@@ -127,14 +125,14 @@ export const FILM_HEROES = {
     lightLocalImage: '/backgrounds/light/spiral.png',
     fullBleed: true,
     spiralLamp: true,
+    alternateTitle: 'From the Book of Saw',
     backdropPath: '/e17rqNSjdlpIYW4p31UXdC3ZyNu.jpg',
     focus: '55% center',
     year: 2021,
     runtime: 93,
     alt: 'A dark tunnel marked with a red spiral under a warm caged lamp',
     desc: [
-      'A copycat killer hunts corrupt cops with Jigsaw-style traps.',
-      'Detective Zeke Banks follows the spiral marks deeper into his own precinct.',
+      'A detective is found dead in a subway tunnel. Zeke Banks recognizes the kind of trap that made Jigsaw infamous. Then the killer starts sending packages to the precinct.',
     ],
   },
 };

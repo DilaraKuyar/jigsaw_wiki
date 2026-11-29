@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
+import { getCharacterRoute } from '../data/characterDossiers';
 import { X } from 'lucide-react';
 import { getTmdbImageUrl, isActorBlackAndWhite } from '../services/tmdb';
 
@@ -18,7 +19,7 @@ function Mugshot({ character, person, onClose }) {
   const forceBw = Boolean(person?.blackAndWhite || isActorBlackAndWhite(character.actor));
   return (
     <Link
-      to={person ? `/characters/${person.id}` : '/characters'}
+      to={person ? getCharacterRoute(person) : '/characters'}
       onClick={onClose}
       className="group flex w-28 flex-col items-center gap-1.5 sm:w-32"
     >
@@ -79,17 +80,24 @@ export default function ConnectionNote({ connection, from, to, people, onClose }
           <X className="h-5 w-5" />
         </button>
 
-        <p className="font-mono-saw text-[11px] font-bold uppercase tracking-[0.25em] text-[#a4161a]">
-          Connection Note · {TYPE_LABELS[connection.type]}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono-saw text-[11px] font-bold uppercase tracking-[0.22em] text-[#a4161a]">
+          <span>Connection Note &middot; {TYPE_LABELS[connection.type]}</span>
+          {connection.films && (
+            <span className="rounded-xs border border-[#a4161a]/35 bg-[#a4161a]/10 px-1.5 py-0.5 text-[10px] tracking-[0.14em]">
+              {connection.films}
+            </span>
+          )}
+        </div>
 
         <div className="mt-5 flex items-center justify-between gap-2">
           <Mugshot character={from} person={people[from.key]} onClose={onClose} />
           <div className="flex flex-1 flex-col items-center gap-2">
             <svg viewBox="0 0 120 30" className="w-full max-w-[140px]" aria-hidden="true">
-              <path d="M2 10 Q60 34 118 10" fill="none" stroke="#c1121f" strokeWidth="3" strokeLinecap="round" />
-              <circle cx="3" cy="10" r="4" fill="#d00000" />
-              <circle cx="117" cy="10" r="4" fill="#d00000" />
+              <path d="M4 10 Q60 32 116 10" fill="none" stroke="rgba(0,0,0,0.22)" strokeWidth="1.8" transform="translate(1 2.5)" strokeLinecap="round" />
+              <path d="M4 10 Q60 32 116 10" fill="none" stroke="#9e1922" strokeWidth="1.7" strokeLinecap="round" />
+              <path d="M4 10 Q60 32 116 10" fill="none" stroke="rgba(255,195,180,0.45)" strokeWidth="0.6" strokeDasharray="1.5 2.5" strokeLinecap="round" />
+              <circle cx="4" cy="10" r="3.6" fill="#a4161a" />
+              <circle cx="116" cy="10" r="3.6" fill="#a4161a" />
             </svg>
             <h3 className="text-center font-cinzel text-base font-black uppercase tracking-wider text-[#a4161a] sm:text-lg">
               {connection.label}

@@ -341,7 +341,7 @@ export default function Saw2Hero({ movieData, hero, t, isLight = false, onOpenCa
               </svg>
             )}
             <img
-              src="/media/plug.png"
+              src="/media/saw2/plug.png"
               alt=""
               aria-hidden="true"
               style={{
@@ -400,9 +400,9 @@ export default function Saw2Hero({ movieData, hero, t, isLight = false, onOpenCa
           {/* Billy SAW II Videosu */}
           <video
             ref={videoRef}
-            src="/media/billy-saw2.mp4"
+            src="/media/saw2/billy-saw2.mp4"
             playsInline
-            preload="auto"
+            preload="none"
             className={`w-full h-full object-cover transition-opacity duration-100 ${
               phase === 'playing' ? 'opacity-100' : 'opacity-0'
             }`}
@@ -460,7 +460,7 @@ export default function Saw2Hero({ movieData, hero, t, isLight = false, onOpenCa
           >
             {/* Masadaki fişin üzerine gelince hafif vurgu */}
             <img
-              src="/media/plug.png"
+              src="/media/saw2/plug.png"
               alt=""
               aria-hidden="true"
               style={{ width: '78%', transform: 'rotate(2deg)' }}

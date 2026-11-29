@@ -49,7 +49,7 @@ const translations = {
   castSectionTitle: 'CAST & CHARACTERS',
   filterCastPlaceholder: 'Filter actor or character in this film...',
   noPortrait: 'No Portrait',
-  unknownRole: 'Unknown Role',
+  unknownRole: 'Character unnamed (Actor only)',
   movieScenesTitle: 'Film Scenes',
   sceneAlt: 'scene',
 
@@ -59,7 +59,7 @@ const translations = {
   charactersHeading: 'CHARACTERS & CAST',
   charactersSearchPlaceholder: 'Search actor or character (e.g., Tobin Bell, Jigsaw)...',
   filmCount: 'Films',
-  characterDefault: 'Character',
+  characterDefault: 'Character unnamed (Actor only)',
   loadMoreCharacters: 'Load More Characters',
   remaining: 'Remaining',
 

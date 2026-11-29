@@ -33,11 +33,13 @@ export default function EvidenceScene({
           isLight ? 'ring-1 ring-[#7A1C18]/30 shadow-md' : 'ring-1 ring-[#a78753]/30'
         }`}>
           <div className="absolute inset-0">{children}</div>
-          <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/85 via-black/55 to-transparent px-3 pt-3 pb-6 sm:px-6 sm:pt-5 sm:pb-10">
-            <p className="max-w-[43ch] font-mono text-[11px] leading-snug text-[#faf5e5] sm:text-sm sm:leading-relaxed">
-              {introduction}
-            </p>
-          </div>
+          {introduction && (
+            <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/85 via-black/55 to-transparent px-3 pt-3 pb-6 sm:px-6 sm:pt-5 sm:pb-10">
+              <p className="max-w-[43ch] font-mono text-[11px] leading-snug text-[#faf5e5] sm:text-sm sm:leading-relaxed">
+                {introduction}
+              </p>
+            </div>
+          )}
         </div>
 
         <div className={`relative z-10 w-full rounded-sm border px-4 py-3 sm:p-5 ${

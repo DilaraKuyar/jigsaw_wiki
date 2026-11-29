@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { getTmdbImageUrl, isActorBlackAndWhite } from '../services/tmdb';
+import { getCharacterRoute } from '../data/characterDossiers';
 import {
   BOARD_WIDTH,
   BOARD_HEIGHT,
@@ -139,7 +140,7 @@ export default function SuspectCard({
   const tilt = character.tilt ?? 0;
   const photo = person?.profile_path ? getTmdbImageUrl(person.profile_path, 'original') : null;
   const forceBw = Boolean(person?.blackAndWhite || isActorBlackAndWhite(character.actor));
-  const to = person ? `/characters/${person.id}` : '/characters';
+  const to = person ? getCharacterRoute(person) : '/characters';
   const pinBg = PIN_GRADIENTS[character.pinColor] || PIN_GRADIENTS.red;
   const clipPath =
     NEWSPAPER_CLIP_PATHS[(character.clipVariant ?? index) % NEWSPAPER_CLIP_PATHS.length];
@@ -153,7 +154,11 @@ export default function SuspectCard({
       onBlur={() => onHover(null)}
       title={`${character.name} — ${character.actor} (${character.films})`}
       className={`group absolute block origin-center transition-[opacity,filter] duration-300 hover:z-40 focus-visible:z-40 focus-visible:outline-none ${
-        dimmed ? 'brightness-[0.42] saturate-[0.4]' : ''
+        dimmed
+          ? isDarkBoard
+            ? 'brightness-[0.38] saturate-[0.35] opacity-75'
+            : 'opacity-40 saturate-[0.55] brightness-[0.92]'
+          : ''
       } ${highlighted ? 'z-30' : 'z-10'}`}
       style={{
         left: `${((character.x - w / 2) / BOARD_WIDTH) * 100}%`,
@@ -174,8 +179,15 @@ export default function SuspectCard({
         {isDarkBoard ? (
           /* ===================================================================
              KOYU MOD: KESİLMİŞ & ESKİTİLMİŞ GAZETE KÜPÜRÜ TASARIMI
+             -> Üzerine gelindiğinde Polaroid/küpür çerçevesi hafifçe ışıldar
              =================================================================== */
-          <div className="relative h-full w-full drop-shadow-[0_14px_24px_rgba(0,0,0,0.88)]">
+          <div
+            className={`relative h-full w-full transition-[filter] duration-300 ${
+              highlighted
+                ? 'drop-shadow-[0_0_24px_rgba(233,195,137,0.52)] drop-shadow-[0_14px_26px_rgba(0,0,0,0.95)]'
+                : 'drop-shadow-[0_14px_24px_rgba(0,0,0,0.88)]'
+            }`}
+          >
             {/* Köşedeki sararmış selobant parçası */}
             <span
               aria-hidden="true"
@@ -270,19 +282,24 @@ export default function SuspectCard({
           </div>
         ) : (
           /* ===================================================================
-             AÇIK MOD: KLASİK ESKİTİLMİŞ POLAROID BASKI
+             AÇIK MOD: YÜKSEK KONTRASTLI ARŞİV POLAROID KARTI
+             -> Sıcak manila pano üzerinde net kemik beyazı çerçeve + hover ışıldaması
              =================================================================== */
           <>
             <div
-              className="relative flex h-full w-full flex-col justify-between bg-[#e5dac3] p-[4.5%] pb-[2.5%] shadow-[0_2px_3px_rgba(0,0,0,0.45),0_12px_20px_-6px_rgba(0,0,0,0.72),0_24px_34px_-12px_rgba(0,0,0,0.6)] transition-shadow duration-300 group-hover:shadow-[0_4px_6px_rgba(0,0,0,0.5),0_24px_36px_-8px_rgba(0,0,0,0.85)]"
+              className={`relative flex h-full w-full flex-col justify-between bg-[#FCF9F0] border p-[4.5%] pb-[2.5%] transition-all duration-300 ${
+                highlighted
+                  ? 'border-[#782A25] ring-2 ring-[#782A25]/45 shadow-[0_0_26px_rgba(120,42,37,0.34),0_16px_30px_-8px_rgba(33,29,25,0.32)]'
+                  : 'border-[#211D19]/28 shadow-[0_4px_12px_rgba(33,29,25,0.22),0_12px_24px_-8px_rgba(33,29,25,0.26)] group-hover:border-[#782A25]/70'
+              }`}
               style={{
                 backgroundImage:
-                  'radial-gradient(circle at 50% 45%, #efe6d2 0%, #e2d6bd 72%, #d1c2a5 100%)',
+                  'linear-gradient(180deg, #FFFDF8 0%, #FAF5E7 78%, #EFE6D1 100%)',
               }}
             >
-              <div className="relative h-[82%] w-full overflow-hidden bg-[#181614]">
+              <div className="relative h-[82%] w-full overflow-hidden bg-[#1e1a16] border border-[#211D19]/15">
                 {loading ? (
-                  <div className="h-full w-full animate-pulse bg-[#2d2924]" />
+                  <div className="h-full w-full animate-pulse bg-[#dfd6c3]" />
                 ) : photo ? (
                   <img
                     src={photo}
@@ -290,8 +307,8 @@ export default function SuspectCard({
                     loading="lazy"
                     className={`h-full w-full object-cover object-[50%_18%] transition-[filter,transform] duration-500 group-hover:scale-[1.03] ${
                       forceBw
-                        ? 'grayscale contrast-[1.18] brightness-[0.92]'
-                        : 'saturate-[0.78] sepia-[16%] contrast-[1.12] brightness-[0.92] group-hover:saturate-100 group-hover:sepia-0'
+                        ? 'grayscale contrast-[1.12] brightness-[0.98]'
+                        : 'saturate-[0.88] contrast-[1.06] brightness-[0.98] group-hover:saturate-100'
                     }`}
                   />
                 ) : (
@@ -300,24 +317,19 @@ export default function SuspectCard({
                   </div>
                 )}
 
-                <div
-                  className="pointer-events-none absolute inset-0 opacity-25 mix-blend-overlay"
-                  style={{ backgroundImage: GRAIN, backgroundSize: '150px' }}
-                />
-                <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_2.4cqw_rgba(0,0,0,0.65)]" />
-                <span className="absolute left-[4%] top-[4%] bg-[#1c1915]/75 px-[0.3cqw] py-[0.05cqw] font-['Special_Elite',monospace] text-[clamp(5px,0.52cqw,9px)] tracking-wider text-[#e5dac3]/95">
+                <span className="absolute left-[4%] top-[4%] bg-[#211D19]/80 px-[0.35cqw] py-[0.06cqw] font-mono-saw text-[clamp(5px,0.5cqw,8.5px)] font-bold tracking-wider text-[#FAF6E8]">
                   EXH. {String(index + 1).padStart(2, '0')}
                 </span>
               </div>
 
               <div className="flex h-[18%] items-center justify-center pt-[1%]">
                 <span
-                  className={`block text-center font-['Caveat',cursive] font-semibold tracking-wide text-[#241f1a] leading-none ${
+                  className={`block text-center font-baskerville font-bold tracking-tight text-[#211D19] leading-none ${
                     character.center
-                      ? 'text-[clamp(14px,2.05cqw,33px)]'
+                      ? 'text-[clamp(11px,1.4cqw,22px)]'
                       : character.w && character.w < 170
-                        ? 'text-[clamp(9px,1.25cqw,19px)]'
-                        : 'text-[clamp(11px,1.45cqw,23px)]'
+                        ? 'text-[clamp(7.5px,0.92cqw,14px)]'
+                        : 'text-[clamp(8.5px,1.08cqw,16px)]'
                   }`}
                 >
                   {character.displayName || character.name}
@@ -327,8 +339,8 @@ export default function SuspectCard({
 
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-[1%] z-30 h-[1.05cqw] w-[1.05cqw] -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0.2cqw_0.35cqw_0.3cqw_rgba(0,0,0,0.75)]"
-              style={{ background: pinBg }}
+              className="pointer-events-none absolute left-1/2 top-[1%] z-30 h-[1.05cqw] w-[1.05cqw] -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0.15cqw_0.25cqw_0.25cqw_rgba(33,29,25,0.45)]"
+              style={{ background: PIN_GRADIENTS.red }}
             />
           </>
         )}

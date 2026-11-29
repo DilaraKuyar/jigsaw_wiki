@@ -12,7 +12,7 @@ import SawVIIBackdrop from './SawVIIBackdrop';
  *  - hero:   data/filmHeroes.js içindeki film kaydı
  *  - movieData: TMDB film detayı (vizyon yılı / süre için; yoksa hero'daki değerler)
  */
-export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, isLight = false }) {
+export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, isLight = false, zooming = false, fullViewport = false }) {
   // TMDB API yanıtından canlı yıl, süre ve sahne görseli eşleşmesini al; API yüklenirken hero yapılandırmasını yedek olarak kullan
   const year = movieData?.release_date?.slice(0, 4) || hero.year;
   const runtime = movieData?.runtime || hero.runtime;
@@ -35,7 +35,7 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
 
   return (
     <section
-      className={`relative w-full overflow-hidden ${
+      className={`relative w-full overflow-hidden ${zooming ? 'saw6-hero-zooming' : ''} ${
         useLightHero
           ? 'bg-transparent'
           : isWarmRust
@@ -56,8 +56,15 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
         />
       )}
 
-      <div className="relative w-full min-h-[540px] sm:min-h-[640px] lg:min-h-[740px]">
+      <div
+        className={`relative w-full ${
+          fullViewport
+            ? 'min-h-[max(540px,calc(100svh-4rem))] flex items-center'
+            : 'min-h-[540px] sm:min-h-[640px] lg:min-h-[740px]'
+        }`}
+      >
         <div
+          data-saw6-hero-media
           className={`absolute inset-0 z-0 overflow-hidden ${
             useLightHero ? 'bg-transparent' : isWarmRust ? 'bg-[#1a0500]' : 'bg-[#020502]'
           }`}
@@ -291,6 +298,15 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
             >
               {year} &middot; {runtime} {t('minShort')}
               {hero.alternateTitle && <span className="block mt-1">{hero.alternateTitle}</span>}
+              {hero.timelineLabel && (
+                <span
+                  className={`mt-1.5 block font-mono text-xs font-semibold tracking-[0.14em] uppercase ${
+                    useLightHero ? 'text-[#7A1C18]' : 'text-[#e9c389]'
+                  }`}
+                >
+                  {hero.timelineLabel}
+                </span>
+              )}
             </div>
 
             <p
@@ -301,8 +317,12 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
               }`}
             >
               {desc[0]}
-              <br />
-              {desc[1]}
+              {desc[1] && (
+                <>
+                  <br />
+                  {desc[1]}
+                </>
+              )}
             </p>
 
             <div className="pt-3">

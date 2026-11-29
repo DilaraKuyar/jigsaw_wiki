@@ -32,83 +32,23 @@ const PIN_HOLES = (() => {
 })();
 
 /**
- * Açık mod için eskitilmiş metal pano çerçevesi
- */
-function MetalFrame() {
-  const T = '16px';
-  const corners = [
-    'top-[5px] left-[5px]',
-    'top-[5px] right-[5px]',
-    'bottom-[5px] left-[5px]',
-    'bottom-[5px] right-[5px]',
-  ];
-
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30">
-      <span
-        className="absolute top-0 left-0 right-0"
-        style={{
-          height: T,
-          clipPath: `polygon(0 0, 100% 0, calc(100% - ${T}) 100%, ${T} 100%)`,
-          background:
-            'linear-gradient(180deg, #b0aba1 0%, #878279 45%, #666159 85%, #4a4640 100%)',
-        }}
-      />
-      <span
-        className="absolute bottom-0 left-0 right-0"
-        style={{
-          height: T,
-          clipPath: `polygon(${T} 0, calc(100% - ${T}) 0, 100% 100%, 0 100%)`,
-          background:
-            'linear-gradient(0deg, #5e5a52 0%, #7d786f 50%, #9c968c 90%, #4a4640 100%)',
-        }}
-      />
-      <span
-        className="absolute top-0 bottom-0 left-0"
-        style={{
-          width: T,
-          clipPath: `polygon(0 0, 100% ${T}, 100% calc(100% - ${T}), 0 100%)`,
-          background:
-            'linear-gradient(90deg, #9e998f 0%, #7c776e 50%, #5c5851 90%, #45413b 100%)',
-        }}
-      />
-      <span
-        className="absolute top-0 bottom-0 right-0"
-        style={{
-          width: T,
-          clipPath: `polygon(0 ${T}, 100% 0, 100% 100%, 0 calc(100% - ${T}))`,
-          background:
-            'linear-gradient(270deg, #6e6a62 0%, #8a857b 55%, #a39e94 90%, #45413b 100%)',
-        }}
-      />
-      {corners.map((pos, i) => (
-        <span
-          key={i}
-          className={`absolute ${pos} w-[6px] h-[6px] rounded-full shadow-[0_1px_1px_rgba(0,0,0,0.8)]`}
-          style={{
-            background:
-              'radial-gradient(circle at 35% 35%, #d8d3c8 0%, #7d786e 55%, #3d3a35 100%)',
-          }}
-        />
-      ))}
-      <span className="absolute inset-[16px] shadow-[inset_0_6px_14px_rgba(0,0,0,0.7),inset_0_0_0_1px_rgba(0,0,0,0.65)]" />
-    </div>
-  );
-}
-
-/**
  * KOYU MOD ÖZEL ARKA PLAN SAHNESİ:
  * - Koyu arduvaz/karatahta soruşturma yüzeyi (tebeşir izleri, çizikler ve sağ üstten vuran sıcak masa lambası halesi)
  * - Sol kenarda: Olay yeri fotoğrafları, 10'lu parmak izi kartı, kırmızı işaretli şehir haritası ve büyüteç
  * - Sağ kenarda: Koridor/olay yeri fotoğrafları, sarı not kağıdı ve sağ alt köşede üst üste soruşturma klasörleri
  * - Ortadaki geniş karanlık boşlukta ise 7 karakterin eskitilmiş gazete kupürleri ve kırmızı ipleri yer alır.
  */
-function DarkNoirPerimeterProps() {
+function DarkNoirPerimeterProps({ dimmed = false }) {
   const redPin =
     'radial-gradient(circle at 32% 28%, #ff9b9b 0%, #c91822 35%, #6e080e 78%, #360205 100%)';
 
   return (
-    <div aria-hidden="true" className="pointer-events-none select-none absolute inset-0 z-[3] overflow-hidden">
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none select-none absolute inset-0 z-[3] overflow-hidden transition-all duration-300 ${
+        dimmed ? 'brightness-[0.34] saturate-[0.45] opacity-55' : 'opacity-100'
+      }`}
+    >
       {/* 1) Sağ üstten vuran sıcak tungsten masa/tavan lambası ışığı ve toz zerrecikleri */}
       <div
         className="absolute -top-[8%] right-[16%] w-[38%] h-[42%] rounded-full mix-blend-screen"
@@ -148,22 +88,6 @@ function DarkNoirPerimeterProps() {
       {/* =====================================================================
           SOL KENAR DELİL KÜMESİ (Fotoğraflar, Parmak İzi Kartı, Harita ve Büyüteç)
          ===================================================================== */}
-
-      {/* Sol-Üst 1: Karanlık siluet fotoğrafı */}
-      <div className="absolute left-[2.2%] top-[1.5%] w-[11.5%] h-[22%] -rotate-[2deg] bg-[#cfc3ac] p-[0.45%] pb-[1.4%] shadow-[0_12px_28px_rgba(0,0,0,0.85)] opacity-85">
-        <div className="w-full h-full bg-[#0d1012] overflow-hidden relative">
-          <img
-            src="/backgrounds/dark/saw3.png"
-            alt=""
-            className="w-full h-full object-cover grayscale contrast-150 brightness-50"
-          />
-          <div className="absolute inset-0 bg-black/35" />
-        </div>
-        <span
-          className="absolute right-[8%] bottom-[12%] w-[0.8cqw] h-[0.8cqw] rounded-full shadow"
-          style={{ background: redPin }}
-        />
-      </div>
 
       {/* Sol-Orta 2: Eğik gece/yağmurlu olay yeri fotoğrafı */}
       <div className="absolute left-[1.8%] top-[22%] w-[14.5%] h-[23%] -rotate-[8deg] bg-[#d6c9b0] p-[0.45%] shadow-[0_16px_32px_rgba(0,0,0,0.9)]">
@@ -356,6 +280,103 @@ function DarkNoirPerimeterProps() {
   );
 }
 
+/**
+ * AÇIK MOD ARŞİV KENAR DELİLLERİ:
+ * Sıcak gün ışığında dedektif dosyaları, kırmızı kalemle işaretli şehir haritası,
+ * parmak izi fişi, sarı not ve sağ altta üst üste manila soruşturma klasörleri.
+ */
+function LightArchivalPerimeterProps({ dimmed = false }) {
+  const redPin =
+    'radial-gradient(circle at 32% 28%, #ff9b9b 0%, #c91822 35%, #6e080e 78%, #360205 100%)';
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none select-none absolute inset-0 z-[3] overflow-hidden transition-all duration-300 ${
+        dimmed ? 'opacity-40 saturate-[0.6]' : 'opacity-95'
+      }`}
+    >
+      {/* Sol-Orta: Parmak izi fişi */}
+      <div className="absolute -left-[1%] top-[53%] w-[10.8%] h-[21%] -rotate-[9deg] bg-[#F7F1E1] p-[0.75%] shadow-[0_8px_18px_rgba(33,29,25,0.2)] border border-[#211D19]/25">
+        <div className="text-[clamp(4px,0.4cqw,6.5px)] font-mono-saw font-bold text-[#782A25] border-b border-[#211D19]/25 pb-[3%] mb-[5%]">
+          FINGERPRINT // MPD
+        </div>
+        <div className="grid grid-cols-3 gap-[6%] h-[68%]">
+          {Array.from({ length: 9 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="border border-[#211D19]/20 bg-[#EAE0C8]/70 flex items-center justify-center p-[10%]"
+            >
+              <div
+                className="w-full h-full rounded-full opacity-75"
+                style={{
+                  backgroundImage:
+                    'repeating-radial-gradient(circle, rgba(33,29,25,0.8) 0 1px, transparent 1px 2.2px)',
+                }}
+              />
+            </div>
+          ))}
+        </div>
+        <span
+          className="absolute right-[5%] top-[44%] w-[0.85cqw] h-[0.85cqw] rounded-full shadow"
+          style={{ background: redPin }}
+        />
+      </div>
+
+      {/* Sol-Alt: Kırmızı kalemle işaretlenmiş şehir haritası + büyüteç */}
+      <div className="absolute left-[2.8%] bottom-[2%] w-[15.5%] h-[26%] rotate-[6deg] bg-[#F5ECD6] p-[0.75%] shadow-[0_10px_22px_rgba(33,29,25,0.22)] border border-[#211D19]/25">
+        <svg viewBox="0 0 160 140" className="w-full h-full">
+          <path
+            d="M0 20 H160 M0 45 H160 M0 75 H160 M0 105 H160 M25 0 V140 M60 0 V140 M95 0 V140 M130 0 V140 M10 0 L140 140 M150 10 L20 130"
+            stroke="#8f7f66"
+            strokeWidth="0.9"
+            fill="none"
+          />
+          <circle cx="85" cy="64" r="18" stroke="#9e1b22" strokeWidth="1.8" fill="none" strokeDasharray="4 2" />
+          <circle cx="118" cy="78" r="14" stroke="#9e1b22" strokeWidth="1.6" fill="none" />
+          <path d="M50 92 Q85 64 118 78" stroke="#9e1b22" strokeWidth="1.5" fill="none" />
+        </svg>
+      </div>
+
+      {/* Sağ-Üst: Eski dosya fişi & sarı post-it */}
+      <div className="absolute right-[2.2%] top-[3%] w-[11.5%] h-[19%] rotate-[3.5deg] bg-[#F8F3E6] p-[0.8%] shadow-[0_8px_20px_rgba(33,29,25,0.18)] border border-[#211D19]/25">
+        <div className="font-mono-saw text-[clamp(4.5px,0.45cqw,7.5px)] font-bold text-[#782A25] border-b border-[#211D19]/20 pb-[4%]">
+          CASE LOG // 01–10
+        </div>
+        <div className="mt-[8%] space-y-[7%]">
+          <div className="h-[2px] w-4/5 bg-[#211D19]/30" />
+          <div className="h-[2px] w-3/5 bg-[#211D19]/22" />
+          <div className="h-[2px] w-11/12 bg-[#782A25]/35" />
+          <div className="h-[2px] w-2/3 bg-[#211D19]/22" />
+        </div>
+        <span
+          className="absolute left-1/2 -top-[3%] w-[0.85cqw] h-[0.85cqw] -translate-x-1/2 rounded-full shadow"
+          style={{ background: redPin }}
+        />
+      </div>
+
+      <div className="absolute right-[14.2%] top-[18%] w-[4.4%] h-[6.8%] -rotate-[4deg] bg-[#ead784] p-[0.4%] shadow-[0_4px_10px_rgba(33,29,25,0.18)] border border-[#b59f48]/40 flex flex-col justify-center gap-[12%]">
+        <div className="h-[1.5px] w-4/5 bg-[#4a4228]/50 mx-auto" />
+        <div className="h-[1.5px] w-3/4 bg-[#4a4228]/45 mx-auto" />
+        <div className="h-[1.5px] w-4/5 bg-[#4a4228]/40 mx-auto" />
+      </div>
+
+      {/* Sağ-Alt: Üst üste manila soruşturma klasörleri */}
+      <div className="absolute -right-[2%] -bottom-[4%] w-[21%] h-[30%] z-10">
+        <div className="absolute inset-0 -rotate-[11deg] bg-[#F4ECD9] border border-[#211D19]/25 shadow-[0_-6px_18px_rgba(33,29,25,0.18)] p-[6%]">
+          <div className="w-full h-full border border-[#211D19]/15 p-[5%] space-y-[6%]">
+            <div className="h-[3px] w-1/2 bg-[#782A25]/45" />
+            <div className="h-[2px] w-3/4 bg-[#211D19]/25" />
+            <div className="h-[2px] w-2/3 bg-[#211D19]/20" />
+          </div>
+        </div>
+        <div className="absolute inset-x-[7%] inset-y-[5%] -rotate-[5deg] bg-[#d8c196] border border-[#8f7446]/60 shadow-[0_-5px_14px_rgba(33,29,25,0.2)]" />
+        <div className="absolute left-[20%] right-[-4%] top-[14%] bottom-[-6%] -rotate-[16deg] bg-[#3a3128] border border-[#211D19] shadow-[0_-8px_20px_rgba(33,29,25,0.32)]" />
+      </div>
+    </div>
+  );
+}
+
 /** Karakterin belirtilen kenarındaki raptiyenin sanal pano koordinatı */
 function anchorPinOf(c, anchorName = 'top') {
   const w = c.w || (c.center ? CENTER_W : CARD_W);
@@ -367,11 +388,16 @@ function anchorPinOf(c, anchorName = 'top') {
   };
 }
 
-/** İki kenar raptiyesi arasında (varsa özel via kontrol noktasından geçen) Bezier eğrisi */
-function stringGeometry(conn) {
+/** İki kenar raptiyesi arasında yerçekimiyle doğal sarkan (catenary benzeri) ip eğrisi */
+function stringGeometry(conn, index = 0) {
   const a = anchorPinOf(byKey[conn.from], conn.fromAnchor);
   const b = anchorPinOf(byKey[conn.to], conn.toAnchor);
   const len = Math.hypot(b.x - a.x, b.y - a.y);
+
+  // Doğal yerçekimi sarkması + paralel iplerin üst üste binmemesi için hafif organik sapma
+  const naturalSag = conn.sag ?? Math.min(46, Math.max(14, len * 0.085));
+  const microJitter = ((index * 17) % 9) - 4;
+  const sway = (conn.sway ?? 0) + microJitter;
 
   let c;
   if (conn.via) {
@@ -381,12 +407,14 @@ function stringGeometry(conn) {
     };
   } else {
     c = {
-      x: (a.x + b.x) / 2,
-      y: (a.y + b.y) / 2 + Math.min(35, len * 0.045),
+      x: (a.x + b.x) / 2 + sway,
+      y: (a.y + b.y) / 2 + naturalSag,
     };
   }
 
   return {
+    a,
+    b,
     d: `M ${a.x} ${a.y} Q ${c.x} ${c.y} ${b.x} ${b.y}`,
     mid: {
       x: 0.25 * a.x + 0.5 * c.x + 0.25 * b.x,
@@ -395,9 +423,9 @@ function stringGeometry(conn) {
   };
 }
 
-const ENVELOPE_PIN = { x: 755, y: 695 };
-const ENVELOPE_RIGHT_PIN = { x: 855, y: 785 };
-const BATHROOM_PIN = { x: 1035, y: 805 };
+const ENVELOPE_PIN = { x: 755, y: 735 };
+const ENVELOPE_RIGHT_PIN = { x: 845, y: 825 };
+const BATHROOM_PIN = { x: 965, y: 845 };
 
 export default function CaseBoard({ movies = [], loading = false, error = null }) {
   const { theme } = useTheme();
@@ -448,7 +476,7 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
   }, [castIndex, apiResolvedProfiles]);
 
   const strings = useMemo(
-    () => BOARD_CONNECTIONS.map((conn, i) => ({ ...conn, id: i, ...stringGeometry(conn) })),
+    () => BOARD_CONNECTIONS.map((conn, i) => ({ ...conn, id: i, ...stringGeometry(conn, i) })),
     []
   );
 
@@ -474,13 +502,10 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
   };
 
   const focusKeys = useMemo(() => {
+    // Karakterin üzerine gelindiğinde YALNIZCA o kart (ve ona bağlı ipler) aydınlansın;
+    // etrafındaki diğer tüm karakter kartları hafifçe geriye çekilsin.
     if (hoverKey) {
-      const set = new Set([hoverKey]);
-      BOARD_CONNECTIONS.forEach((c) => {
-        if (c.from === hoverKey) set.add(c.to);
-        if (c.to === hoverKey) set.add(c.from);
-      });
-      return set;
+      return new Set([hoverKey]);
     }
     if (hoverConn !== null) {
       const c = BOARD_CONNECTIONS[hoverConn];
@@ -496,7 +521,7 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
 
   const jillBottomPin = anchorPinOf(byKey.jill, 'bottomRight');
   const gordonRightPin = anchorPinOf(byKey.lawrence, 'rightUpper');
-  const envelopeToBathroomPath = `M ${ENVELOPE_RIGHT_PIN.x} ${ENVELOPE_RIGHT_PIN.y} Q 945 820 ${BATHROOM_PIN.x} ${BATHROOM_PIN.y}`;
+  const envelopeToBathroomPath = `M ${ENVELOPE_RIGHT_PIN.x} ${ENVELOPE_RIGHT_PIN.y} Q 905 858 ${BATHROOM_PIN.x} ${BATHROOM_PIN.y}`;
 
   return (
     <section aria-labelledby="case-board-title" className="space-y-3">
@@ -516,84 +541,34 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
          ===================================================================== */}
       <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
         <div
-          className={`relative min-w-[920px] rounded-sm shadow-[0_28px_70px_rgba(0,0,0,0.9)] ${
-            isDarkBoard ? 'p-0 border border-[#2b2824]' : 'px-7 pb-8 pt-14'
-          }`}
-          style={
+          className={`relative min-w-[920px] rounded-sm ${
             isDarkBoard
-              ? undefined
-              : {
-                  background:
-                    'radial-gradient(ellipse 68% 50% at 50% 6%, #c8bca6 0%, #9b8e78 48%, #6d6352 100%)',
-                }
-          }
+              ? 'p-0 border border-[#2b2824] shadow-[0_28px_70px_rgba(0,0,0,0.9)]'
+              : 'p-3 border border-[#211D19]/25 bg-[#e6dcc6] shadow-[0_18px_42px_rgba(33,29,25,0.16)]'
+          }`}
         >
-          {/* AÇIK MOD: Tepe Floresan Lamba Armatürü */}
-          {!isDarkBoard && (
-            <>
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-30 w-[42%] max-w-[520px] flex flex-col items-center"
-              >
-                <div
-                  className="w-full h-3.5 rounded-b-sm flex items-center justify-between px-3 shadow-[0_4px_12px_rgba(0,0,0,0.65)]"
-                  style={{
-                    background:
-                      'linear-gradient(90deg, #5a5751 0%, #8c8880 12%, #b5b0a6 50%, #8c8880 88%, #5a5751 100%)',
-                  }}
-                />
-                <div className="relative w-[94%] h-4 -mt-0.5 flex items-center">
-                  <span className="w-3 h-4 bg-gradient-to-b from-[#7c7870] to-[#45423d] shrink-0" />
-                  <div
-                    className="flex-1 h-3.5"
-                    style={{
-                      background:
-                        'linear-gradient(180deg, #fffdf7 0%, #ffffff 45%, #f5eedc 85%, #d8ceb8 100%)',
-                      boxShadow:
-                        '0 2px 14px rgba(255, 250, 230, 0.95), 0 8px 36px rgba(255, 240, 200, 0.75), 0 22px 75px rgba(255, 232, 175, 0.45)',
-                    }}
-                  />
-                  <span className="w-3 h-4 bg-gradient-to-b from-[#7c7870] to-[#45423d] shrink-0" />
-                </div>
-              </div>
-
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-20"
-                style={{
-                  background:
-                    'radial-gradient(ellipse 52% 38% at 50% 4%, rgba(255, 250, 232, 0.34) 0%, rgba(255, 238, 195, 0.12) 48%, transparent 78%)',
-                }}
-              />
-            </>
-          )}
-
-          {/* Sol Üst "THE JIGSAW CASE" Kraft Gazete/Dosya Başlığı */}
+          {/* Üst "THE JIGSAW CASE" Kraft Gazete/Dosya Başlığı (sol üst Polaroid'e yer bırakır) */}
           <div
-            className={`absolute z-30 bg-[#cbb99d] px-4 py-1 shadow-[0_3px_8px_rgba(0,0,0,0.65)] border border-[#9e8c70] -rotate-[0.6deg] ${
-              isDarkBoard ? 'top-4 left-[17%]' : 'top-3.5 left-7'
+            className={`absolute z-30 px-4 py-1 border -rotate-[0.6deg] ${
+              isDarkBoard
+                ? 'top-3.5 left-[21%] bg-[#cbb99d] border-[#9e8c70] shadow-[0_3px_8px_rgba(0,0,0,0.65)]'
+                : 'top-6 left-[21%] bg-[#FAF6E8] border-[#782A25]/45 shadow-[0_3px_10px_rgba(33,29,25,0.14)]'
             }`}
           >
             <h1
               id="case-board-title"
-              className="font-baskerville text-xs sm:text-sm font-bold tracking-[0.08em] text-[#231e19] uppercase"
+              className={`font-baskerville text-xs sm:text-sm font-bold tracking-[0.1em] uppercase ${
+                isDarkBoard ? 'text-[#231e19]' : 'text-[#782A25]'
+              }`}
             >
               THE JIGSAW CASE
             </h1>
           </div>
 
           {/* ANA PANO YÜZEYİ */}
-          <div
-            className={
-              isDarkBoard
-                ? 'relative'
-                : 'relative p-[16px] shadow-[0_22px_50px_rgba(0,0,0,0.8),0_4px_12px_rgba(0,0,0,0.6)]'
-            }
-          >
-            {!isDarkBoard && <MetalFrame />}
-
+          <div className={isDarkBoard ? 'relative' : 'relative border border-[#211D19]/20'}>
             <div
-              className="@container relative aspect-[16/10] w-full overflow-hidden"
+              className="@container relative aspect-[1600/1060] w-full overflow-hidden"
               style={
                 isDarkBoard
                   ? {
@@ -604,37 +579,39 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
                       `,
                     }
                   : {
-                      backgroundColor: '#8d5e34',
-                      backgroundImage: "url('/textures/cork.png')",
-                      backgroundSize: '460px 460px',
+                      backgroundColor: '#cfc0a2',
+                      backgroundImage: `
+                        radial-gradient(ellipse 75% 65% at 50% 42%, #dfd2b6 0%, #cdbca0 62%, #bca786 100%),
+                        repeating-linear-gradient(0deg, rgba(45, 34, 22, 0.055) 0px, rgba(45, 34, 22, 0.055) 1px, transparent 1px, transparent 28px),
+                        repeating-linear-gradient(90deg, rgba(45, 34, 22, 0.055) 0px, rgba(45, 34, 22, 0.055) 1px, transparent 1px, transparent 28px)
+                      `,
                     }
               }
             >
-              {/* Koyu Mod: Kenar delilleri, büyüteç, harita, parmak izi kartı ve sıcak tepe ışığı */}
+              {/* Koyu Mod ve Açık Mod kenar delilleri (bir karakter seçilince/hover olunca kararır) */}
               {isDarkBoard ? (
-                <DarkNoirPerimeterProps />
+                <DarkNoirPerimeterProps dimmed={anyFocus} />
               ) : (
                 <>
+                  <LightArchivalPerimeterProps dimmed={anyFocus} />
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 z-[1]"
                     style={{
-                      background: `
-                        radial-gradient(ellipse 65% 55% at 50% 18%, rgba(255, 238, 195, 0.18) 0%, transparent 68%),
-                        radial-gradient(ellipse 85% 80% at 50% 50%, transparent 52%, rgba(18, 9, 2, 0.58) 100%)
-                      `,
+                      background:
+                        'radial-gradient(ellipse 92% 88% at 50% 50%, transparent 58%, rgba(72, 54, 34, 0.22) 100%)',
                     }}
                   />
                   {PIN_HOLES.map(([x, y], i) => (
                     <span
                       key={i}
                       aria-hidden="true"
-                      className="pointer-events-none absolute z-[2] h-[0.26cqw] w-[0.26cqw] rounded-full"
+                      className="pointer-events-none absolute z-[2] h-[0.22cqw] w-[0.22cqw] rounded-full"
                       style={{
                         left: `${x}%`,
                         top: `${y}%`,
                         background:
-                          'radial-gradient(circle at 45% 45%, #1d1208 0 48%, rgba(220,180,130,0.3) 65%, transparent 80%)',
+                          'radial-gradient(circle at 45% 45%, rgba(52,38,24,0.36) 0 48%, transparent 80%)',
                       }}
                     />
                   ))}
@@ -731,14 +708,17 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
                 </Link>
               )}
 
-              {/* --- ETKİLEŞİMLİ KIRMIZI İPLER (SVG) --- */}
+              {/* --- ETKİLEŞİMLİ GERÇEKÇİ KIRMIZI YÜN İPLER (SVG) --- */}
               <svg
                 viewBox={`0 0 ${BOARD_WIDTH} ${BOARD_HEIGHT}`}
                 className="pointer-events-none absolute inset-0 z-25 h-full w-full"
               >
                 <defs>
+                  <filter id="yarn-shadow" x="-15%" y="-15%" width="130%" height="130%">
+                    <feGaussianBlur stdDeviation="2.1" />
+                  </filter>
                   <filter id="string-glow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="3.5" result="b" />
+                    <feGaussianBlur stdDeviation="2.4" result="b" />
                     <feMerge>
                       <feMergeNode in="b" />
                       <feMergeNode in="SourceGraphic" />
@@ -747,48 +727,84 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
                 </defs>
 
                 {strings.map((s) => {
-                  const st = STRING_STYLES[s.type];
+                  const st = STRING_STYLES[s.type] || STRING_STYLES.apprentice;
                   const active = isStringActive(s);
                   const faded = anyFocus && !active;
+                  const baseWidth = active ? st.width + 0.75 : st.width;
                   return (
                     <g
                       key={s.id}
                       className="transition-opacity duration-300"
-                      style={{ opacity: faded ? 0.24 : 1 }}
+                      style={{ opacity: faded ? 0.14 : 1 }}
                     >
+                      {/* 1) Pano yüzeyine düşen yumuşak dağınık gölge */}
                       <path
                         d={s.d}
                         fill="none"
-                        stroke="rgba(0,0,0,0.55)"
-                        strokeWidth={st.width + 0.6}
-                        transform="translate(2.5 4)"
+                        stroke={isDarkBoard ? 'rgba(0,0,0,0.44)' : 'rgba(42,26,14,0.24)'}
+                        strokeWidth={baseWidth + 0.4}
+                        transform="translate(1.8 4.2)"
                         strokeLinecap="round"
+                        filter="url(#yarn-shadow)"
                       />
+                      {/* 2) İnce kırmızı yün ipin ana gövdesi */}
                       <path
                         d={s.d}
                         fill="none"
                         stroke={active ? st.activeColor : st.color}
-                        strokeOpacity={active ? 1 : 0.82}
-                        strokeWidth={active ? st.width + 1.6 : st.width}
+                        strokeOpacity={active ? 0.98 : 0.86}
+                        strokeWidth={baseWidth}
                         strokeLinecap="round"
                         filter={active ? 'url(#string-glow)' : undefined}
                       />
+                      {/* 3) Bükümlü pamuk/yün lifi açık ton parıltısı */}
                       <path
                         d={s.d}
                         fill="none"
                         stroke={
                           active
-                            ? 'rgba(255,175,175,0.45)'
-                            : 'rgba(220,145,145,0.2)'
+                            ? 'rgba(255, 205, 190, 0.52)'
+                            : 'rgba(245, 175, 165, 0.28)'
                         }
-                        strokeWidth="0.8"
-                        strokeDasharray="2 5"
+                        strokeWidth="0.6"
+                        strokeDasharray="1.6 2.6"
+                        strokeLinecap="round"
                       />
+                      {/* 4) Karşı burgu koyu lif dokusu (boru görünümünü kırar) */}
+                      <path
+                        d={s.d}
+                        fill="none"
+                        stroke="rgba(34, 4, 8, 0.45)"
+                        strokeWidth="0.5"
+                        strokeDasharray="1.2 3.1"
+                        strokeDashoffset="1.4"
+                        strokeLinecap="round"
+                      />
+                      {/* 5) Raptiye diplerindeki küçük ip düğüm halkaları */}
+                      <circle
+                        cx={s.a.x}
+                        cy={s.a.y}
+                        r={active ? 3 : 2.3}
+                        fill="none"
+                        stroke={active ? st.activeColor : st.color}
+                        strokeWidth="1.2"
+                        strokeOpacity="0.85"
+                      />
+                      <circle
+                        cx={s.b.x}
+                        cy={s.b.y}
+                        r={active ? 3 : 2.3}
+                        fill="none"
+                        stroke={active ? st.activeColor : st.color}
+                        strokeWidth="1.2"
+                        strokeOpacity="0.85"
+                      />
+                      {/* 6) Geniş görünmez tıklama alanı */}
                       <path
                         d={s.d}
                         fill="none"
                         stroke="transparent"
-                        strokeWidth="18"
+                        strokeWidth="16"
                         className="cursor-pointer focus:outline-none"
                         style={{ pointerEvents: 'stroke' }}
                         tabIndex={0}
@@ -813,33 +829,50 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
                 {envelopeRevealed && (
                   <g>
                     <path
-                      d={`M ${jillBottomPin.x} ${jillBottomPin.y} Q 610 660 ${ENVELOPE_PIN.x} ${ENVELOPE_PIN.y}`}
+                      d={`M ${jillBottomPin.x} ${jillBottomPin.y} Q 625 690 ${ENVELOPE_PIN.x} ${ENVELOPE_PIN.y}`}
                       fill="none"
-                      stroke="#8a242a"
-                      strokeWidth="2.8"
+                      stroke="rgba(0,0,0,0.42)"
+                      strokeWidth="2"
+                      transform="translate(1.8 4)"
+                      filter="url(#yarn-shadow)"
+                    />
+                    <path
+                      d={`M ${jillBottomPin.x} ${jillBottomPin.y} Q 625 690 ${ENVELOPE_PIN.x} ${ENVELOPE_PIN.y}`}
+                      fill="none"
+                      stroke="#9c1e26"
+                      strokeWidth="1.65"
                       strokeLinecap="round"
                     />
                     <path
-                      d={`M ${gordonRightPin.x} ${gordonRightPin.y} Q 555 755 ${ENVELOPE_PIN.x} ${ENVELOPE_PIN.y}`}
+                      d={`M ${gordonRightPin.x} ${gordonRightPin.y} Q 620 795 ${ENVELOPE_PIN.x} ${ENVELOPE_PIN.y}`}
                       fill="none"
-                      stroke="#8a242a"
-                      strokeWidth="2.8"
+                      stroke="rgba(0,0,0,0.42)"
+                      strokeWidth="2"
+                      transform="translate(1.8 4)"
+                      filter="url(#yarn-shadow)"
+                    />
+                    <path
+                      d={`M ${gordonRightPin.x} ${gordonRightPin.y} Q 620 795 ${ENVELOPE_PIN.x} ${ENVELOPE_PIN.y}`}
+                      fill="none"
+                      stroke="#9c1e26"
+                      strokeWidth="1.65"
                       strokeLinecap="round"
                     />
                     <path
                       d={envelopeToBathroomPath}
                       fill="none"
-                      stroke="rgba(0,0,0,0.5)"
-                      strokeWidth="3.8"
-                      transform="translate(2 3.5)"
+                      stroke="rgba(0,0,0,0.45)"
+                      strokeWidth="2.2"
+                      transform="translate(1.8 4)"
                       strokeLinecap="round"
+                      filter="url(#yarn-shadow)"
                     />
                     <path
                       d={envelopeToBathroomPath}
                       fill="none"
-                      stroke={hoverEnvelopeThread || !bathroomRevealed ? '#b81d27' : '#782f33'}
-                      strokeWidth={hoverEnvelopeThread ? 5 : 3.6}
-                      strokeDasharray={bathroomRevealed ? undefined : '8 5'}
+                      stroke={hoverEnvelopeThread || !bathroomRevealed ? '#d4222c' : '#9c1e26'}
+                      strokeWidth={hoverEnvelopeThread ? 2.4 : 1.8}
+                      strokeDasharray={bathroomRevealed ? undefined : '5 4'}
                       strokeLinecap="round"
                       filter={hoverEnvelopeThread ? 'url(#string-glow)' : undefined}
                     />
@@ -847,7 +880,7 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
                       d={envelopeToBathroomPath}
                       fill="none"
                       stroke="transparent"
-                      strokeWidth="20"
+                      strokeWidth="18"
                       className="cursor-pointer focus:outline-none"
                       style={{ pointerEvents: 'stroke' }}
                       tabIndex={0}
@@ -914,10 +947,15 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
                   }}
                 >
                   {hovered.label}
+                  {hovered.films && (
+                    <span className="ml-1.5 text-[0.82em] text-[#4b3e30] opacity-85">
+                      ({hovered.films})
+                    </span>
+                  )}
                 </div>
               )}
 
-              {/* --- 7 KARAKTER KÜPÜRÜ (TMDB API'DEN) --- */}
+              {/* --- 12 KARAKTER KÜPÜRÜ (TMDB API'DEN) --- */}
               {BOARD_CHARACTERS.map((c, i) => (
                 <SuspectCard
                   key={c.key}
@@ -932,6 +970,75 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
                   onHover={setHoverKey}
                 />
               ))}
+
+              {/* ===============================================================
+                  SOL ÜST GİRİŞ POLAROİDİ: SAW (2004) — BANYO SAHNESİ
+                  -> İlk göze çarpan noktada, tek tıkla doğrudan Saw I sayfasına gider.
+                  -> Üzerine gelince banyonun ışığı hafifçe artar.
+                 =============================================================== */}
+              <Link
+                to="/movies/saw-i"
+                aria-label="SAW (2004) — Start with the first film"
+                className={`group absolute left-[2%] top-[3%] z-30 block w-[17.6%] -rotate-[2deg] transition-all duration-300 hover:z-40 hover:scale-[1.04] hover:-rotate-[0.6deg] focus-visible:z-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c91822] ${
+                  anyFocus
+                    ? isDarkBoard
+                      ? 'brightness-[0.38] saturate-[0.4] opacity-70 hover:brightness-100 hover:saturate-100 hover:opacity-100'
+                      : 'opacity-45 hover:opacity-100'
+                    : ''
+                }`}
+              >
+                {/* Kırmızı raptiye (diğer pano fotoğraflarıyla aynı) */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-[0.5%] z-30 h-[1.05cqw] w-[1.05cqw] -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0.18cqw_0.3cqw_0.28cqw_rgba(0,0,0,0.75)]"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 32% 28%, #ff9b9b 0%, #c91822 35%, #6e080e 78%, #360205 100%)',
+                  }}
+                />
+
+                {/* Krem Polaroid çerçevesi */}
+                <div
+                  className={`relative flex flex-col border p-[4.5%] pb-[6.5%] transition-shadow duration-300 ${
+                    isDarkBoard
+                      ? 'border-[#8f8068]/70 bg-[#e5dac3] shadow-[0_14px_28px_rgba(0,0,0,0.9)] group-hover:shadow-[0_18px_36px_rgba(0,0,0,0.95),0_0_24px_rgba(233,195,137,0.28)]'
+                      : 'border-[#211D19]/28 bg-[#FCF9F0] shadow-[0_6px_18px_rgba(33,29,25,0.22)] group-hover:shadow-[0_10px_24px_rgba(120,42,37,0.3)]'
+                  }`}
+                  style={{
+                    backgroundImage: isDarkBoard
+                      ? 'linear-gradient(180deg, #ece1ca 0%, #dfd2b5 75%, #cfc0a0 100%)'
+                      : 'linear-gradient(180deg, #FFFDF8 0%, #FAF5E7 78%, #EFE6D1 100%)',
+                  }}
+                >
+                  {/* Işığı açık banyo karesi (küvet ve fayanslar net; hover'da ışık artar) */}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#211D19]/20 bg-[#141714]">
+                    <img
+                      src="/backgrounds/light/saw1.png"
+                      alt="The illuminated bathroom from Saw (2004) with bathtub and tiled walls"
+                      className="block h-full w-full object-cover object-[72%_48%] brightness-[0.92] contrast-[1.06] transition-all duration-500 group-hover:scale-[1.03] group-hover:brightness-[1.16] group-hover:contrast-[1.08]"
+                    />
+                    {/* Hover'da banyo tavan ışığının hafifçe açılma parıltısı */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 mix-blend-screen"
+                      style={{
+                        background:
+                          'radial-gradient(ellipse 80% 65% at 62% 28%, rgba(238, 250, 232, 0.36) 0%, rgba(195, 224, 190, 0.14) 55%, transparent 85%)',
+                      }}
+                    />
+                  </div>
+
+                  {/* Krem alt kenardaki iki satır — uzaktan bile rahat okunur */}
+                  <div className="mt-[6%] space-y-[3%] px-[2%] text-left">
+                    <div className="font-cinzel text-[clamp(13px,1.45cqw,22px)] font-black tracking-[0.06em] text-[#1a1511] leading-tight">
+                      SAW (2004)
+                    </div>
+                    <div className="font-sans text-[clamp(10.5px,0.98cqw,15px)] font-bold tracking-tight text-[#782A25] leading-snug transition-transform duration-200 group-hover:translate-x-0.5">
+                      Start with the first film &rarr;
+                    </div>
+                  </div>
+                </div>
+              </Link>
             </div>
           </div>
         </div>

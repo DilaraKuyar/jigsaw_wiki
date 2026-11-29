@@ -148,17 +148,20 @@ export function renderRichText(text, isLight = false) {
 }
 
 export const MAIN_DOSSIER_LINKS = [
-  { actorKey: 'tobin bell', slug: 'john-kramer', tmdbId: 2144, code: '01', name: 'John Kramer', tag: 'Jigsaw' },
-  { actorKey: 'shawnee smith', slug: 'amanda-young', tmdbId: 2146, code: '02', name: 'Amanda Young', tag: 'First Apprentice' },
-  { actorKey: 'cary elwes', slug: 'lawrence-gordon', tmdbId: 2130, code: '03', name: 'Dr. Lawrence Gordon', tag: 'Secret Apprentice' },
-  { actorKey: 'costas mandylor', slug: 'mark-hoffman', tmdbId: null, code: '04', name: 'Mark Hoffman', tag: 'Successor' },
-  { actorKey: 'betsy russell', slug: 'jill-tuck', tmdbId: null, code: '05', name: 'Jill Tuck', tag: 'Executor' },
+  { actorKey: 'tobin bell', slug: 'john-kramer', lookupMovieId: 176, code: '01', name: 'John Kramer', tag: 'Jigsaw' },
+  { actorKey: 'shawnee smith', slug: 'amanda-young', lookupMovieId: 176, code: '02', name: 'Amanda Young', tag: 'First Apprentice' },
+  { actorKey: 'cary elwes', slug: 'lawrence-gordon', lookupMovieId: 176, code: '03', name: 'Dr. Lawrence Gordon', tag: 'Secret Apprentice' },
+  { actorKey: 'costas mandylor', slug: 'mark-hoffman', lookupMovieId: 663, code: '04', name: 'Mark Hoffman', tag: 'Successor' },
+  { actorKey: 'betsy russell', slug: 'jill-tuck', lookupMovieId: 663, code: '05', name: 'Jill Tuck', tag: 'Executor' },
+  { actorKey: 'donnie wahlberg', slug: 'eric-matthews', lookupMovieId: 215, code: '06', name: 'Eric Matthews', tag: 'Detective' },
+  { actorKey: 'erik knudsen', slug: 'daniel-matthews', lookupMovieId: 215, code: '07', name: 'Daniel Matthews', tag: 'The Nerve Gas House' },
+  { actorKey: 'chris rock', slug: 'zeke-banks', lookupMovieId: 602734, code: '08', name: 'Zeke Banks', tag: 'Spiral Detective' },
 ];
 
 export const CHARACTER_DOSSIERS = {
   'tobin bell': {
     id: 'john-kramer',
-    tmdbId: 2144,
+    lookupMovieId: 176,
     actorName: 'Tobin Bell',
     defaultProfilePath: '/wyyfG5Pml4G1Y3Aw873LIe32wsl.jpg',
     fileNumber: 'FILE № 01',
@@ -307,7 +310,7 @@ export const CHARACTER_DOSSIERS = {
 
   'shawnee smith': {
     id: 'amanda-young',
-    tmdbId: 2146,
+    lookupMovieId: 176,
     actorName: 'Shawnee Smith',
     defaultProfilePath: '/o3Hq4Wjsn3vZaZE9jDPOlIt56X3.jpg',
     fileNumber: 'FILE № 02',
@@ -441,7 +444,7 @@ export const CHARACTER_DOSSIERS = {
 
   'cary elwes': {
     id: 'lawrence-gordon',
-    tmdbId: 2130,
+    lookupMovieId: 176,
     actorName: 'Cary Elwes',
     defaultProfilePath: '/9UszBdQJ9PmyBydIeIBxlStozhW.jpg',
     fileNumber: 'FILE № 03',
@@ -789,25 +792,243 @@ export const CHARACTER_DOSSIERS = {
       'Jill is mentioned in [[Jigsaw|jigsaw]] in connection with the pig farm that once belonged to her family.',
     ],
   },
+
+  'donnie wahlberg': {
+    id: 'eric-matthews',
+    tmdbId: null,
+    lookupMovieId: 215,
+    actorName: 'Donnie Wahlberg',
+    fileNumber: 'FILE № 06',
+    status: 'DECEASED',
+    name: 'Eric Matthews',
+    titleDisplay: 'Eric Matthews',
+    subtitleDisplay: 'Detective',
+    role: 'Homicide Detective & Target of the Nerve Gas House',
+    quote: 'All you have to do is sit here and talk to me — and listen.',
+    identity: [
+      ['Occupation', 'Homicide Detective'],
+      ['Family', 'Daniel Matthews (son)'],
+      ['Colleagues', 'Allison Kerry, Daniel Rigg, Mark Hoffman'],
+      ['Portrayed by', 'Donnie Wahlberg'],
+    ],
+    lead: 'Eric Matthews is a veteran detective whose willingness to plant evidence put innocent people behind bars — including Amanda Young and several prisoners later locked inside the Nerve Gas House. In Saw II, John Kramer forces Eric to choose between patience and rage while watching his son on a bank of monitors.',
+    sections: [
+      {
+        heading: 'The Raid at the Steel Plant',
+        paragraphs: [
+          'After a message left at Michael Marks’s crime scene calls him out by name, Eric joins Allison Kerry and Daniel Rigg in a raid on an abandoned steel plant in [[Saw II|saw-ii]]. Instead of a fugitive, they find John Kramer waiting calmly beside a row of monitors showing eight people trapped in a locked house — among them Eric’s teenage son, Daniel.',
+          'John offers Eric a simple deal: sit at the table and talk with him until the timer runs out, and he will see Daniel in a safe place. Kerry urges Eric to keep John talking while the tech team traces the signal, turning the entire investigation into a test of Eric’s self-control.',
+        ],
+      },
+      {
+        heading: 'Breaking the Rules',
+        paragraphs: [
+          'As Eric watches Xavier hunt the other prisoners and sees them discover that Daniel is his son, his restraint collapses. He assaults John and forces him to lead him to the house before the timer expires.',
+          'By the time Eric reaches the bathroom beneath the house, the truth comes out: the footage was recorded earlier, Daniel was safe inside a locked safe back at the factory, and Amanda ambushes Eric and chains him to a pipe.',
+        ],
+      },
+      {
+        heading: 'Aftermath in Saw III & Saw IV',
+        paragraphs: [
+          'In [[Saw III|saw-iii]], Eric breaks his own foot to slip out of the shackle and confronts Amanda in the corridor, only to be beaten and captured again by Mark Hoffman.',
+          'Kept alive for months as part of Daniel Rigg’s test in [[Saw IV|saw-iv]], Eric is suspended on an ice block in the Gideon Meatpacking Plant. When Rigg bursts through the final door before the ninety-minute timer expires, two massive ice blocks swing shut and kill Eric.',
+        ],
+      },
+    ],
+    trivia: [
+      'Eric’s son Daniel is the only person from the Nerve Gas House whose survival is secured before the police raid even begins.',
+      'Eric appears across [[Saw II|saw-ii]], [[Saw III|saw-iii]], and [[Saw IV|saw-iv]], bridging the Amanda and Hoffman eras of the series.',
+    ],
+  },
+
+  'erik knudsen': {
+    id: 'daniel-matthews',
+    tmdbId: null,
+    lookupMovieId: 215,
+    actorName: 'Erik Knudsen',
+    fileNumber: 'FILE № 07',
+    status: 'SURVIVOR',
+    name: 'Daniel Matthews',
+    titleDisplay: 'Daniel Matthews',
+    subtitleDisplay: 'The Nerve Gas House',
+    role: 'Eric Matthews’s Son & Survivor of the Nerve Gas House',
+    quote: 'You’re in a safe place.',
+    identity: [
+      ['Family', 'Eric Matthews (father)'],
+      ['Location', 'Nerve Gas House & Abandoned Steel Plant'],
+      ['Status', 'Survived'],
+      ['Portrayed by', 'Erik Knudsen'],
+    ],
+    lead: 'Daniel Matthews is the teenage son of Detective Eric Matthews. Arrested for shoplifting shortly before the events of Saw II, he wakes up locked inside a nerve-gas-filled house alongside seven people his father helped send to prison.',
+    sections: [
+      {
+        heading: 'Inside the Nerve Gas House',
+        paragraphs: [
+          'In [[Saw II|saw-ii]], Daniel wakes up in the house with Amanda Young and six strangers who have all been breathing a slow-acting nerve agent. When Xavier throws Amanda into the needle pit to retrieve a key, Daniel stays by her side and helps her out.',
+          'Once a photograph exposes Daniel as Eric Matthews’s son, the dynamic in the house shifts immediately. Several prisoners blame Eric for framing them, turning Daniel into Xavier’s prime target as the group fractures.',
+        ],
+      },
+      {
+        heading: 'Escape Through the Bathroom',
+        paragraphs: [
+          'Amanda leads Daniel through a hidden passage beneath the house into the dilapidated bathroom from [[Saw I|saw-i]]. When Xavier follows them inside, Daniel plays dead long enough to grab a hacksaw and kill Xavier in self-defense.',
+          'Before the police ever raid John Kramer’s hideout, Amanda moves Daniel to the steel plant and places him inside a timed safe with an oxygen mask. When the countdown ends, the safe opens — proving John kept his word that Daniel was in a safe place.',
+        ],
+      },
+    ],
+    trivia: [
+      'John’s promise to Eric that Daniel is “in a safe place” is a literal double meaning referring to the locked safe in the same room.',
+      'Daniel is one of the youngest survivors of a Jigsaw game in the franchise.',
+    ],
+  },
+
+  'angus macfadyen': {
+    id: 'jeff-denlon',
+    lookupMovieId: 214,
+    actorName: 'Angus Macfadyen',
+    fileNumber: 'FILE № 08',
+    status: 'DECEASED',
+    name: 'Jeff Denlon',
+    titleDisplay: 'Jeff Denlon',
+    subtitleDisplay: 'The Gideon Meatpacking Plant',
+    role: 'Subject of Jigsaw’s Forgiveness Test',
+    quote: 'I forgive you.',
+    identity: [
+      ['Family', 'Lynn Denlon (wife), Dylan Denlon (son, deceased), Corbett Denlon (daughter)'],
+      ['Location', 'Gideon Meatpacking Plant'],
+      ['Portrayed by', 'Angus Macfadyen'],
+    ],
+    lead: 'Jeff Denlon is a grieving father consumed by vengeance after a drunk driver killed his young son Dylan. In Saw III, John Kramer forces Jeff through a series of rooms inside the Gideon Meatpacking Plant to confront the witness, the judge, and the driver tied to the case.',
+    sections: [
+      {
+        heading: 'The Freezer and the Route',
+        paragraphs: [
+          'Waking up inside a wooden crate in [[Saw III|saw-iii]], Jeff is sent through the plant to decide whether to save or abandon the people he blames for his son’s death. In the freezer room, he hesitates long enough that Danica Scott freezes before he retrieves the key.',
+          'In the rooms that follow, Jeff burns his son’s belongings to save Judge Halden, then struggles to rescue Timothy Young, the driver responsible for the crash, from the Rack.',
+        ],
+      },
+      {
+        heading: 'The Final Room',
+        paragraphs: [
+          'When Jeff reaches John Kramer’s bedside, he finds his wife Lynn Denlon held at gunpoint by Amanda Young. After Amanda shoots Lynn, Jeff shoots Amanda and then kills John — unknowingly triggering the collar linked to John’s heartbeat.',
+          'In [[Saw IV|saw-iv]], FBI Agent Peter Strahm enters the same room moments later and shoots Jeff in self-defense when Jeff raises his gun demanding to know where his daughter Corbett is.',
+        ],
+      },
+    ],
+    trivia: [
+      'Jeff’s route through the Gideon Meatpacking Plant runs concurrently with Detective Daniel Rigg’s test in [[Saw IV|saw-iv]].',
+      'He is known among fans for his hesitation during the tests, which directly seals the fates of Danica and Timothy.',
+    ],
+  },
+
+  'bahar soomekh': {
+    id: 'lynn-denlon',
+    lookupMovieId: 214,
+    actorName: 'Bahar Soomekh',
+    fileNumber: 'FILE № 09',
+    status: 'DECEASED',
+    name: 'Dr. Lynn Denlon',
+    titleDisplay: 'Dr. Lynn Denlon',
+    subtitleDisplay: 'Surgeon',
+    role: 'Emergency Room Surgeon Tested at Gideon',
+    quote: 'Keep him alive until the other game is over.',
+    identity: [
+      ['Occupation', 'Surgeon'],
+      ['Family', 'Jeff Denlon (husband), Dylan Denlon (son, deceased), Corbett Denlon (daughter)'],
+      ['Location', 'Gideon Meatpacking Plant'],
+      ['Portrayed by', 'Bahar Soomekh'],
+    ],
+    lead: 'Dr. Lynn Denlon is a skilled surgeon whose marriage fell apart after the death of her son Dylan. In Saw III, Amanda Young abducts Lynn from her hospital and fits her with a shotgun collar wired to John Kramer’s heart monitor.',
+    sections: [
+      {
+        heading: 'John’s Room',
+        paragraphs: [
+          'Brought to the Gideon Meatpacking Plant in [[Saw III|saw-iii]], Lynn is ordered to keep a dying John Kramer alive until another test elsewhere in the building finishes. With no surgical team and only improvised tools, she performs an emergency craniotomy to relieve pressure on John’s brain.',
+          'While Lynn stabilizes John, Amanda grows increasingly jealous and hostile toward her — unaware that Lynn’s survival is actually John’s final test of Amanda herself.',
+        ],
+      },
+      {
+        heading: 'One Heartbeat',
+        paragraphs: [
+          'Although John tells Amanda that Lynn has passed her test and must be freed, Amanda refuses and shoots Lynn just as Jeff enters the room.',
+          'When Jeff kills John moments later, the heart monitor flatlines, detonating the collar around Lynn’s neck.',
+        ],
+      },
+    ],
+    trivia: [
+      'Lynn and Jeff’s marriage is kept hidden throughout most of [[Saw III|saw-iii]] until the climax in John’s room.',
+    ],
+  },
+
+  'chris rock': {
+    id: 'zeke-banks',
+    lookupMovieId: 602734,
+    actorName: 'Chris Rock',
+    fileNumber: 'FILE № 10',
+    status: 'SURVIVOR',
+    name: 'Zeke Banks',
+    titleDisplay: 'Detective Zeke Banks',
+    subtitleDisplay: 'Metro Police Department',
+    role: 'Homicide Detective Investigating the Spiral Copycat',
+    quote: 'You don’t play games with dirty cops.',
+    identity: [
+      ['Occupation', 'Homicide Detective'],
+      ['Family', 'Marcus Banks (father, former police chief)'],
+      ['Partner', 'William Schenk / William Emmerson'],
+      ['Portrayed by', 'Chris Rock'],
+    ],
+    lead: 'Detective Ezekiel “Zeke” Banks is an outcast inside his own precinct after reporting his former partner Peter Dunleavy for murdering an innocent witness. In Spiral: From the Book of Saw, a Jigsaw copycat targets corrupt officers across the department and forces Zeke to confront what was buried under his father’s badge.',
+    sections: [
+      {
+        heading: 'The Outcast Detective',
+        paragraphs: [
+          'Twelve years before the events of [[Spiral|spiral]], Zeke broke the department’s unspoken code of silence by turning in his corrupt partner, Peter Dunleavy. Ever since, fellow officers have refused to back him up or trust him.',
+          'When Detective Marv Bozwick is murdered in a subway tunnel in a trap echoing [[Saw I|saw-i]], Captain Angie Garza pairs Zeke with idealistic rookie William Schenk to investigate the killings.',
+        ],
+      },
+      {
+        heading: 'Following the Spiral',
+        paragraphs: [
+          'As packages containing spiral markings and pieces of evidence arrive at the precinct, Zeke realizes the killer is systematically targeting officers tied to the department’s past under Article 8 — a policy that flourished when his father, Marcus Banks, was police chief.',
+          'Even after finding what appears to be Schenk’s body in a butcher shop, Zeke continues the trail to a warehouse where he finds Dunleavy trapped and discovers the truth behind the entire case.',
+        ],
+      },
+      {
+        heading: 'The Final Choice',
+        paragraphs: [
+          'In the warehouse, Schenk reveals that he faked his death and that his real name is William Emmerson — the son of the witness Dunleavy murdered years earlier. William offers Zeke a partnership to purge the corrupt precinct, suspending Marcus Banks in a trap that forces Zeke to choose between stopping William or saving his father.',
+          'Zeke uses his last bullet to free Marcus, only for an arriving SWAT team to be tricked into shooting Marcus while William escapes behind closing elevator doors.',
+        ],
+      },
+    ],
+    trivia: [
+      'Chris Rock originally pitched the concept for [[Spiral|spiral]] to Lionsgate as a police-procedural entry set in the Saw universe.',
+      'Zeke is the first protagonist in the franchise who never crosses paths with John Kramer in person.',
+    ],
+  },
 };
 
 export function resolveCharacterDossier(id, personName = '') {
-  const strId = String(id || '');
-  if (strId === '2144' || strId === 'john-kramer') return CHARACTER_DOSSIERS['tobin bell'];
-  if (strId === '2146' || strId === 'amanda-young') return CHARACTER_DOSSIERS['shawnee smith'];
-  if (strId === '2130' || strId === 'lawrence-gordon') return CHARACTER_DOSSIERS['cary elwes'];
-  if (strId === '2140' || strId === 'mark-hoffman') return CHARACTER_DOSSIERS['costas mandylor'];
-  if (strId === 'jill-tuck') return CHARACTER_DOSSIERS['betsy russell'];
+  const strId = String(id || '').toLowerCase();
+  const bySlug = Object.values(CHARACTER_DOSSIERS).find((d) => d.id === strId);
+  if (bySlug) return bySlug;
 
   const norm = personName
     .toLowerCase()
     .replace(/ø/g, 'o')
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z ]/g, '')
     .trim();
 
   return CHARACTER_DOSSIERS[norm] || null;
+}
+
+export function getCharacterRoute(person) {
+  if (!person) return '/characters';
+  const dossier = resolveCharacterDossier('', person.name || '');
+  if (dossier) return `/characters/${dossier.id}`;
+  return person.id ? `/characters/${person.id}` : '/characters';
 }
 
 export function CaseLink({ caseId, isLight = false, children }) {

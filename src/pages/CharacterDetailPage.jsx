@@ -92,29 +92,20 @@ export default function CharacterDetailPage() {
     async function loadPerson() {
       setLoading(true);
       setError(null);
+      setPerson(null);
       try {
         let targetPersonId = id;
         const isNumericId = /^\d+$/.test(String(id));
 
         if (!isNumericId && initialDossier) {
-          if (initialDossier.tmdbId) {
-            targetPersonId = initialDossier.tmdbId;
-          } else {
-            const actorKey = normalizeName(initialDossier.actorName || '');
-            if (actorIdMap[actorKey]) {
-              targetPersonId = actorIdMap[actorKey];
-            } else {
-              const saw4 = await fetchMovieFullData(663, tmdbLang);
-              const found = (saw4?.credits?.cast || []).find(
-                (c) => normalizeName(c.name) === actorKey
-              );
-              if (found?.id) {
-                targetPersonId = found.id;
-                if (isMounted) {
-                  setActorIdMap((prev) => ({ ...prev, [actorKey]: found.id }));
-                }
-              }
-            }
+          const actorKey = normalizeName(initialDossier.actorName || '');
+          const lookupId = initialDossier.lookupMovieId || 663;
+          const lookupMovie = await fetchMovieFullData(lookupId, tmdbLang);
+          const found = (lookupMovie?.credits?.cast || []).find(
+            (c) => normalizeName(c.name) === actorKey
+          );
+          if (found?.id) {
+            targetPersonId = found.id;
           }
         }
 
@@ -122,7 +113,7 @@ export default function CharacterDetailPage() {
           const data = await fetchPersonDetail(targetPersonId, tmdbLang);
           if (isMounted) {
             setPerson(data);
-            const matchedDossier = resolveCharacterDossier(targetPersonId, data.name);
+            const matchedDossier = resolveCharacterDossier(id, data.name);
             document.title = matchedDossier
               ? `${matchedDossier.titleDisplay} — SAW WIKI`
               : `${data.name} — SAW WIKI`;
@@ -145,7 +136,7 @@ export default function CharacterDetailPage() {
     return () => {
       isMounted = false;
     };
-  }, [id, tmdbLang, actorIdMap]);
+  }, [id, tmdbLang]);
 
   const dossier = resolveCharacterDossier(id, person?.name || '') || initialDossier;
 
@@ -187,11 +178,10 @@ export default function CharacterDetailPage() {
         >
           {MAIN_DOSSIER_LINKS.map((item) => {
             const isCurrent = dossier?.id === item.slug;
-            const targetId = item.tmdbId || actorIdMap[item.actorKey] || item.slug;
             return (
               <Link
                 key={item.slug}
-                to={`/characters/${targetId}`}
+                to={`/characters/${item.slug}`}
                 className={`font-source-serif text-base py-1 transition-colors border-b-2 -mb-[15px] ${
                   isCurrent
                     ? 'text-[#782A25] dark:text-[#D68F83] font-semibold border-[#782A25] dark:border-[#D68F83]'
@@ -409,11 +399,8 @@ export default function CharacterDetailPage() {
                           <p className="w-full">{renderRichText(section.paragraphs[0], isLight)}</p>
                         )}
                         <JillBlackBox
-                          hoffmanRoute={`/characters/${actorIdMap['costas mandylor'] || 'mark-hoffman'}`}
-                          gordonRoute={`/characters/${
-                            MAIN_DOSSIER_LINKS.find((l) => l.slug === 'lawrence-gordon')?.tmdbId ||
-                            'lawrence-gordon'
-                          }`}
+                          hoffmanRoute="/characters/mark-hoffman"
+                          gordonRoute="/characters/lawrence-gordon"
                         />
                       </>
                     ) : (
@@ -531,10 +518,15 @@ export default function CharacterDetailPage() {
           </div>
 
           <div className="md:col-span-8 lg:col-span-9 space-y-5">
-            <div>
+            <div className="space-y-1">
               <h1 className="font-baskerville text-3xl sm:text-4xl font-bold tracking-tight">
                 {person.name}
               </h1>
+              {sawAppearances.length > 0 && !sawAppearances.some((c) => c.character?.trim()) && (
+                <p className="font-mono-saw text-xs italic text-[#782A25] dark:text-[#D68F83]">
+                  Character name unrecorded — actor credit only
+                </p>
+              )}
             </div>
 
             <div className="flex flex-wrap gap-3 text-xs font-mono-saw">
@@ -582,7 +574,9 @@ export default function CharacterDetailPage() {
                           {matchedMovie ? matchedMovie.title : credit.title}
                         </div>
                         <div className="font-mono-saw text-[11px] text-[#782A25] dark:text-[#D68F83] group-hover:text-[#F1EBDD]">
-                          {t('roleLabel')}: {credit.character || t('unspecified')}
+                          {credit.character?.trim()
+                            ? `${t('roleLabel')}: ${credit.character}`
+                            : t('characterDefault')}
                         </div>
                       </div>
                       <span className="font-mono-saw text-[10px] font-bold uppercase text-[#782A25] dark:text-[#D68F83] group-hover:text-[#F1EBDD]">

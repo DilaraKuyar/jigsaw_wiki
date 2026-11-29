@@ -4,7 +4,8 @@ import { fetchAllSawMovies, getTmdbImageUrl, SAW_MOVIES } from '../services/tmdb
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import CaseBoard from '../components/CaseBoard';
-import { Search, Star, Calendar, Clock, ArrowRight, AlertTriangle } from 'lucide-react';
+import SafeImage from '../components/SafeImage';
+import { Star, Calendar, Clock, ArrowRight, AlertTriangle } from 'lucide-react';
 
 export default function Home() {
   const { theme } = useTheme();
@@ -14,8 +15,7 @@ export default function Home() {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [eraFilter, setEraFilter] = useState('ALL');
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     document.title = t('homePageTitle');
@@ -47,78 +47,32 @@ export default function Home() {
     return () => {
       isMounted = false;
     };
-  }, [tmdbLang]);
+  }, [tmdbLang, retryTick]);
 
-  const filteredMovies = (movies.length ? movies : SAW_MOVIES).filter((m) => {
-    const overview = m.apiData?.overview || '';
-    const matchesSearch =
-      m.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      m.fullTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      overview.toLowerCase().includes(searchTerm.toLowerCase());
-
-    if (!matchesSearch) return false;
-    if (eraFilter === 'CLASSIC') return m.order >= 1 && m.order <= 7;
-    if (eraFilter === 'MODERN') return m.order >= 8;
-    return true;
-  });
+  const filteredMovies = movies.length ? movies : SAW_MOVIES;
 
   return (
     <div className="space-y-10">
       {/* DEDEKTİF PANOSU: John Kramer merkezde, karakterler kırmızı iplerle bağlı */}
       <CaseBoard movies={movies} loading={loading} error={error} />
 
-      {/* SEARCH & FILTER BAR */}
-      <section
-        className={`flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 p-4 rounded-lg border ${
-          isLight
-            ? 'bg-[#FAF6E8] border-[#B5B398]'
-            : 'bg-[#171411] border-[#383028]'
-        }`}
-      >
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#782E28] absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder={t('searchPlaceholderHome')}
-            className={`w-full pl-10 pr-4 py-2 rounded border text-sm focus:outline-none ${
-              isLight
-                ? 'bg-[#F3EFDC] border-[#B5B398] text-[#211D19] placeholder-[#211D19]/50 focus:border-[#782E28]'
-                : 'bg-[#11100e] border-[#463c32] text-[#f2eadc] placeholder-[#756857] focus:border-[#782E28]'
-            }`}
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {[
-            { id: 'ALL', label: t('filterAll') },
-            { id: 'CLASSIC', label: t('filterClassic') },
-            { id: 'MODERN', label: t('filterModern') },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setEraFilter(tab.id)}
-              className={`px-3 py-2 rounded font-mono-saw text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer ${
-                eraFilter === tab.id
-                  ? 'bg-[#782E28] text-[#FAF6E8] border-[#211D19]'
-                  : isLight
-                    ? 'bg-[#F3EFDC] text-[#211D19] border-[#B5B398] hover:border-[#782E28] hover:text-[#782E28]'
-                    : 'bg-[#11100e] text-[#b8aa96] border-[#383028] hover:border-[#782E28]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </section>
-
       {/* ERROR STATE */}
       {error && (
-        <div className="p-4 rounded bg-[#782E28] border border-[#211D19] text-[#FAF6E8] flex items-center gap-3 text-sm">
-          <AlertTriangle className="w-5 h-5 shrink-0" />
-          <span>{error}</span>
+        <div
+          role="alert"
+          className="p-4 rounded bg-[#782E28] border border-[#211D19] text-[#FAF6E8] flex flex-wrap items-center justify-between gap-3 text-sm"
+        >
+          <div className="flex items-center gap-3">
+            <AlertTriangle className="w-5 h-5 shrink-0" />
+            <span>Couldn’t load the data: {error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRetryTick((n) => n + 1)}
+            className="cursor-pointer rounded border border-[#FAF6E8]/60 bg-black/25 px-3.5 py-1.5 font-mono-saw text-xs font-bold uppercase tracking-wider text-[#FAF6E8] transition-colors hover:bg-black/45"
+          >
+            Retry
+          </button>
         </div>
       )}
 
@@ -142,7 +96,11 @@ export default function Home() {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+          <div className="space-y-3">
+            <p role="status" className="font-mono-saw text-xs font-bold tracking-wider text-[#782E28] uppercase">
+              Loading…
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
             {Array.from({ length: 10 }).map((_, idx) => (
               <div
                 key={idx}
@@ -158,6 +116,7 @@ export default function Home() {
                 </div>
               </div>
             ))}
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
@@ -182,19 +141,15 @@ export default function Home() {
                 >
                   {/* Poster Image */}
                   <div className="relative aspect-[2/3] w-full bg-[#DDC9AE]/30 overflow-hidden">
-                    {posterUrl ? (
-                      <img
-                        src={posterUrl}
-                        alt={movie.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-[#211D19]/60 font-mono-saw text-xs">
-                        {t('noImage')}
-                      </div>
-                    )}
+                    <SafeImage
+                      src={posterUrl}
+                      alt={movie.title}
+                      isLight={isLight}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      fallbackClassName="w-full h-full"
+                    />
 
                     {/* Top Badge */}
                     <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded bg-[#782E28] border border-[#FAF6E8]/40 font-cinzel font-black text-xs text-[#FAF6E8] tracking-wider shadow">

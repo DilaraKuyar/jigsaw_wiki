@@ -14,7 +14,18 @@ import Saw2Hero from '../components/Saw2Hero';
 import Saw4Hero from '../components/Saw4Hero';
 import SawIBathroomCase from '../components/SawIBathroomCase';
 import SawICaseNarrative from '../components/SawICaseNarrative';
+import SawIICaseNarrative from '../components/SawIICaseNarrative';
+import SawIIICaseNarrative from '../components/SawIIICaseNarrative';
+import SawIVCaseNarrative from '../components/SawIVCaseNarrative';
+import SawVCaseNarrative from '../components/SawVCaseNarrative';
+import SawVICaseNarrative from '../components/SawVICaseNarrative';
+import SawVIICaseNarrative from '../components/SawVIICaseNarrative';
+import JigsawCaseNarrative from '../components/JigsawCaseNarrative';
+import SawXCaseNarrative from '../components/SawXCaseNarrative';
+import SpiralCaseNarrative from '../components/SpiralCaseNarrative';
+import FilmCaseNarrative from '../components/FilmCaseNarrative';
 import { SAW_I_CASE } from '../data/sawICase';
+import { getCharacterRoute } from '../data/characterDossiers';
 import { FILM_HEROES } from '../data/filmHeroes';
 import { FilmCaseEvents } from '../data/characterDossiers';
 import { useLanguage } from '../context/LanguageContext';
@@ -69,10 +80,10 @@ function playBathroomDescent() {
     clickGain.gain.setValueAtTime(0.1, landing);
     clickGain.gain.exponentialRampToValueAtTime(0.001, landing + 0.035);
     click.connect(clickGain).connect(audio.destination);
-    click.onended = () => audio.close().catch(() => {});
+    click.onended = () => audio.close().catch(() => { });
     click.start(landing);
     click.stop(landing + 0.04);
-  }).catch(() => audio.close().catch(() => {}));
+  }).catch(() => audio.close().catch(() => { }));
 }
 
 export default function MoviePage() {
@@ -84,21 +95,32 @@ export default function MoviePage() {
   const isLight = theme === 'light';
   const isSaw1 = slug === 'saw-i';
   const isSaw2 = slug === 'saw-ii';
+  const isSaw3 = slug === 'saw-iii';
   const isSaw4 = slug === 'saw-iv';
+  const isSaw5 = slug === 'saw-v';
   const isSaw6 = slug === 'saw-vi';
+  const isSaw7 = slug === 'saw-vii';
+  const isJigsaw = slug === 'jigsaw';
+  const isSpiral = slug === 'spiral';
+  const isSawX = slug === 'saw-x';
   // SAW I dışındaki filmlerin hero sahnesi (data/filmHeroes.js)
   const hero = FILM_HEROES[slug];
   // Tam genişlikli, filmle bağlantılı özel hero sahnesi olan sayfalar
   const hasHero = isSaw1 || isSaw2 || isSaw4 || Boolean(hero);
 
   const caseFileRef = useRef(null);
+  const castSectionRef = useRef(null);
   const bathroomButtonRef = useRef(null);
   const backToFilmRef = useRef(null);
   const bathroomHeroRef = useRef(null);
   const bathroomSceneRef = useRef(null);
   const [bathroomOpen, setBathroomOpen] = useState(false);
   const [bathroomTransition, setBathroomTransition] = useState('idle');
-  const [activeStory, setActiveStory] = useState('family');
+  const [saw6Transition, setSaw6Transition] = useState('idle');
+  const [sawXPeelState, setSawXPeelState] = useState('idle');
+  const sawXPeelTimerRef = useRef(null);
+  const [caseScene, setCaseScene] = useState('tapes');
+  const [activeStory, setActiveStory] = useState('amanda');
   const [endingRevealed, setEndingRevealed] = useState(false);
   const flickerAudioRef = useRef(null);
   const flickerLightsRef = useRef(null);
@@ -157,7 +179,7 @@ export default function MoviePage() {
     }
 
     function retryPlayback() {
-      if (audio.paused) audio.play().catch(() => {});
+      if (audio.paused) audio.play().catch(() => { });
     }
 
     function startSync() {
@@ -186,13 +208,26 @@ export default function MoviePage() {
   }, [isSaw1, isLight, bathroomOpen]);
 
   useEffect(() => {
+    setEndingRevealed(false);
+    setSaw6Transition('idle');
+    setSawXPeelState('idle');
+    if (sawXPeelTimerRef.current) {
+      window.clearTimeout(sawXPeelTimerRef.current);
+      sawXPeelTimerRef.current = null;
+    }
     if (!isSaw1) {
       setBathroomOpen(false);
       setBathroomTransition('idle');
-      setActiveStory('family');
-      setEndingRevealed(false);
+      setCaseScene('tapes');
+      setActiveStory('amanda');
     }
-  }, [isSaw1]);
+    return () => {
+      if (sawXPeelTimerRef.current) {
+        window.clearTimeout(sawXPeelTimerRef.current);
+        sawXPeelTimerRef.current = null;
+      }
+    };
+  }, [slug, isSaw1]);
 
   useEffect(() => {
     if (!isSaw1 || !['#bathroom-case', '#case-survivor', '#case-bathroom', '#outside-the-bathroom'].includes(hash)) return;
@@ -241,9 +276,74 @@ export default function MoviePage() {
   };
 
   const scrollToCaseFile = () => {
+    if (isSaw7) {
+      document.getElementById('saw7-bobby')?.scrollIntoView({
+        behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+          ? 'instant'
+          : 'smooth',
+        block: 'start',
+      });
+      return;
+    }
+    if (isSawX) {
+      if (sawXPeelState !== 'idle') return;
+      const target = document.getElementById('sawx-abandoned-stage');
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        target?.scrollIntoView({ behavior: 'instant', block: 'start' });
+        return;
+      }
+      // Mount fixed Hero overlay first, then instantaneously scroll underneath it to the operating room
+      // so as the fixed hero peels away from the right, the user is seamlessly already scrolled down
+      // while the real top Hero stays completely intact when scrolling back up.
+      setSawXPeelState('peeling');
+      window.requestAnimationFrame(() => {
+        target?.scrollIntoView({ behavior: 'instant', block: 'start' });
+      });
+      sawXPeelTimerRef.current = window.setTimeout(() => {
+        setSawXPeelState('idle');
+        sawXPeelTimerRef.current = null;
+      }, 940);
+      return;
+    }
+    if (isSaw6) {
+      if (saw6Transition !== 'idle') return;
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        document.getElementById('saw6-carousel')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+        return;
+      }
+      setSaw6Transition('covering');
+      window.setTimeout(() => {
+        document.getElementById('saw6-carousel')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+        setSaw6Transition('revealing');
+        window.setTimeout(() => {
+          setSaw6Transition('idle');
+        }, 500);
+      }, 440);
+      return;
+    }
     if (caseFileRef.current) {
       caseFileRef.current.scrollIntoView({ behavior: 'smooth' });
     }
+  };
+
+  const openCastSection = (characterQuery = null) => {
+    setActiveTab('OVERVIEW');
+    setCastSearch('');
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        if (characterQuery) {
+          const query = characterQuery.toLowerCase();
+          const card = castSectionRef.current?.querySelector(`[data-cast-search*="${query}"]`);
+          if (card) {
+            card.scrollIntoView({ behavior, block: 'center' });
+            card.focus?.({ preventScroll: true });
+            return;
+          }
+        }
+        castSectionRef.current?.scrollIntoView({ behavior, block: 'start' });
+      });
+    });
   };
 
   const switchBathroomScene = () => {
@@ -254,12 +354,10 @@ export default function MoviePage() {
     setBathroomTransition('covering');
   };
 
-  const openRelatedStory = (event, story) => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    setActiveStory(story);
-    document.getElementById('outside-the-bathroom-title')?.focus({ preventScroll: true });
-    document.getElementById('outside-the-bathroom')?.scrollIntoView({
+  const scrollToBathroomScene = (nextScene = 'tapes') => {
+    setCaseScene(nextScene);
+    setBathroomOpen(true);
+    bathroomSceneRef.current?.scrollIntoView({
       block: 'start',
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     });
@@ -301,7 +399,20 @@ export default function MoviePage() {
   const castRole = (person) => isSaw1 && person.name === 'Tobin Bell'
     ? endingRevealed ? 'John Kramer / Jigsaw' : 'John Kramer'
     : person.character || t('unknownRole');
-  const castList = (movieData?.credits?.cast || []).filter(
+  const getSaw1CastRank = (person) => {
+    const actorName = (person.name || '').toLowerCase();
+    const characterName = (person.character || '').toLowerCase();
+    const index = SAW_I_CASE.castOrder.findIndex(
+      ({ actors, characters }) =>
+        actors.some((actor) => actorName === actor) ||
+        characters.some((character) => characterName.includes(character))
+    );
+    return index === -1 ? SAW_I_CASE.castOrder.length : index;
+  };
+  const castWithPhotos = (movieData?.credits?.cast || [])
+    .filter((person) => Boolean(resolveActorProfilePath(person, person.name)))
+    .sort((a, b) => (isSaw1 ? getSaw1CastRank(a) - getSaw1CastRank(b) : 0));
+  const castList = castWithPhotos.filter(
     (person) =>
       person.name.toLowerCase().includes(castSearch.toLowerCase()) ||
       (isSaw1 ? castRole(person) : person.character || '').toLowerCase().includes(castSearch.toLowerCase())
@@ -323,9 +434,8 @@ export default function MoviePage() {
       {isSaw1 && (
         <div
           ref={bathroomHeroRef}
-          className={`saw-i-hero relative isolate scroll-mt-16 ${
-            !bathroomOpen && bathroomTransition === 'covering' ? 'bathroom-camera-descending' : ''
-          }`}
+          className={`saw-i-hero relative isolate scroll-mt-16 ${!bathroomOpen && bathroomTransition === 'covering' ? 'bathroom-camera-descending' : ''
+            }`}
         >
           <section
             className={`relative w-full overflow-hidden ${isLight ? 'bg-transparent' : 'bg-[#020502]'
@@ -334,7 +444,7 @@ export default function MoviePage() {
             {/* Işık yanıp kapandıkça oynayan saw1_light_flickering.mp3 ses/medya öğesi */}
             <audio
               ref={flickerAudioRef}
-              src="/media/saw1_light_flickering.mp3"
+              src="/media/saw1/audio/light-flickering.mp3"
               preload="auto"
               loop
               className="hidden"
@@ -374,9 +484,8 @@ export default function MoviePage() {
                 <img
                   src={isLight ? '/backgrounds/light/saw1.png' : '/backgrounds/dark/saw1.png'}
                   alt="SAW I Bathroom Scene"
-                  className={`w-full h-full object-cover object-[70%_center] sm:object-center select-none ${
-                    isLight ? '' : 'animate-saw-flicker'
-                  }`}
+                  className={`w-full h-full object-cover object-[70%_center] sm:object-center select-none ${isLight ? '' : 'animate-saw-flicker'
+                    }`}
                 />
 
                 {/* Sağ üstteki lambadan lavaboya ve fayanslara vuran sıcak elektrik ışığı halesi (yalnızca koyu modda) */}
@@ -483,21 +592,22 @@ export default function MoviePage() {
 
           </section>
           <div id="bathroom-case" ref={bathroomSceneRef} className="relative min-h-[max(520px,calc(100svh-4rem))] scroll-mt-20">
-              <SawIBathroomCase
-                isLight={isLight}
-                backButtonRef={backToFilmRef}
-                onBack={() => {
-                  if (bathroomOpen) switchBathroomScene();
-                  else bathroomHeroRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
-                }}
-                onRelatedStory={openRelatedStory}
-              />
+            <SawIBathroomCase
+              isLight={isLight}
+              backButtonRef={backToFilmRef}
+              onBack={() => {
+                if (bathroomOpen) switchBathroomScene();
+                else bathroomHeroRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+              }}
+              scene={caseScene}
+              onSceneChange={setCaseScene}
+              endingRevealed={endingRevealed}
+            />
           </div>
           <div
             aria-hidden="true"
-            className={`fixed inset-0 z-40 bg-black transition-opacity ease-in-out motion-reduce:transition-none ${
-              bathroomTransition === 'covering' ? 'opacity-100 delay-[240ms] duration-[150ms]' : 'opacity-0 duration-[400ms]'
-            } ${bathroomTransition === 'idle' ? 'pointer-events-none' : ''}`}
+            className={`fixed inset-0 z-40 bg-black transition-opacity ease-in-out motion-reduce:transition-none ${bathroomTransition === 'covering' ? 'opacity-100 delay-[240ms] duration-[150ms]' : 'opacity-0 duration-[400ms]'
+              } ${bathroomTransition === 'idle' ? 'pointer-events-none' : ''}`}
           />
         </div>
       )}
@@ -529,17 +639,94 @@ export default function MoviePage() {
       )}
 
       {/* =====================================================================
-          DİĞER FİLMLER (SAW III – SPIRAL) — konuyla bağlantılı TMDB karesiyle hero
+          DİĞER FİLMLER (SAW III – SAW X) — konuyla bağlantılı TMDB karesiyle hero
          ===================================================================== */}
-      {hero && !isSaw1 && !isSaw2 && !isSaw4 && (
-        <FilmHero
-          title={movieConfig.title}
-          hero={hero}
-          movieData={movieData}
-          t={t}
-          isLight={isLight}
-          onOpenCaseFile={scrollToCaseFile}
-        />
+      {hero && !isSaw1 && !isSaw2 && !isSaw4 && isSawX && (
+        <>
+          {/* Real intact X-ray Hero at the top of the page (stays untouched when scrolling back up) */}
+          <FilmHero
+            title={movieConfig.title}
+            hero={hero}
+            movieData={movieData}
+            t={t}
+            isLight={isLight}
+            onOpenCaseFile={scrollToCaseFile}
+            fullViewport
+          />
+
+          {/* Seamless right-side slide-peel overlay that peels away while the page is already scrolled below */}
+          {sawXPeelState === 'peeling' && (
+            <div
+              aria-hidden="true"
+              className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-hidden pointer-events-none [perspective:1600px]"
+            >
+              <div className="sawx-hero-peeling relative h-full w-full overflow-hidden">
+                <FilmHero
+                  title={movieConfig.title}
+                  hero={hero}
+                  movieData={movieData}
+                  t={t}
+                  isLight={isLight}
+                  onOpenCaseFile={() => { }}
+                  fullViewport
+                />
+                <div className="sawx-peel-sheen pointer-events-none absolute -inset-1/2 z-30 bg-gradient-to-bl from-black/65 via-[#f6dfb0]/45 to-transparent" />
+              </div>
+            </div>
+          )}
+
+          {/* Abandoned operating room section sitting strictly below the fold under the intact Hero */}
+          <section
+            id="sawx-abandoned-stage"
+            aria-label="Abandoned clinic operating room"
+            className="relative w-full min-h-[max(540px,calc(100svh-4rem))] scroll-mt-16 overflow-hidden bg-[#040704]"
+          >
+            <img
+              src="/media/sawx/scenes/abandoned-clinic.png"
+              alt="Abandoned operating room inside Cecilia's clinic with surgical lamp"
+              className="absolute inset-0 h-full w-full object-cover select-none"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/75 via-black/30 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/90 via-black/45 to-transparent"
+            />
+            <div className="absolute inset-x-0 bottom-0 z-30 mx-auto max-w-[1440px] px-4 pb-6 sm:px-6 sm:pb-7">
+              <p className="font-mono-saw text-xs font-semibold tracking-[0.2em] text-[#e9c389] uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                Abandoned Clinic &middot; Mexico City
+              </p>
+              <h2 id="sawx-cure-title" className="mt-1 font-cinzel text-2xl font-bold text-[#FAF6E8] drop-shadow-[0_3px_14px_rgba(0,0,0,0.95)] sm:text-4xl">
+                The Cure That Never Was
+              </h2>
+            </div>
+          </section>
+        </>
+      )}
+
+      {hero && !isSaw1 && !isSaw2 && !isSaw4 && !isSawX && (
+        <>
+          <FilmHero
+            title={movieConfig.title}
+            hero={hero}
+            movieData={movieData}
+            t={t}
+            isLight={isLight}
+            onOpenCaseFile={scrollToCaseFile}
+            zooming={isSaw6 && saw6Transition === 'covering'}
+          />
+          {isSaw6 && (
+            <div
+              aria-hidden="true"
+              className={`fixed inset-0 z-40 bg-[#120402] transition-opacity ease-in-out motion-reduce:transition-none ${saw6Transition === 'covering'
+                ? 'opacity-100 delay-[260ms] duration-[170ms]'
+                : 'opacity-0 duration-[380ms]'
+                } ${saw6Transition === 'idle' ? 'pointer-events-none' : ''}`}
+            />
+          )}
+        </>
       )}
 
       {/* =====================================================================
@@ -547,14 +734,86 @@ export default function MoviePage() {
          ===================================================================== */}
       <div
         ref={caseFileRef}
-        className={hasHero ? 'movie-details w-full px-4 py-12 sm:px-6' : ''}
+        className={hasHero ? `movie-details w-full px-4 sm:px-6 ${isSawX ? 'pt-0 pb-12' : 'py-12'}` : ''}
       >
         <div className={hasHero ? 'max-w-[1440px] mx-auto space-y-8' : 'space-y-8'}>
-          {isSaw1 && (
+          {isSaw1 ? (
             <SawICaseNarrative
               isLight={isLight}
               activeStory={activeStory}
               setActiveStory={setActiveStory}
+              endingRevealed={endingRevealed}
+              setEndingRevealed={setEndingRevealed}
+              onReturnToBathroom={() => scrollToBathroomScene('tapes')}
+            />
+          ) : isSaw2 ? (
+            <SawIICaseNarrative
+              isLight={isLight}
+              backdrops={movieData?.images?.backdrops || []}
+              cast={movieData?.credits?.cast || []}
+              endingRevealed={endingRevealed}
+              setEndingRevealed={setEndingRevealed}
+            />
+          ) : isSaw3 ? (
+            <SawIIICaseNarrative
+              isLight={isLight}
+              cast={movieData?.credits?.cast || []}
+              endingRevealed={endingRevealed}
+              setEndingRevealed={setEndingRevealed}
+            />
+          ) : isSaw4 ? (
+            <SawIVCaseNarrative
+              isLight={isLight}
+              endingRevealed={endingRevealed}
+              setEndingRevealed={setEndingRevealed}
+            />
+          ) : isSaw5 ? (
+            <SawVCaseNarrative
+              isLight={isLight}
+              backdrops={movieData?.images?.backdrops || []}
+              endingRevealed={endingRevealed}
+              setEndingRevealed={setEndingRevealed}
+            />
+          ) : isSaw6 ? (
+            <SawVICaseNarrative
+              isLight={isLight}
+              backdrops={movieData?.images?.backdrops || []}
+              endingRevealed={endingRevealed}
+              setEndingRevealed={setEndingRevealed}
+              revealingFromHero={saw6Transition === 'revealing'}
+            />
+          ) : isSaw7 ? (
+            <SawVIICaseNarrative
+              isLight={isLight}
+              backdrops={movieData?.images?.backdrops || []}
+              endingRevealed={endingRevealed}
+              setEndingRevealed={setEndingRevealed}
+            />
+          ) : isJigsaw ? (
+            <JigsawCaseNarrative
+              isLight={isLight}
+              backdrops={movieData?.images?.backdrops || []}
+              endingRevealed={endingRevealed}
+              setEndingRevealed={setEndingRevealed}
+            />
+          ) : isSpiral ? (
+            <SpiralCaseNarrative
+              isLight={isLight}
+              backdrops={movieData?.images?.backdrops || []}
+              endingRevealed={endingRevealed}
+              setEndingRevealed={setEndingRevealed}
+            />
+          ) : isSawX ? (
+            <SawXCaseNarrative
+              isLight={isLight}
+              backdrops={movieData?.images?.backdrops || []}
+              endingRevealed={endingRevealed}
+              setEndingRevealed={setEndingRevealed}
+            />
+          ) : (
+            <FilmCaseNarrative
+              slug={movieConfig.slug}
+              isLight={isLight}
               endingRevealed={endingRevealed}
               setEndingRevealed={setEndingRevealed}
             />
@@ -863,7 +1122,7 @@ export default function MoviePage() {
             >
               <Users className="w-4 h-4" />
               <span>
-                {t('tabCast')} ({movieData?.credits?.cast?.length || 0})
+                {t('tabCast')} ({castWithPhotos.length})
               </span>
             </button>
 
@@ -885,7 +1144,7 @@ export default function MoviePage() {
           </div>
 
           {activeTab === 'OVERVIEW' ? (
-            <section className="space-y-4">
+            <section ref={castSectionRef} id="cast-and-characters" className="scroll-mt-24 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h3
                   className={`font-cinzel text-xl font-bold ${isLight ? 'text-[#211D19]' : 'text-[#f2eadc]'
@@ -909,7 +1168,8 @@ export default function MoviePage() {
                 {castList.slice(0, 18).map((person) => (
                   <Link
                     key={`${person.id}-${person.cast_id || person.credit_id}`}
-                    to={`/characters/${person.id}`}
+                    to={getCharacterRoute(person)}
+                    data-cast-search={`${(person.name || '').toLowerCase()} ${(person.character || '').toLowerCase()}`}
                     className={`group rounded-lg overflow-hidden border transition-all flex flex-col shadow-sm ${isLight
                       ? 'bg-[#FAF6E8] border-[#B5B398] hover:border-[#782E28] hover:shadow-[0_6px_18px_rgba(120,46,40,0.18)]'
                       : 'bg-[#0b140b] border-[#213321] hover:border-[#782E28]'
@@ -919,22 +1179,13 @@ export default function MoviePage() {
                       className={`aspect-[2/3] overflow-hidden ${isLight ? 'bg-[#DDC9AE]/40' : 'bg-[#060c06]'
                         }`}
                     >
-                      {person.profile_path ? (
-                        <img
-                          src={getTmdbImageUrl(resolveActorProfilePath(person, person.name), 'w300')}
-                          alt={person.name}
-                          loading="lazy"
-                          className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${isActorBlackAndWhite(person.name) ? 'grayscale contrast-115' : ''
-                            }`}
-                        />
-                      ) : (
-                        <div
-                          className={`w-full h-full flex items-center justify-center font-mono-saw text-xs ${isLight ? 'text-[#211D19]/60' : 'text-[#5b6e58]'
-                            }`}
-                        >
-                          {t('noPortrait')}
-                        </div>
-                      )}
+                      <img
+                        src={getTmdbImageUrl(resolveActorProfilePath(person, person.name), 'w300')}
+                        alt={person.name}
+                        loading="lazy"
+                        className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${isActorBlackAndWhite(person.name) ? 'grayscale contrast-115' : ''
+                          }`}
+                      />
                     </div>
                     <div className="p-3 space-y-0.5">
                       <div

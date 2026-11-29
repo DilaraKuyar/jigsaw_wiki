@@ -80,7 +80,7 @@ export default function Layout() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col relative transition-colors duration-300 ${
+      className={`min-h-screen flex flex-col relative overflow-x-clip transition-colors duration-300 ${
         isLight
           ? 'bg-[#F3EFDC] text-[#211D19] selection:bg-[#782E28] selection:text-[#FAF6E8]'
           : isSaw6
