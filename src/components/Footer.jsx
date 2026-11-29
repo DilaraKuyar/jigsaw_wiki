@@ -206,7 +206,7 @@ export default function Footer() {
               SAW UNIVERSE WIKI
             </span>
             <span className={isLight ? 'text-[#211D19]/70' : 'text-[#8c7e6a]'}>
-              &bull; &ldquo;Live or Die. Make Your Choice.&rdquo; &bull; SE 3355 Midterm Project
+              &bull; &ldquo;Live or Die. Make Your Choice.&rdquo; &bull; Best viewed in Dark Mode
             </span>
           </div>
 

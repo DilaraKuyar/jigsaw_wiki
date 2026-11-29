@@ -254,8 +254,8 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
             <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-[#0c1a0c]/25 mix-blend-multiply" />
           )}
 
-          {/* Sol taraf yumuşak geçiş (yalnızca koyu modda; açık modda görsele beyaz boya basılmaz) */}
-          {!useLightHero && (
+          {/* Sol taraf yumuşak geçiş (koyu modda karanlık perde; açık modda yalnızca Saw VII'de metin kontrastı için sıcak krem geçiş) */}
+          {!useLightHero ? (
             <div
               aria-hidden="true"
               className="absolute inset-0 pointer-events-none"
@@ -269,7 +269,16 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
                     : 'linear-gradient(90deg, #010301 0%, rgba(2, 6, 3, 0.94) 26%, rgba(4, 10, 5, 0.55) 40%, transparent 58%), radial-gradient(120% 90% at 65% 50%, transparent 55%, rgba(1, 3, 1, 0.75) 100%)',
               }}
             />
-          )}
+          ) : hero.countdown ? (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(243, 239, 220, 0.94) 0%, rgba(243, 239, 220, 0.82) 34%, rgba(243, 239, 220, 0.35) 56%, transparent 74%)',
+              }}
+            />
+          ) : null}
         </div>
 
         {/* Metin bloğu */}
@@ -292,12 +301,16 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
             </div>
 
             <div
-              className={`font-cinzel text-lg sm:text-xl tracking-wide font-normal ${
-                useLightHero ? 'text-[#423930] font-semibold' : 'text-[#dfd9cc]'
+              className={`font-cinzel text-lg sm:text-xl tracking-wide ${
+                useLightHero
+                  ? hero.countdown
+                    ? 'text-[#1a1511] font-bold'
+                    : 'text-[#423930] font-semibold'
+                  : 'text-[#dfd9cc] font-normal'
               }`}
             >
               {year} &middot; {runtime} {t('minShort')}
-              {hero.alternateTitle && <span className="block mt-1">{hero.alternateTitle}</span>}
+              {hero.alternateTitle && <span className="block mt-1 font-bold">{hero.alternateTitle}</span>}
               {hero.timelineLabel && (
                 <span
                   className={`mt-1.5 block font-mono text-xs font-semibold tracking-[0.14em] uppercase ${
@@ -312,7 +325,9 @@ export default function FilmHero({ title, hero, movieData, t, onOpenCaseFile, is
             <p
               className={`font-serif text-base sm:text-xl leading-relaxed max-w-lg ${
                 useLightHero
-                  ? 'text-[#26211d] drop-shadow-[0_1px_6px_rgba(243,239,220,0.85)]'
+                  ? hero.countdown
+                    ? 'text-[#1a1511] font-bold drop-shadow-[0_1px_6px_rgba(243,239,220,0.95)]'
+                    : 'text-[#26211d] drop-shadow-[0_1px_6px_rgba(243,239,220,0.85)]'
                   : 'text-[#e2ddd0]/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
               }`}
             >

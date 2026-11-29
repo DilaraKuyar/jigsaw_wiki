@@ -7,8 +7,7 @@ const ThemeContext = createContext({
 });
 
 /**
- * Sitede Açık Mod (light) ve Koyu Mod (dark) desteği.
- * Kullanıcı isteği: Şimdilik varsayılan (default) olarak Koyu Mod ('dark') ile gelir.
+ * Light and Dark theme provider. Defaults to Dark Mode.
  */
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState('dark');

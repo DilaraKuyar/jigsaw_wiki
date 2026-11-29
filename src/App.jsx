@@ -5,6 +5,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import { SoundtrackProvider, useSoundtrack } from './context/SoundtrackContext';
 import Layout from './components/Layout';
 import IntroVideoOverlay from './components/IntroVideoOverlay';
+import BillyEasterEgg from './components/BillyEasterEgg';
 const Home = lazy(() => import('./pages/Home'));
 const MoviePage = lazy(() => import('./pages/MoviePage'));
 const CharactersPage = lazy(() => import('./pages/CharactersPage'));
@@ -29,6 +30,7 @@ function AppContent({ showIntro, setShowIntro }) {
 
   return (
     <>
+      <BillyEasterEgg />
       {showIntro && (
         <IntroVideoOverlay onFinish={handleIntroFinish} />
       )}

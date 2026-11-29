@@ -2,8 +2,8 @@
  * SAW Universe 10 Film Configuration & TMDB API Service
  * - Roman numerals are used for SAW I - VII.
  * - 8th film is JIGSAW, 9th film is SPIRAL (2021), 10th film is SAW X (2023).
- * - Top-left logo area matches the user's selected TMDB logo path via the API.
- * - SPIRAL top-left logo area is kept empty for now per user request.
+ * - Top-left logo area uses the selected TMDB logo path via the API.
+ * - SPIRAL intentionally omits the top-left logo.
  */
 
 export const SAW_MOVIES = [
@@ -102,7 +102,7 @@ export const SAW_MOVIES = [
     title: 'SPIRAL',
     fullTitle: 'Spiral: From the Book of Saw (2021)',
     tmdbId: 602734,
-    preferredLogoPath: null, // Kept empty per user request
+    preferredLogoPath: null,
     logoUrl: null,
     tagline: 'Want to play a game, Detective?',
   },
