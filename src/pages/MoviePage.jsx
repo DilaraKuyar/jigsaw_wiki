@@ -130,6 +130,7 @@ export default function MoviePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [castSearch, setCastSearch] = useState('');
+  const [visibleCastCount, setVisibleCastCount] = useState(6);
   const [activeTab, setActiveTab] = useState('OVERVIEW');
 
   const loadMovie = useCallback(async () => {
@@ -211,6 +212,7 @@ export default function MoviePage() {
     setEndingRevealed(false);
     setSaw6Transition('idle');
     setSawXPeelState('idle');
+    setVisibleCastCount(6);
     if (sawXPeelTimerRef.current) {
       window.clearTimeout(sawXPeelTimerRef.current);
       sawXPeelTimerRef.current = null;
@@ -1165,7 +1167,7 @@ export default function MoviePage() {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                {castList.slice(0, 18).map((person) => (
+                {(castSearch.trim() ? castList : castList.slice(0, visibleCastCount)).map((person) => (
                   <Link
                     key={`${person.id}-${person.cast_id || person.credit_id}`}
                     to={getCharacterRoute(person)}
@@ -1206,6 +1208,22 @@ export default function MoviePage() {
                   </Link>
                 ))}
               </div>
+
+              {!castSearch.trim() && castList.length > visibleCastCount && (
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCastCount((prev) => prev + 12)}
+                    className={`cursor-pointer rounded border px-5 py-2 font-cinzel text-xs font-bold tracking-wider uppercase transition-colors ${
+                      isLight
+                        ? 'border-[#782E28] bg-[#FAF6E8] text-[#782E28] hover:bg-[#782E28] hover:text-[#FAF6E8]'
+                        : 'border-[#782E28] bg-[#0c160c] text-[#f2eadc] hover:bg-[#782E28] hover:text-[#FAF6E8]'
+                    }`}
+                  >
+                    Show more cast ({castList.length - visibleCastCount} more)
+                  </button>
+                </div>
+              )}
             </section>
           ) : (
             <section className="space-y-8">

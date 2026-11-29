@@ -15,7 +15,7 @@ const API_STILLS = {
 function resolveProxyStillUrl(backdrops, filePath) {
   const match = (backdrops || []).find((item) => item.file_path === filePath);
   const resolved = match?.file_path || filePath;
-  return `/api/tmdb-image/original${resolved}`;
+  return `https://image.tmdb.org/t/p/w1280${resolved}`;
 }
 
 const CAROUSEL_STEPS = [

@@ -123,7 +123,7 @@ export default function Home() {
             {filteredMovies.map((movie) => {
               const api = movie.apiData;
               const posterUrl = api?.poster_path
-                ? getTmdbImageUrl(api.poster_path, 'w500')
+                ? getTmdbImageUrl(api.poster_path, 'w342')
                 : null;
               const releaseYear = api?.release_date
                 ? api.release_date.slice(0, 4)

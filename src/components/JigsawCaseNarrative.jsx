@@ -8,7 +8,7 @@ const API_STILLS = {
 
 function resolveProxyStill(backdrops, filePath) {
   const match = (backdrops || []).find((item) => item.file_path === filePath);
-  return `/api/tmdb-image/original${match?.file_path || filePath}`;
+  return `https://image.tmdb.org/t/p/w1280${match?.file_path || filePath}`;
 }
 
 export default function JigsawCaseNarrative({
@@ -26,7 +26,7 @@ export default function JigsawCaseNarrative({
 
   const endingBarnPath =
     backdrops?.[20]?.file_path || backdrops?.[10]?.file_path || API_STILLS.barn;
-  const endingBarnUrl = `/api/tmdb-image/original${endingBarnPath}`;
+  const endingBarnUrl = `https://image.tmdb.org/t/p/w1280${endingBarnPath}`;
 
   const surface = isLight
     ? 'border-[#B5B398] bg-[#FAF6E8] text-[#211D19]'

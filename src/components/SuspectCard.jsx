@@ -138,7 +138,7 @@ export default function SuspectCard({
   const w = character.w || (character.center ? CENTER_W : CARD_W);
   const h = character.h || (character.center ? CENTER_H : CARD_H);
   const tilt = character.tilt ?? 0;
-  const photo = person?.profile_path ? getTmdbImageUrl(person.profile_path, 'original') : null;
+  const photo = person?.profile_path ? getTmdbImageUrl(person.profile_path, 'w300') : null;
   const forceBw = Boolean(person?.blackAndWhite || isActorBlackAndWhite(character.actor));
   const to = person ? getCharacterRoute(person) : '/characters';
   const pinBg = PIN_GRADIENTS[character.pinColor] || PIN_GRADIENTS.red;

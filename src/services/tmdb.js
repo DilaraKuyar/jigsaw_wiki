@@ -122,7 +122,7 @@ export const SAW_MOVIES = [
 export const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
 const movieListCache = new Map();
 
-export function getTmdbImageUrl(path, size = 'original') {
+export function getTmdbImageUrl(path, size = 'w1280') {
   if (!path) return null;
   if (path.startsWith('http')) return path;
   return `${TMDB_IMAGE_BASE}/${size}${path}`;
@@ -175,24 +175,35 @@ async function fetchFromProxy(endpoint) {
   }
 }
 
+const movieFullCache = new Map();
+
 /**
- * Fetches full details, credits, and images of a specific Saw movie from TMDB API
+ * Fetches full details, credits, and images of a specific Saw movie from TMDB API (cached in-memory)
  */
 export async function fetchMovieFullData(tmdbId, language = 'en-US') {
-  return fetchFromProxy(
+  const key = `${tmdbId}:${language}`;
+  if (movieFullCache.has(key)) {
+    return movieFullCache.get(key);
+  }
+  const promise = fetchFromProxy(
     `movie/${tmdbId}?language=${language}&append_to_response=credits,images,videos&include_image_language=en,null,fr,tr`
-  );
+  ).catch((err) => {
+    movieFullCache.delete(key);
+    throw err;
+  });
+  movieFullCache.set(key, promise);
+  return promise;
 }
 
 /**
- * Fetches summary data for all 10 Saw movies in parallel from TMDB API
+ * Fetches summary data for all 10 Saw movies in parallel from TMDB API (deduplicated & cached)
  */
 export async function fetchAllSawMovies(language = 'en-US') {
   if (movieListCache.has(language)) {
     return movieListCache.get(language);
   }
 
-  const results = await Promise.all(
+  const promise = Promise.all(
     SAW_MOVIES.map(async (movieConfig) => {
       try {
         const data = await fetchFromProxy(
@@ -207,7 +218,7 @@ export async function fetchAllSawMovies(language = 'en-US') {
           movieConfig.slug === 'spiral'
             ? null
             : matchedLogo
-              ? getTmdbImageUrl(matchedLogo.file_path, 'original')
+              ? getTmdbImageUrl(matchedLogo.file_path, 'w300')
               : movieConfig.logoUrl;
 
         return {
@@ -225,7 +236,11 @@ export async function fetchAllSawMovies(language = 'en-US') {
       }
     })
   );
-  movieListCache.set(language, results);
+  movieListCache.set(language, promise);
+  const results = await promise;
+  if (results.every((m) => !m.apiData)) {
+    movieListCache.delete(language);
+  }
   return results;
 }
 

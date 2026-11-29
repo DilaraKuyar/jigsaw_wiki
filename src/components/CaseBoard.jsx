@@ -713,19 +713,6 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
                 viewBox={`0 0 ${BOARD_WIDTH} ${BOARD_HEIGHT}`}
                 className="pointer-events-none absolute inset-0 z-25 h-full w-full"
               >
-                <defs>
-                  <filter id="yarn-shadow" x="-15%" y="-15%" width="130%" height="130%">
-                    <feGaussianBlur stdDeviation="2.1" />
-                  </filter>
-                  <filter id="string-glow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="2.4" result="b" />
-                    <feMerge>
-                      <feMergeNode in="b" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                </defs>
-
                 {strings.map((s) => {
                   const st = STRING_STYLES[s.type] || STRING_STYLES.apprentice;
                   const active = isStringActive(s);
@@ -734,28 +721,26 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
                   return (
                     <g
                       key={s.id}
-                      className="transition-opacity duration-300"
+                      className="transition-opacity duration-200"
                       style={{ opacity: faded ? 0.14 : 1 }}
                     >
-                      {/* 1) Pano yüzeyine düşen yumuşak dağınık gölge */}
+                      {/* 1) Pano yüzeyine düşen hafif gölge (GPU-dostu, blur filtresiz) */}
                       <path
                         d={s.d}
                         fill="none"
-                        stroke={isDarkBoard ? 'rgba(0,0,0,0.44)' : 'rgba(42,26,14,0.24)'}
-                        strokeWidth={baseWidth + 0.4}
-                        transform="translate(1.8 4.2)"
+                        stroke={isDarkBoard ? 'rgba(0,0,0,0.34)' : 'rgba(42,26,14,0.18)'}
+                        strokeWidth={baseWidth + 0.8}
+                        transform="translate(1.6 3.8)"
                         strokeLinecap="round"
-                        filter="url(#yarn-shadow)"
                       />
                       {/* 2) İnce kırmızı yün ipin ana gövdesi */}
                       <path
                         d={s.d}
                         fill="none"
                         stroke={active ? st.activeColor : st.color}
-                        strokeOpacity={active ? 0.98 : 0.86}
+                        strokeOpacity={active ? 1 : 0.86}
                         strokeWidth={baseWidth}
                         strokeLinecap="round"
-                        filter={active ? 'url(#string-glow)' : undefined}
                       />
                       {/* 3) Bükümlü pamuk/yün lifi açık ton parıltısı */}
                       <path
@@ -831,10 +816,9 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
                     <path
                       d={`M ${jillBottomPin.x} ${jillBottomPin.y} Q 625 690 ${ENVELOPE_PIN.x} ${ENVELOPE_PIN.y}`}
                       fill="none"
-                      stroke="rgba(0,0,0,0.42)"
+                      stroke="rgba(0,0,0,0.3)"
                       strokeWidth="2"
-                      transform="translate(1.8 4)"
-                      filter="url(#yarn-shadow)"
+                      transform="translate(1.6 3.6)"
                     />
                     <path
                       d={`M ${jillBottomPin.x} ${jillBottomPin.y} Q 625 690 ${ENVELOPE_PIN.x} ${ENVELOPE_PIN.y}`}
@@ -846,10 +830,9 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
                     <path
                       d={`M ${gordonRightPin.x} ${gordonRightPin.y} Q 620 795 ${ENVELOPE_PIN.x} ${ENVELOPE_PIN.y}`}
                       fill="none"
-                      stroke="rgba(0,0,0,0.42)"
+                      stroke="rgba(0,0,0,0.3)"
                       strokeWidth="2"
-                      transform="translate(1.8 4)"
-                      filter="url(#yarn-shadow)"
+                      transform="translate(1.6 3.6)"
                     />
                     <path
                       d={`M ${gordonRightPin.x} ${gordonRightPin.y} Q 620 795 ${ENVELOPE_PIN.x} ${ENVELOPE_PIN.y}`}
@@ -861,11 +844,10 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
                     <path
                       d={envelopeToBathroomPath}
                       fill="none"
-                      stroke="rgba(0,0,0,0.45)"
+                      stroke="rgba(0,0,0,0.32)"
                       strokeWidth="2.2"
-                      transform="translate(1.8 4)"
+                      transform="translate(1.6 3.6)"
                       strokeLinecap="round"
-                      filter="url(#yarn-shadow)"
                     />
                     <path
                       d={envelopeToBathroomPath}
@@ -874,7 +856,6 @@ export default function CaseBoard({ movies = [], loading = false, error = null }
                       strokeWidth={hoverEnvelopeThread ? 2.4 : 1.8}
                       strokeDasharray={bathroomRevealed ? undefined : '5 4'}
                       strokeLinecap="round"
-                      filter={hoverEnvelopeThread ? 'url(#string-glow)' : undefined}
                     />
                     <path
                       d={envelopeToBathroomPath}

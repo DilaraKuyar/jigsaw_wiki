@@ -218,7 +218,7 @@ export default function CharacterDetailPage() {
               <div className="relative w-full aspect-[4/5] rounded-none overflow-hidden bg-[#0a0908] shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
                 {resolvedProfilePath ? (
                   <img
-                    src={getTmdbImageUrl(resolvedProfilePath, 'original')}
+                    src={getTmdbImageUrl(resolvedProfilePath, 'w500')}
                     alt={`${dossier.name} (${person?.name || dossier.actorName})`}
                     className="w-full h-full object-cover object-top grayscale contrast-125 brightness-95"
                   />
@@ -506,7 +506,7 @@ export default function CharacterDetailPage() {
           <div className="md:col-span-4 lg:col-span-3 space-y-5">
             {resolveActorProfilePath(person, person.name) ? (
               <img
-                src={getTmdbImageUrl(resolveActorProfilePath(person, person.name), 'original')}
+                src={getTmdbImageUrl(resolveActorProfilePath(person, person.name), 'w500')}
                 alt={person.name}
                 className="w-full object-cover grayscale contrast-125"
               />

@@ -29,7 +29,7 @@ export default async function handler(req, res) {
     const data = await response.text();
     res.status(response.status);
     res.setHeader('Content-Type', 'application/json');
-    res.setHeader('Cache-Control', 'public, s-maxage=3600');
+    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=86400, stale-while-revalidate=3600');
     return res.send(data);
   } catch {
     return res.status(502).json({ error: 'TMDB API connection error.' });

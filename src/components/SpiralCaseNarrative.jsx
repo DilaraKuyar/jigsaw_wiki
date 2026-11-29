@@ -10,7 +10,7 @@ const API_STILLS = {
 
 function resolveProxyStill(backdrops, filePath) {
   const match = (backdrops || []).find((item) => item.file_path === filePath);
-  return `/api/tmdb-image/original${match?.file_path || filePath}`;
+  return `https://image.tmdb.org/t/p/w1280${match?.file_path || filePath}`;
 }
 
 export default function SpiralCaseNarrative({

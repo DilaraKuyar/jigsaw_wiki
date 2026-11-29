@@ -70,7 +70,7 @@ export default function Navbar() {
         const logos = data?.images?.logos || [];
         const matched = logos.find((l) => l.file_path === activeMovieConfig.preferredLogoPath);
         if (matched) {
-          setApiLogoUrl(getTmdbImageUrl(matched.file_path, 'original'));
+          setApiLogoUrl(getTmdbImageUrl(matched.file_path, 'w300'));
         } else {
           setApiLogoUrl(activeMovieConfig.logoUrl);
         }
